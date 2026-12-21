@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""Second finishing pass on a routed board, after make_board.py (run inside hardware/kicad/WPT-RX-NODE):
+    python3 tools/post_board.py <variant> [seconds per net for the finishing router]
+- the finishing maze router (tools/finish_open.py) again on what is still open, with more time;
+- tracks narrower than the variant's track width (left by the finishing router's necking) widened back where
+  they fit;
+- labels again (tools/labels.py), fills, then the same DRC, BOM and result.json as make_board.py.
+Works on scratch/<v>/WPT-RX-NODE-<v>.kicad_pcb (the routed board make_board.py leaves there) and writes boards/<v>."""
+import json
+import re
+import os
+import shutil
+import sys
+
+import pcbnew
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import finish_open  # noqa: E402
+import labels  # noqa: E402
+import make_board as M  # noqa: E402
+import pcbroute as R  # noqa: E402
+import variants  # noqa: E402
+
+
+def fix_narrow(b, width, clearance_of):
+    """tracks under `width` set to `width` where that collides with nothing; returns (fixed, left)"""
+    items = [p for f in b.GetFootprints() for p in f.Pads()] + list(b.GetTracks())
+    fixed = left = 0
+    for t in list(b.GetTracks()):
+        if t.Type() == pcbnew.PCB_VIA_T or t.GetWidth() >= R.MM(width) - 1000:
+            continue
+        seg = pcbnew.SHAPE_SEGMENT(t.GetStart(), t.GetEnd(), R.MM(width))
+        ok = True
+        for o in items:
+            if o.GetNetname() == t.GetNetname() or not o.IsOnLayer(t.GetLayer()):
+                continue
+            if o.GetEffectiveShape(t.GetLayer()).Collide(seg, R.MM(clearance_of(t.GetNetname(), o.GetNetname()))):
+                ok = False
+                break
+        if ok:
+            t.SetWidth(R.MM(width)); fixed += 1
+        else:
+            left += 1
+    return fixed, left
+
+
+def main(v, tnet=20.0):
+    cfg = variants.CONFIG[v]
+    base = 'WPT-RX-NODE-' + v
+    scratch = os.path.join('scratch', v)
+    path = os.path.join(scratch, base + '.kicad_pcb')
+    dirn = os.path.join('boards', v)
+    res = json.load(open(os.path.join(dirn, 'result.json')))
+    M.write_project(scratch, base, cfg)          # the rules (100 V clearances) must be beside the board for the fills
+    b = pcbnew.LoadBoard(path)
+    comps = M.read_netlist(os.path.join('out', 'WPT-RX-NODE.net'))
+    for fp in b.GetFootprints():                 # parts kept out of the BOM in the schematic
+        c = comps.get(fp.GetReference())
+        if c and c['no_bom'] and fp.GetReference() not in cfg.get('override_parts', {}):
+            fp.SetExcludedFromBOM(True)
+    pcbnew.SaveBoard(path, b)
+    d = R.drc(path, os.path.join(scratch, 'drc_pre.json'), parity=False)
+    dang = {re.search(r'\[(.*?)\]', it['description']).group(1) for v in d['violations'] if v['type'] == 'track_dangling'
+            for it in v['items'] if '[' in it['description']}
+    dang -= {z.GetNetname() for z in b.Zones() if not z.GetIsRuleArea()}   # stubs may end in a pour there
+    res['dangling_removed'] = (sorted(dang), R.remove_dangling(b, nets=dang))
+    if R.unrouted(b) > 0 and tnet > 0:
+        pcbnew.SaveBoard(path, b)
+        fcfg = dict(cfg, via=cfg.get('via_min', cfg['via']))     # smaller vias where the open nets are, at U2's 0.4 mm pitch
+        f = finish_open.run(path, fcfg, tnet, ripup=3)
+        res['finishing_router_2'] = dict(before=f['before'], after=f['after'], failed=f['failed'])
+        print('finishing router', f, flush=True)
+        b = pcbnew.LoadBoard(path)
+    hvn = set('/' + n for n in M.HV + M.HVSIG)
+    clr = lambda a, c: 0.5 if (a in hvn) != (c in hvn) else cfg['clearance']
+    res['narrow_fixed'] = fix_narrow(b, cfg['track'], clr)
+    res['narrow_fixed_to_min'] = fix_narrow(b, 0.15, clr)   # the DRC minimum, for necked pad entries
+    R.fill(b)
+    pcbnew.SaveBoard(path, b)
+    labels.main(path)
+    b = pcbnew.LoadBoard(path)
+    R.fill(b)
+    pcbnew.SaveBoard(path, b)
+    M.finish(b, path, dirn, base, cfg, res, route_done=True)
+
+
+if __name__ == '__main__':
+    main(sys.argv[1], float(sys.argv[2]) if len(sys.argv) > 2 else 20.0)
+    sys.stdout.flush()
+    os._exit(0)

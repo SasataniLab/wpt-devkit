@@ -67,14 +67,14 @@ def pad(num, at, size, paste=True):
                % (num, f(at[0]), f(at[1]), f(size[0]), f(size[1]), layers))
 
 
-def keepout(pts, name):
+def keepout(pts, name, layers='"F.Cu" "In1.Cu" "In2.Cu" "B.Cu"'):
     poly = ' '.join('(xy %s %s)' % (f(x), f(y)) for x, y in pts)
-    out.append('\t(zone\n\t\t(net 0)\n\t\t(net_name "")\n\t\t(layers "F.Cu" "In1.Cu" "In2.Cu" "B.Cu")\n\t\t(name "%s")\n\t\t(hatch edge 0.5)\n'
+    out.append('\t(zone\n\t\t(net 0)\n\t\t(net_name "")\n\t\t(layers %s)\n\t\t(name "%s")\n\t\t(hatch edge 0.5)\n'
                '\t\t(connect_pads\n\t\t\t(clearance 0)\n\t\t)\n\t\t(min_thickness 0.25)\n\t\t(filled_areas_thickness no)\n'
                '\t\t(keepout\n\t\t\t(tracks not_allowed)\n\t\t\t(vias not_allowed)\n\t\t\t(pads not_allowed)\n\t\t\t(copperpour not_allowed)\n'
                '\t\t\t(footprints allowed)\n\t\t)\n\t\t(placement\n\t\t\t(enabled no)\n\t\t\t(sheetname "")\n\t\t)\n'
                '\t\t(fill\n\t\t\t(thermal_gap 0.5)\n\t\t\t(thermal_bridge_width 0.5)\n\t\t)\n\t\t(polygon\n\t\t\t(pts\n\t\t\t\t%s\n\t\t\t)\n\t\t)\n\t)'
-               % (name, poly))
+               % (layers, name, poly))
 
 
 out.append('(footprint "%s"\n\t(version 20260206)\n\t(generator "pcbnew")\n\t(generator_version "10.0")\n\t(layer "F.Cu")' % NAME)
@@ -106,9 +106,10 @@ for k, x in enumerate(reversed(X)):
 pad('15', (0.3175, -4.445), (1.0, 2.0))                   # BAT0: battery +
 pad('16', (2.2225, -4.445), (1.0, 2.0))                   # GND0: battery -
 
-# rule areas: the antenna end, the SWD / reset pads, the NFC pads are inside the antenna area
+# rule areas: the antenna end (all layers), the SWD / reset pads (F.Cu only: they touch only the top copper; parts
+# on B and the inner planes may lie under them); the NFC pads are inside the antenna area
 keepout([(ANT_X, -W / 2 - 1.2), (-L / 2 - 1.0, -W / 2 - 1.2), (-L / 2 - 1.0, W / 2 + 1.2), (ANT_X, W / 2 + 1.2)], 'XIAO antenna')
-keepout([(5.3, -2.0), (9.3, -2.0), (9.3, 2.0), (5.3, 2.0)], 'XIAO SWD pads')
+keepout([(5.3, -2.0), (9.3, -2.0), (9.3, 2.0), (5.3, 2.0)], 'XIAO SWD pads', layers='"F.Cu"')
 out.append('\t(embedded_fonts no)\n)\n')
 
 path = os.path.join('lib', 'footprints', 'WPT_RX.pretty', NAME + '.kicad_mod')

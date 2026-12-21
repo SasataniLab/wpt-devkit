@@ -16,6 +16,23 @@ sh tools/build_sch.sh
 | schematic (parts in `tools/parts.py`, net labels by `tools/netsheet.py`) | `tools/gen_sch.py` | `WPT-RX-NODE.kicad_sch`, `out/pin_nets.csv` |
 | ERC, netlist, PDF, PNG | `kicad-cli` | `out/erc.rpt`, `out/WPT-RX-NODE.net`, `out/WPT-RX-NODE_schematic.pdf`, `docs/rx-node/img/schematic*.png` |
 | pin tables in parts.md | `tools/pin_tables.py` | `docs/rx-node/parts.md` §4 |
+| U4 land (TI RWL0009A, TPS61235P) | `tools/make_footprint_rwl.py` | `lib/footprints/WPT_RX.pretty/Texas_RWL0009A_VQFN-9_2.5x2.5mm.kicad_mod` |
+
+Boards (two variants from the same netlist, `tools/variants.py`):
+
+```
+python3 tools/make_board.py compact      # up to about 1.5 hours: Freerouting attempts, then a finishing maze router
+python3 tools/make_board.py dev
+sh tools/board_outputs.sh                # pictures into docs/rx-node/img, DRC reports into out/
+```
+
+| step | script | writes |
+|---|---|---|
+| placement, rules, GND vias and Q1 copper before routing, Freerouting, finishing router (`tools/finish_open.py`), widening, GND fills | `tools/make_board.py` (`tools/variants.py`, `tools/pcbroute.py`) | `boards/<v>/WPT-RX-NODE-<v>.kicad_pcb` with its `.kicad_pro`, `.kicad_dru`, schematic copy; `boards/<v>/result.json` |
+| silkscreen labels | `tools/labels.py` (called by make_board.py) | the board |
+| pictures, DRC | `tools/board_outputs.sh` (`tools/board_images.py`) | `docs/rx-node/img/<v>_*.png`, `out/drc_<v>.rpt/.json` |
+
+Working files of the router go to `scratch/` (not kept in git).
 
 ## Third-party material
 

@@ -51,6 +51,8 @@ P = {
     'r750k': r('750k 1%', 'RC0402FR-07750KL'),
     'r1m': r('1M 1%', 'RC0402FR-071ML'),
     'r976k': r('976k 1%', 'RC0402FR-07976KL'),
+    'r866k': r('866k 1%', 'RC0402FR-07866KL'),
+    'r1k_0603': r('1k', 'RC0603FR-071KL', R0603),
     'r22k1': r('22.1k 1%', 'RC0402FR-0722K1L'),
     'r100r_0402': r('100R', 'RC0402FR-07100RL'),
     'r1k': r('1k', 'RC0402FR-071KL'),
@@ -76,11 +78,11 @@ P = {
     'cp_0603': c('DNP', '', C0603, mfr='', descr='Cp land: C0G, 100 V or more, value from the coil'),
     # ---- connectors, jumpers, test points
     'coil_conn': dict(sym='Connector_Generic:Conn_01x02', fp='Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical', value='COIL',
-                      mfr='', mpn='', descr='Two plated holes, 2.54 mm: a pin header or the coil wires soldered in'),
+                      mfr='', mpn='', no_bom=True, descr='Two plated holes, 2.54 mm: the coil wires soldered in (a pin header only for bench tests, not in the BOM)'),
     'batt_conn': dict(sym='Connector_Generic:Conn_01x03', fp='Connector_JST:JST_PH_B3B-PH-K_1x03_P2.00mm_Vertical', value='BATT +/NTC/-',
                       mfr='JST', mpn='B3B-PH-K-S(LF)(SN)', descr='Battery: 1 = BAT+, 2 = NTC (10 k), 3 = BAT-'),
-    'jumper': dict(sym='Jumper:SolderJumper_2_Open', fp='Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm', value='JP', mfr='', mpn=''),
-    'tp': dict(sym='Connector:TestPoint', fp='TestPoint:TestPoint_Pad_D1.0mm', value='TP', mfr='', mpn=''),
+    'jumper': dict(sym='Jumper:SolderJumper_2_Open', fp='Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm', value='JP', mfr='', mpn='', no_bom=True),
+    'tp': dict(sym='Connector:TestPoint', fp='TestPoint:TestPoint_Pad_D1.0mm', value='TP', mfr='', mpn='', no_bom=True),
     'led': dict(sym='Device:LED', fp='LED_SMD:LED_0603_1608Metric', value='STAT', mfr='Kingbright', mpn='APTD1608LSURCK'),
     'usbc': dict(sym='Connector:USB_C_Receptacle_USB2.0_16P', fp='Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal',
                  value='USB-C', mfr='GCT', mpn='USB4105-GF-A', ds='https://gct.co/files/drawings/usb4105.pdf'),
@@ -88,11 +90,13 @@ P = {
                      mpn='MAX17048G+T10', ds='https://www.analog.com/media/en/technical-documentation/data-sheets/MAX17048-MAX17049.pdf',
                      pins=lambda vdd, cell, gnd, sda, scl, alrt, qstrt, ctg: {'3': vdd, '2': cell, '4': gnd, '9': gnd, '8': sda, '7': scl,
                                                                                '5': alrt, '6': qstrt, '1': ctg}),
-    'ovcomp': dict(sym='WPT_RX:TLV6710', fp='Package_TO_SOT_SMD:TSOT-23-6', value='TLV6710', mfr='Texas Instruments', mpn='TLV6710DDCR',
-                   ds='https://www.ti.com/lit/ds/symlink/tlv6710.pdf',
+    'ovcomp': dict(sym='WPT_RX:TPS3701', fp='Package_TO_SOT_SMD:TSOT-23-6', value='TPS3701', mfr='Texas Instruments', mpn='TPS3701DDCR',
+                   ds='https://www.ti.com/lit/ds/symlink/tps3701.pdf',
+                   # TPS3701 (SBVS240C) has the pins, thresholds (VIT+ 400 mV, hysteresis 5.2 mV) and output senses of
+                   # TLV6710DDCR (SNVSAV4B), which stays a drop-in alternative
                    # channel B: OUTB low when INB > 0.4 V. Channel A unused: INA to GND, OUTA open
                    pins=lambda vdd, gnd, sense, out: {'5': vdd, '2': gnd, '4': sense, '6': out, '3': gnd, '1': 'NC'},
-                   div={'R13': 'r976k', 'R14': 'r22k1'}),
+                   div={'R13': 'r866k', 'R14': 'r22k1'}),
     # ---- small transistors and zeners (SOT-23: 1 G, 2 S, 3 D; SOD-323F: 1 cathode)
     'q2': dict(sym='Transistor_FET:Q_NMOS_GSD', fp='Package_TO_SOT_SMD:SOT-23', value='BSS123', mfr='onsemi', mpn='BSS123',
                ds='https://www.onsemi.com/download/data-sheet/pdf/bss123-d.pdf', descr='N-MOSFET 100 V, 0.17 A', pins=lambda g, s, d: sot23_fet(g, s, d)),
@@ -108,8 +112,8 @@ P = {
                  mpn='102010448', ds='https://wiki.seeedstudio.com/XIAO_BLE/'),
     'bq25798': dict(sym='WPT_RX:BQ25798', fp='Package_DFN_QFN:Texas_RQM0029A_VQFN-29_4x4mm_P0.4mm', value='BQ25798', mfr='Texas Instruments',
                     mpn='BQ25798RQMR', ds='https://www.ti.com/lit/ds/symlink/bq25798.pdf'),
-    'tps61022': dict(sym='WPT_RX:TPS61022', fp='Package_DFN_QFN:Texas_RWU0007A_VQFN-7_2x2mm_P0.5mm', value='TPS61022', mfr='Texas Instruments',
-                     mpn='TPS61022RWUR', ds='https://www.ti.com/lit/ds/symlink/tps61022.pdf'),
+    'tps61235p': dict(sym='WPT_RX:TPS61235P', fp='WPT_RX:Texas_RWL0009A_VQFN-9_2.5x2.5mm', value='TPS61235P', mfr='Texas Instruments',
+                      mpn='TPS61235PRWLR', ds='https://www.ti.com/lit/ds/symlink/tps61235p.pdf'),
     'tps25821': dict(sym='WPT_RX:TPS25821', fp='Package_SON:WSON-12-1EP_3x2mm_P0.5mm_EP1x2.65', value='TPS25821', mfr='Texas Instruments',
                      mpn='TPS25821DSSR', ds='https://www.ti.com/lit/ds/symlink/tps25821.pdf'),
     'lm66100': dict(sym='WPT_RX:LM66100', fp='Package_TO_SOT_SMD:SOT-363_SC-70-6', value='LM66100', mfr='Texas Instruments',
@@ -118,17 +122,17 @@ P = {
 P['q4'] = P['q3']
 
 # ---- power discretes (docs/rx-node/parts.md, section D)
-P['q1'] = dict(sym='WPT_RX:Si7113ADN', fp='Package_SO:Vishay_PowerPAK_1212-8_Single', value='Si7113ADN', mfr='Vishay Siliconix',
-               mpn='SI7113ADN-T1-GE3', ds='https://www.vishay.com/docs/77678/si7113adn.pdf',
-               pins=lambda s, g, d: {'1': s, '2': s, '3': s, '4': g, '5': d})
+P['q1'] = dict(sym='WPT_RX:DMP10H400SE', fp='Package_TO_SOT_SMD:SOT-223-3_TabPin2', value='DMP10H400SE', mfr='Diodes Incorporated',
+               mpn='DMP10H400SE-13', ds='https://www.diodes.com/assets/Datasheets/DMP10H400SE.pdf',
+               pins=lambda s, g, d: {'1': g, '2': d, '3': s})
 P['bridge'] = dict(sym='Device:D_Schottky', fp='Diode_SMD:Nexperia_CFP3_SOD-123W', value='PMEG10020ELR', mfr='Nexperia', mpn='PMEG10020ELRX',
                    ds='https://assets.nexperia.com/documents/data-sheet/PMEG10020ELR.pdf', descr='Schottky 100 V 2 A, 42 pF at 4 V')
 P['schottky_alt'] = dict(sym='Device:D_Schottky', fp='Diode_SMD:D_SOD-123F', value='DNP', mfr='', mpn='',
                          descr='lands for a low-forward-voltage Schottky in place of U7 (not fitted)')
 P['tvs_vb'] = dict(sym='Device:D_Zener', fp='Diode_SMD:D_SMA', value='SMAJ58A', mfr='Vishay', mpn='SMAJ58A-E3/61',
                    ds='https://www.vishay.com/docs/88390/smaj50a.pdf', descr='TVS 58 V standoff, unidirectional')
-P['tvs_vrect'] = dict(sym='Device:D_Zener', fp='Diode_SMD:D_SMA', value='SMAJ20A', mfr='Vishay', mpn='SMAJ20A-E3/61',
-                      ds='https://www.vishay.com/docs/88390/smaj50a.pdf', descr='TVS 20 V standoff, unidirectional')
+P['tvs_vrect'] = dict(sym='Device:D_Zener', fp='Diode_SMD:D_SMA', value='SMAJ18A', mfr='Vishay', mpn='SMAJ18A-E3/61',
+                      ds='https://www.vishay.com/docs/88390/smaj50a.pdf', descr='TVS 18 V standoff, unidirectional')
 P['l_chg'] = dict(sym='Device:L', fp='Inductor_SMD:L_Wuerth_MAPI-4020', value='1uH', mfr='Wurth Elektronik', mpn='74438356010',
                   ds='https://www.we-online.com/components/products/datasheet/74438356010.pdf', descr='1 uH, Isat 5.3 A (-10 %), 4.1 x 4.1 x 2.1')
 P['l_boost'] = dict(P['l_chg'])

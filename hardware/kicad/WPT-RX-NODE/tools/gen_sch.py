@@ -36,7 +36,8 @@ def part(key, ref, nets, value=None, dnp=False, note=None, rot=0):
         fields['Description'] = p['descr']
     if note:
         fields['Assembly Note'] = note
-    return ns.part(p['sym'], ref, value or p['value'], nets, fields=fields, dnp=dnp, rot=rot)
+    # test points and solder jumpers are copper only: out of the bill of materials, as their footprints are
+    return ns.part(p['sym'], ref, value or p['value'], nets, fields=fields, dnp=dnp, rot=rot, in_bom=not p.get('no_bom'))
 
 
 def two(key, ref, a, b, value=None, dnp=False, note=None):
@@ -54,7 +55,7 @@ for n, ax in enumerate('XYZ', 1):
     a, b, ac = 'COIL%s_A' % ax, 'COIL%s_B' % ax, 'AC%s' % ax
     part('coil_conn', 'J%d' % n, {'1': a, '2': b}, value='COIL_%s' % ax)
     two('r0_1206', 'R%d' % n, a, ac, value='0R', note='Cs of axis %s: 0 ohm jumper (2 A) by default; a C0G capacitor of 250 V or more may replace it' % ax)
-    two('cp_0603', 'C%d' % n, ac, b, value='DNP', dnp=True, note='Cp of axis %s: not fitted by default (C0G, 100 V or more)' % ax)
+    two('cp_0603', 'C%d' % n, a, b, value='DNP', dnp=True, note='Cp of axis %s across the coil terminals (before Cs): not fitted by default (C0G, 100 V or more)' % ax)
     for k, (an, ca) in enumerate(((ac, 'VB'), (b, 'VB'), ('GND', ac), ('GND', b))):
         diode('bridge', 'D%d' % (10 * n + k + 1), an, ca)
 two('c10n_100v', 'C4', 'VB', 'GND')
@@ -67,9 +68,9 @@ two('c1n', 'C5', 'VB_SENSE', 'GND')
 # ------------------------------------------------------------------ 2 receive switch
 ns.block('2  Receive switch: Q1 opens VB -> VRECT; EN_G low = open', 210, 20, 180)
 part('q1', 'Q1', P['q1']['pins'](s='VB', g='Q1_G', d='VRECT'))
-two('r10k_0603', 'R7', 'VB', 'Q1_G')
+two('r4k7_0603', 'R7', 'VB', 'Q1_G')
 diode('z12', 'D5', 'Q1_G', 'VB')
-two('r2k2_0603', 'R8', 'Q1_G', 'Q2_D')
+two('r1k_0603', 'R8', 'Q1_G', 'Q2_D')
 part('q2', 'Q2', P['q2']['pins'](g='EN_G', s='GND', d='Q2_D'))
 two('r470k_0603', 'R9', 'VB', 'EN_G')
 diode('z5v6', 'D6', 'GND', 'EN_G')
@@ -80,9 +81,9 @@ two('r2m2', 'R11', 'EN_G', 'EN_G_MON')
 two('r2m7', 'R12', 'EN_G_MON', 'GND')
 
 # ------------------------------------------------------------------ 3 over-voltage comparator and VRECT
-ns.block('3  VRECT: over-voltage comparator (trip 18 V), TVS, capacitors, sense', 400, 20, 170)
+ns.block('3  VRECT: over-voltage comparator (trip 16 V), TVS, capacitors, sense', 400, 20, 170)
 part('ovcomp', 'U1', P['ovcomp']['pins'](vdd='OV_VDD', gnd='GND', sense='OV_SENSE', out='EN_G'))
-two('r100r', 'R40', 'VRECT', 'OV_VDD', note='TLV6710 data sheet section 10: 100 ohm + 10 nF ahead of VDD when the supply slews faster than 1 V/us')
+two('r100r', 'R40', 'VRECT', 'OV_VDD', note='TPS3701 data sheet (as TLV6710 section 10): 100 ohm + 10 nF ahead of VDD when the supply slews faster than 1 V/us')
 two('c10n', 'C40', 'OV_VDD', 'GND')
 for r, (a, b) in zip(('R13', 'R14'), (('VRECT', 'OV_SENSE'), ('OV_SENSE', 'GND'))):
     two(P['ovcomp']['div'][r], r, a, b)
@@ -90,6 +91,8 @@ two('r10m_1206', 'R42', 'Q2_D', 'OV_SENSE', note='hysteresis: while Q1 is off, Q
 diode('tvs_vrect', 'D7', 'GND', 'VRECT')
 two('c10u_50v', 'C7', 'VRECT', 'GND')
 two('c10u_50v', 'C8', 'VRECT', 'GND')
+two('c10u_50v', 'C41', 'VRECT', 'GND')
+two('c10u_50v', 'C42', 'VRECT', 'GND')
 two('c100n', 'C9', 'VRECT', 'GND')
 two('c100n', 'C10', 'VRECT', 'GND', note='0.1 uF at the VBUS pins of U2')
 two('r2r_0603', 'R15', 'VRECT', 'VRECT_SNB', dnp=True, note='input snubber of BQ25798 (data sheet 8.2.2: 2 ohm + 2.2 uF for hot plugging above 15 V); not fitted')
@@ -142,13 +145,13 @@ part('max17048', 'U3', P['max17048']['pins'](vdd='BAT', cell='BAT', gnd='GND', s
 two('c100n', 'C29', 'BAT', 'GND')
 
 # ------------------------------------------------------------------ 5 boost and USB-C output
-ns.block('5  5 V boost TPS61022 and USB-C source TPS25821 (1.5 A)', 300, 240, 270)
-part('tps61022', 'U4', {'7': 'SYS', '5': 'BOOST_EN', '6': 'GND', '2': 'SW_B', '3': '+5V', '4': 'FB_B', '1': 'GND'})
+ns.block('5  5.1 V boost TPS61235P and USB-C source TPS25821 (1.5 A)', 300, 240, 270)
+# fixed 5.1 V version: FB to VOUT; CC to AGND turns the output current limit off (TPS25821 limits the port);
+# INACT (open drain: low while the converter is active, open at light load; no pull-up fitted) to a test point
+part('tps61235p', 'U4', {'3': 'SYS', '7': 'BOOST_EN', '2': 'SW_B', '9': '+5V', '6': '+5V', '4': 'GND', '5': 'GND', '1': 'GND',
+                         '8': 'BOOST_INACT'})
 part('l_boost', 'L2', {'1': 'SYS', '2': 'SW_B'})
 two('c10u_25v', 'C30', 'SYS', 'GND', note='input capacitor of U4, next to its VIN pin')
-two('r750k', 'R32', '+5V', 'FB_B')
-two('r100k_1', 'R33', 'FB_B', 'GND')
-two('c100p', 'C31', '+5V', 'FB_B', note='feed-forward across R32 (output capacitance above 40 uF)')
 for i in range(3):
     two('c22u_10v', 'C%d' % (32 + i), '+5V', 'GND')
 two('c100u_6v3', 'C35', '+5V', 'GND', note='bulk at IN of U5 (TPS25821 data sheet recommends 120 uF or more)')
@@ -180,7 +183,7 @@ two('c1u_25v', 'C39', 'XIAO_BAT', 'GND', note='output capacitor of U7')
 
 # ------------------------------------------------------------------ 7 test points
 ns.block('7  Test points', 590, 240, 230)
-for i, net in enumerate(('VB', 'VRECT', 'SYS', 'BAT', '+5V', 'VBUS_OUT', 'EN_G', '+3V3', 'QON', 'GAUGE_ALRT', 'SPARE_D10', 'GND', 'GND')):
+for i, net in enumerate(('VB', 'VRECT', 'SYS', 'BAT', '+5V', 'VBUS_OUT', 'EN_G', '+3V3', 'QON', 'GAUGE_ALRT', 'SPARE_D10', 'GND', 'GND', 'BOOST_INACT')):
     part('tp', 'TP%d' % (i + 1), {'1': net}, value=net)
 
 need = ns.flags(600, 360)

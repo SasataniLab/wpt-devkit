@@ -3,6 +3,7 @@
 set -e
 python3 tools/make_symbols.py
 python3 tools/make_footprint_xiao.py
+python3 tools/make_footprint_rwl.py
 python3 tools/gen_sch.py
 kicad-cli sch erc --severity-all --exit-code-violations -o out/erc.rpt WPT-RX-NODE.kicad_sch
 kicad-cli sch export netlist -o out/WPT-RX-NODE.net WPT-RX-NODE.kicad_sch

@@ -368,14 +368,14 @@
 		)
 		(embedded_fonts no)
 	)
-	(symbol "TPS61022"
+	(symbol "TPS61235P"
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "U"
-			(at -5.08 6.35 0)
+			(at -7.62 8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -385,8 +385,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "TPS61022"
-			(at -5.08 -8.89 0)
+		(property "Value" "TPS61235P"
+			(at -7.62 -11.43 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -396,7 +396,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_DFN_QFN:Texas_RWU0007A_VQFN-7_2x2mm_P0.5mm"
+		(property "Footprint" "WPT_RX:Texas_RWL0009A_VQFN-9_2.5x2.5mm"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -407,7 +407,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps61022.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps61235p.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -418,7 +418,7 @@
 				)
 			)
 		)
-		(property "Description" "Synchronous boost converter, 8 A switch, 1.8-5.5 V output, true disconnect in shutdown, VQFN-7 2 x 2"
+		(property "Description" "Synchronous boost converter, 5.1 V fixed, 8 A valley switch current limit, output current limit by CC, VQFN-HR 9 2.5 x 2.5"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -429,10 +429,10 @@
 				)
 			)
 		)
-		(symbol "TPS61022_0_1"
+		(symbol "TPS61235P_0_1"
 			(rectangle
-				(start -5.08 5.08)
-				(end 5.08 -5.08)
+				(start -7.62 7.62)
+				(end 7.62 -7.62)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -442,11 +442,29 @@
 				)
 			)
 		)
-		(symbol "TPS61022_1_1"
+		(symbol "TPS61235P_1_1"
 			(pin power_in line
-				(at -7.62 2.54 0)
+				(at -10.16 5.08 0)
 				(length 2.54)
 				(name "VIN"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin input line
+				(at -10.16 2.54 0)
+				(length 2.54)
+				(name "EN"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -461,17 +479,17 @@
 					)
 				)
 			)
-			(pin input line
-				(at -7.62 0 0)
+			(pin passive line
+				(at -10.16 0 0)
 				(length 2.54)
-				(name "EN"
+				(name "CC"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "5"
+				(number "4"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -479,17 +497,17 @@
 					)
 				)
 			)
-			(pin input line
-				(at -7.62 -2.54 0)
+			(pin open_collector line
+				(at -10.16 -2.54 0)
 				(length 2.54)
-				(name "MODE"
+				(name "INACT"
 					(effects
 						(font
 							(size 1.27 1.27)
 						)
 					)
 				)
-				(number "6"
+				(number "8"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -498,7 +516,7 @@
 				)
 			)
 			(pin passive line
-				(at 7.62 2.54 180)
+				(at 10.16 2.54 180)
 				(length 2.54)
 				(name "SW"
 					(effects
@@ -516,7 +534,7 @@
 				)
 			)
 			(pin power_out line
-				(at 7.62 0 180)
+				(at 10.16 0 180)
 				(length 2.54)
 				(name "VOUT"
 					(effects
@@ -525,7 +543,7 @@
 						)
 					)
 				)
-				(number "3"
+				(number "9"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -534,7 +552,7 @@
 				)
 			)
 			(pin input line
-				(at 7.62 -2.54 180)
+				(at 10.16 -2.54 180)
 				(length 2.54)
 				(name "FB"
 					(effects
@@ -543,7 +561,7 @@
 						)
 					)
 				)
-				(number "4"
+				(number "6"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -552,9 +570,9 @@
 				)
 			)
 			(pin power_in line
-				(at 0 -7.62 90)
+				(at 0 -10.16 90)
 				(length 2.54)
-				(name "GND"
+				(name "PGND"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -562,6 +580,24 @@
 					)
 				)
 				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin power_in line
+				(at 2.54 -10.16 90)
+				(length 2.54)
+				(name "AGND"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "5"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -1724,7 +1760,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(symbol "TLV6710"
+	(symbol "TPS3701"
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
@@ -1741,7 +1777,7 @@
 				(justify left)
 			)
 		)
-		(property "Value" "TLV6710"
+		(property "Value" "TPS3701"
 			(at -5.08 -8.89 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1763,7 +1799,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tlv6710.pdf"
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps3701.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -1785,7 +1821,7 @@
 				)
 			)
 		)
-		(symbol "TLV6710_0_1"
+		(symbol "TPS3701_0_1"
 			(rectangle
 				(start -5.08 5.08)
 				(end 5.08 -5.08)
@@ -1798,7 +1834,7 @@
 				)
 			)
 		)
-		(symbol "TLV6710_1_1"
+		(symbol "TPS3701_1_1"
 			(pin power_in line
 				(at -7.62 2.54 0)
 				(length 2.54)
@@ -2096,14 +2132,14 @@
 		)
 		(embedded_fonts no)
 	)
-	(symbol "Si7113ADN"
+	(symbol "DMP10H400SE"
 		(exclude_from_sim no)
 		(in_bom yes)
 		(on_board yes)
 		(in_pos_files yes)
 		(duplicate_pin_numbers_are_jumpers no)
 		(property "Reference" "Q"
-			(at -5.08 8.89 0)
+			(at -5.08 6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2113,8 +2149,8 @@
 				(justify left)
 			)
 		)
-		(property "Value" "Si7113ADN"
-			(at -5.08 -8.89 0)
+		(property "Value" "DMP10H400SE"
+			(at -5.08 -6.35 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2124,7 +2160,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Package_SO:Vishay_PowerPAK_1212-8_Single"
+		(property "Footprint" "Package_TO_SOT_SMD:SOT-223-3_TabPin2"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2135,7 +2171,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.vishay.com/docs/77678/si7113adn.pdf"
+		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/DMP10H400SE.pdf"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2146,7 +2182,7 @@
 				)
 			)
 		)
-		(property "Description" "P-channel MOSFET -100 V, 0.186 ohm max at -4.5 V, PowerPAK 1212-8"
+		(property "Description" "P-channel MOSFET -100 V, 0.30 ohm max at -4.5 V, 0.25 ohm max at -10 V, SOT-223"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2157,10 +2193,10 @@
 				)
 			)
 		)
-		(symbol "Si7113ADN_0_1"
+		(symbol "DMP10H400SE_0_1"
 			(rectangle
-				(start -5.08 7.62)
-				(end 5.08 -7.62)
+				(start -5.08 5.08)
+				(end 5.08 -5.08)
 				(stroke
 					(width 0.254)
 					(type default)
@@ -2170,43 +2206,7 @@
 				)
 			)
 		)
-		(symbol "Si7113ADN_1_1"
-			(pin passive line
-				(at -7.62 5.08 0)
-				(length 2.54)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "1"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
-			(pin passive line
-				(at -7.62 2.54 0)
-				(length 2.54)
-				(name "S"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-				(number "2"
-					(effects
-						(font
-							(size 1.27 1.27)
-						)
-					)
-				)
-			)
+		(symbol "DMP10H400SE_1_1"
 			(pin passive line
 				(at -7.62 0 0)
 				(length 2.54)
@@ -2235,7 +2235,7 @@
 						)
 					)
 				)
-				(number "4"
+				(number "1"
 					(effects
 						(font
 							(size 1.27 1.27)
@@ -2253,7 +2253,7 @@
 						)
 					)
 				)
-				(number "5"
+				(number "2"
 					(effects
 						(font
 							(size 1.27 1.27)

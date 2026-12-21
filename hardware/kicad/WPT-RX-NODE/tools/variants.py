@@ -1,0 +1,360 @@
+"""Placement of the two board variants (design_spec.md §4); used by make_board.py.
+
+Coordinates in mm, origin at the top left corner of the board, y downwards, seen from the top (F side). Parts on
+B are given in the same top view.
+
+compact  21 x 58 mm, parts on both sides.
+  - The XIAO lies across the north end, its antenna end on the west edge (the module is 20.96 mm long, the board
+    21.0 mm wide: the antenna end and the USB end are both at an edge, so a USB cable plugs in and nothing of the
+    carrier lies in front of the antenna).
+  - Coil terminals J1..J3 (2 holes each) on the east edge below the XIAO's USB, as far from the antenna as the
+    board allows. The 12 bridge diodes lie on B right beside them in rows: per axis one row per bridge input,
+    VB pads on the west end of the rows (one straight VB rail), GND pads on the east end next to the terminals.
+  - USB-C output on the west edge (not the edge of the XIAO's USB), battery connector on the south edge.
+  - B side under the XIAO: the charger. B side below: receive switch, comparator, VRECT capacitors.
+  - F side below the XIAO: 5 V boost and USB-C source, Cs / Cp lands.
+
+dev      50 x 70 mm (the XIAO on a 21 mm wide tab at the north-west, as on compact; see below), parts on F only.
+"""
+
+import pcbnew
+
+R_GRAVE = []
+
+# the XIAO's antenna end overhangs the board: a notch in the west edge between the castellation rows (the module's
+# footprint asks for the edge at module x = -8.6 or further in, no copper at x < -8.4, i.e. x < 2.1 here)
+ANT_NOTCH = [(0, 17.8), (2.1, 17.8), (2.1, 3.2), (0, 3.2)]
+
+# ------------------------------------------------------------------ compact
+def _rect(x0, y0, x1, y1):
+    return (x0, y0, x1, y1, 'keepout')
+
+
+CONFIG = {
+    'compact': dict(size=(21.0, 58.0), thickness=1.6, track=0.15, clearance=0.15, via=(0.5, 0.25), via_min=(0.45, 0.2), power=0.25, power_final=1.0, edge=0.3, no_plane_vias=('U2',),
+                    gap=0.2, corner=1.0,
+                    keepout={'F': [], 'B': [_rect(-1, -1, 2.3, 21.0)]}),     # B under the XIAO antenna end
+    'dev': dict(size=(45.0, 68.0), thickness=1.6, track=0.15, clearance=0.15, via=(0.6, 0.3), via_min=(0.45, 0.2), power=0.25, power_final=1.0, edge=0.3, no_plane_vias=('U2',),
+                gap=0.3, corner=1.0, q1_both_sides=True,
+                keepout={'F': [_rect(21.0, -1, 46, 20.0)], 'B': [_rect(21.0, -1, 46, 20.0), _rect(-1, -1, 2.3, 21.0)]},
+                fp_override={'TP%d' % i: 'TestPoint:TestPoint_Keystone_5000-5004_Miniature' for i in range(1, 15)},
+                # Keystone miniature test loops: 5000 red, 5001 black (GND: TP12, TP13)
+                override_parts={'TP%d' % i: ('Keystone Electronics', '5001' if i in (12, 13) else '5000') for i in range(1, 15)}),
+}
+
+
+def _bridge(L, xs, ys_axes, side='B'):
+    """12 bridge diodes on one side (B on compact): per axis rows A (ACn) and B (COILn_B); pin 1 (cathode) on the west of each diode.
+    xs = (left diode pin 1 x, right diode pin 1 x); pitch of the two pads 2.8 mm."""
+    xl, xr = xs
+    for n, (ya, yb) in zip((1, 2, 3), ys_axes):
+        L.put_pads('D%d1' % n, side, {'1': (xl, ya), '2': (xl + 2.8, ya)})       # VB  <- ACn
+        L.put_pads('D%d3' % n, side, {'1': (xr, ya), '2': (xr + 2.8, ya)})       # ACn <- GND
+        L.put_pads('D%d2' % n, side, {'1': (xl, yb), '2': (xl + 2.8, yb)})       # VB  <- COILn_B
+        L.put_pads('D%d4' % n, side, {'1': (xr, yb), '2': (xr + 2.8, yb)})       # COILn_B <- GND
+
+
+def pad_xy(fp, *nums):
+    """mean position of the given pads (the largest pad of each number)"""
+    pads = {p.GetNumber(): (p.GetPosition().x / 1e6, p.GetPosition().y / 1e6)
+            for p in sorted(fp.Pads(), key=lambda q: q.GetSize().x * q.GetSize().y)}
+    pts = [pads[n] for n in nums]
+    return sum(x for x, _ in pts) / len(pts), sum(y for _, y in pts) / len(pts)
+
+
+def outward(fp, at, d):
+    """the point d mm from `at`, away from the part's centre along the nearer axis"""
+    c = fp.GetPosition()
+    dx, dy = at[0] - c.x / 1e6, at[1] - c.y / 1e6
+    if abs(dx) >= abs(dy):
+        return at[0] + (d if dx > 0 else -d), at[1]
+    return at[0], at[1] + (d if dy > 0 else -d)
+
+
+def near(L, ref, ic, pins, side, d=1.4, r=2.2, rots=(0, 90, 180, 270)):
+    """place ref close to the given pins of ic: inside a box of +-r around the point d mm out from the pins"""
+    if ref in L.placed:
+        return True
+    fp = L.fps[ic]
+    at = outward(fp, pad_xy(fp, *pins), d)
+    for rr in (r, r + 1.5, r + 3.0, r + 5.0, r + 8.0):
+        if L.auto(ref, side, (at[0] - rr, at[1] - rr, at[0] + rr, at[1] + rr), rots=rots, anchor=at):
+            return True
+    return False
+
+
+def q1_boxes(fp, drain=(1.9, 7.4, -3.2, 3.2), source=(-4.8, -1.4, 1.8, 5.6)):
+    """the copper areas for Q1's heat (review_stage1.md: about 1 W) as board rectangles (x0, y0, x1, y1): one over and
+    beyond the drain tab, one over and beyond the source pin. The areas are given in the SOT-223 footprint's own
+    frame (pins at x -3.15, y -2.3 / 0 / +2.3 = G / D / S, tab at x +3.15) and carried to the board through the
+    pads, so that rotation and the bottom side come out right."""
+    pads = {}
+    for p in sorted(fp.Pads(), key=lambda q: q.GetSize().x * q.GetSize().y):
+        pads.setdefault(p.GetNumber(), []).append((p.GetPosition().x / 1e6, p.GetPosition().y / 1e6))
+    tab = pads['2'][-1]            # the largest pad numbered 2
+    p2 = pads['2'][0]
+    p3 = pads['3'][0]
+    ex = ((tab[0] - p2[0]) / 6.3, (tab[1] - p2[1]) / 6.3)
+    ey = ((p3[0] - p2[0]) / 2.3, (p3[1] - p2[1]) / 2.3)
+    o = ((tab[0] + p2[0]) / 2, (tab[1] + p2[1]) / 2)
+
+    def box(x0, x1, y0, y1):
+        pts = [(o[0] + x * ex[0] + y * ey[0], o[1] + x * ex[1] + y * ey[1]) for x in (x0, x1) for y in (y0, y1)]
+        xs = [q[0] for q in pts]; ys = [q[1] for q in pts]
+        return (min(xs), min(ys), max(xs), max(ys))
+    return box(*drain), box(*source)
+
+
+def reserve_q1(L):
+    """no other part on Q1's side over its copper areas"""
+    fp = L.fps['Q1']
+    side = 'B' if fp.GetLayer() == pcbnew.B_Cu else 'F'
+    for bx in q1_boxes(fp):          # with the 0.5 mm of the 100 V nets and a little more around it
+        L.occ[side].append((bx[0] - 0.6, bx[1] - 0.6, bx[2] + 0.6, bx[3] + 0.6, 'Q1 copper'))
+
+
+def power_core(L, side):
+    """the hot loops first, by hand rules (placement review): the 100 nF and one 10 uF of PMID and of SYS right at
+    U2's pins 29 / 27 / 25, L1 with its pads along the pin row (SW1 pin 28, SW2 pin 26) beyond them, 100 nF of
+    VRECT at the VBUS pins 2 / 3"""
+    bad = []
+    rot = L.placed['U2'][2] if 'U2' in L.placed else 0
+    for ref, pins in (('C19', ('29', '27')), ('C25', ('25', '27')), ('L1', ('26', '28')), ('C16', ('29', '27')),
+                      ('C20', ('25', '27')), ('C10', ('2', '3'))):
+        if ref == 'L1':
+            ok = near(L, 'L1', 'U2', pins, side, d=4.2, r=2.8, rots=(rot % 180, rot % 180 + 180))
+        else:
+            ok = near(L, ref, 'U2', pins, side, d=1.3)
+        if not ok:
+            bad.append(ref)
+    return bad
+
+
+# U4 TPS61235P and its power parts as one cell, in U4's own frame (RWL0009A pads, y down, U4 at rotation 0):
+# the output capacitors across VOUT (pin 9) and PGND (pin 1) right north of them, on U4's layer (data sheet
+# section 11: the switch -> rectifier -> output capacitor -> PGND loop is the critical one); L2 at the west end of
+# the SW bar (pin 2, which can only be left at its ends) with its SYS pad away from U4; the input capacitor at
+# VIN (pin 3); the third output capacitor at the east end of VOUT.
+BOOST_CELL = {
+    'C32': {'1': (0.9, -2.55), '2': (-1.0, -2.55)},
+    'C33': {'1': (0.9, -4.75), '2': (-1.0, -4.75)},
+    'L2': {'2': (-2.95, -0.17), '1': (-5.32, -0.17)},
+    'C30': {'1': (-2.25, 3.3), '2': (-0.35, 3.3)},
+    'C34': {'1': (2.85, -1.45), '2': (2.85, 0.45)},
+}
+
+
+def boost_core(L, side, region, anchor=None, step=0.25):
+    """U4 with BOOST_CELL placed as one block at the free spot of region nearest to anchor (default: its centre)"""
+    import numpy as np
+    MMn = 1e6
+    parts = {}
+    fp = L.fps.get('U4') or L.load('U4'); L._orient(fp, 0, side); fp.SetPosition(pcbnew.VECTOR2I(0, 0))
+    parts['U4'] = (fp, 0.0, 0.0, L.geometry(fp)[0])
+    for ref, want in BOOST_CELL.items():
+        fp = L.fps.get(ref) or L.load(ref)       # (a second call reuses the parts of a first that found no room)
+        for rot in (0, 90, 180, 270):
+            L._orient(fp, rot, side); fp.SetPosition(pcbnew.VECTOR2I(0, 0))
+            got = {p.GetNumber(): (p.GetPosition().x / MMn, p.GetPosition().y / MMn) for p in fp.Pads()}
+            k0 = next(iter(want))
+            ox, oy = want[k0][0] - got[k0][0], want[k0][1] - got[k0][1]
+            if all(abs(got[k][0] + ox - v[0]) < 0.01 and abs(got[k][1] + oy - v[1]) < 0.01 for k, v in want.items()):
+                break
+        else:
+            raise AssertionError(ref)
+        parts[ref] = (fp, ox, oy, L.geometry(fp)[0])
+    boxes = [(ox + bx[0], oy + bx[1], ox + bx[2], oy + bx[3]) for _, ox, oy, bx in parts.values()]
+    for i in range(len(boxes)):                    # the cell itself must not overlap
+        for j in range(i):
+            A, B = boxes[i], boxes[j]
+            if A[0] < B[2] and B[0] < A[2] and A[1] < B[3] and B[1] < A[3]:
+                print('boost cell: courtyards overlap', list(parts)[i], list(parts)[j], flush=True)
+    gap = L.cfg['gap']
+    W, H = L.cfg['size']
+    m = L.cfg['edge'] - 0.1
+    x0, y0 = max(region[0], m), max(region[1], m)
+    x1, y1 = min(region[2], W - m), min(region[3], H - m)
+    lo = (min(b[0] for b in boxes), min(b[1] for b in boxes), max(b[2] for b in boxes), max(b[3] for b in boxes))
+    xs = np.arange(x0 - lo[0], x1 - lo[2] + 1e-9, step)
+    ys = np.arange(y0 - lo[1], y1 - lo[3] + 1e-9, step)
+    if len(xs) == 0 or len(ys) == 0:
+        return ['U4'] + list(BOOST_CELL)
+    ok = np.ones((len(ys), len(xs)), bool)
+    for (ox0, oy0, ox1, oy1, _) in L.occ[side] + L.cfg['keepout'][side]:
+        for bx in boxes:
+            okx = (xs + bx[0] < ox1 + gap) & (xs + bx[2] > ox0 - gap)
+            oky = (ys + bx[1] < oy1 + gap) & (ys + bx[3] > oy0 - gap)
+            ok &= ~(oky[:, None] & okx[None, :])
+    if not ok.any():
+        return ['U4'] + list(BOOST_CELL)
+    ax, ay = anchor if anchor else ((x0 + x1) / 2, (y0 + y1) / 2)
+    cost = np.hypot((xs - ax)[None, :], (ys - ay)[:, None])
+    cost[~ok] = np.inf
+    k = np.unravel_index(np.argmin(cost), cost.shape)
+    X, Y = float(xs[k[1]]), float(ys[k[0]])
+    for ref, (fp, ox, oy, _) in parts.items():
+        L.commit(ref, X + ox, Y + oy)
+    return []
+
+
+def vrect_chain(L, side, refs=('D7', 'C7', 'C8', 'C41', 'C42')):
+    """the VRECT bulk capacitors and the VRECT TVS on the straight way from Q1's drain tab to U2's VBUS pins
+    (2, 3), so that the 2 A path is short (layout review round 1, item 5)"""
+    bad = []
+    a = pad_xy(L.fps['Q1'], '2')
+    b = pad_xy(L.fps['U2'], '2', '3')
+    for i, ref in enumerate(refs):
+        t = 0.3 + 0.4 * i / max(1, len(refs) - 1)
+        at = (a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]))
+        for rr in (2.0, 3.5, 5.0, 7.0, 10.0):
+            if L.auto(ref, side, (at[0] - rr, at[1] - rr, at[0] + rr, at[1] + rr), anchor=at):
+                break
+        else:
+            bad.append(ref)
+    return bad
+
+
+def ov_core(L, side):
+    """the comparator input node at U1 pin 4 (INB, 400 mV through about 21 kohm): R13, R14 and R42 right there"""
+    bad = []
+    for ref, pins in (('R14', ('4',)), ('R13', ('4',)), ('R42', ('4',)), ('C40', ('5',)), ('R40', ('5',))):
+        if not near(L, ref, 'U1', pins, side, d=1.2):
+            bad.append(ref)
+    return bad
+
+
+def switch_core(L, side):
+    """at Q1: the gate network, the VB capacitor C4 at the source, C9 at the drain; C6 at Q2's gate"""
+    bad = []
+    for ref, ic, pins in (('C9', 'Q1', ('2',)), ('C4', 'Q1', ('3',)), ('R7', 'Q1', ('1',)), ('D5', 'Q1', ('1',)),
+                          ('R8', 'Q1', ('1',)), ('Q2', 'Q1', ('1',)), ('C6', 'Q2', ('1',))):
+        if ic not in L.placed:
+            continue
+        if not near(L, ref, ic, pins, side, d=1.6, r=2.6):
+            bad.append(ref)
+    return bad
+
+
+def _usbc_west(L, x_edge, yc):
+    """USB-C receptacle with its opening on the west edge at x_edge, centred at yc"""
+    xp = x_edge + 3.675 + 3.68
+    for a, b in (((yc - 3.2), (yc + 3.2)), ((yc + 3.2), (yc - 3.2))):
+        try:
+            return L.put_pads('J5', 'F', {'A1': (xp, a), 'A12': (xp, b)})
+        except AssertionError:
+            fp = L.fps.pop('J5'); L.b.Remove(fp); R_GRAVE.append(fp)
+    raise AssertionError('J5')
+
+
+def place_compact(L):
+    """compact: 21 x 58, parts on both sides. North: the XIAO (antenna end on the west edge) with the charger on B
+    under it. Middle (y 21..38): the logic and 5 V output (USB-C on the west edge, boost, USB-C source controller).
+    South (y 38..58): the 100 V part as one strip, so that no logic line has to cross it: coil terminals on the
+    east edge, Cp/Cs on F, the bridge and the receive switch on B; the battery connector on F at the west."""
+    W, H = L.cfg['size']
+    failed = []
+    hv = 38.0
+    L.put('U6', 10.5, 10.5, 0, 'F')
+    ys = (hv + 2.0, hv + 8.5, hv + 15.0)          # 6.5 mm apart: the header courtyards are 6.18 mm long
+    for n, y in zip((1, 2, 3), ys):
+        L.put_pads('J%d' % n, 'F', {'1': (19.4, y), '2': (19.4, y + 2.54)})
+    _usbc_west(L, 0.0, 29.0)
+    _bridge(L, (9.7, 14.3), tuple((y, y + 2.54) for y in ys))     # GND pads of Dn3/Dn4 0.85 mm from the terminals
+    L.put('U2', 12.0, 9.0, 0, 'B')
+    failed += power_core(L, 'B')
+    logic = (0, 21.0, W, hv)
+    failed += L.auto_group(['C1', 'C2', 'C3', 'R1', 'R2', 'R3'], 'F', (8.0, hv, 17.6, H))
+    failed += L.auto_group(['J4'], 'F', (0, hv, 8.5, H), rots=(0, 90, 180, 270))
+    failed += boost_core(L, 'F', logic)
+    failed += L.auto_group(['U5', 'R38', 'C37', 'R36', 'R37', 'C36'], 'F', logic)
+    failed += L.auto_group(['U4', 'L2', 'C30', 'C32', 'C33', 'C34', 'C35', 'R34', 'Q5', 'R35'], 'F', logic)
+    whole_b = (0, 0, W, H)
+    failed += L.auto_group(['D4'], 'B', (2.0, hv - 1.0, 18.6, H))
+    failed += L.auto_group(['Q1'], 'B', (0, 30.0, W, H))
+    reserve_q1(L)
+    failed += switch_core(L, 'B')
+    failed += L.auto_group(['Q1', 'C9', 'R7', 'D5', 'R8', 'Q2', 'R9', 'D6', 'C6', 'Q3', 'R10', 'R11', 'R12', 'R4', 'R5', 'R6', 'C5'],
+                           'B', (0, 30.0, W, H))
+    failed += vrect_chain(L, 'B')
+    failed += L.auto_group(['L1', 'C20', 'C21', 'C22', 'C23', 'C24', 'C16', 'C17', 'C18', 'C26', 'C27', 'C13', 'C14', 'C15', 'C19', 'C25',
+                            'C28', 'R18', 'R19', 'R20', 'R21', 'R22', 'R23', 'R24', 'R25', 'R26', 'R27', 'R28', 'R29', 'R30', 'R31', 'R43',
+                            'JP1', 'JP2', 'Q4', 'D8', 'U3', 'C29'], 'B', (0, 0, W, 24.0))
+    failed += L.auto_group(['U1'], 'B', (0, 18.0, W, 36.0))
+    failed += ov_core(L, 'B')
+    failed += L.auto_group(['C7', 'C8', 'C41', 'C42', 'D7', 'U1', 'R40', 'C40', 'R13', 'R14', 'R42', 'C10', 'R15', 'C11', 'R16', 'R17', 'C12'],
+                           'B', (0, 18.0, W, H))
+    failed += L.auto_group(['U7', 'R39', 'R41', 'D9', 'C38', 'C39'], 'B', whole_b)
+    # what did not fit goes to the other side
+    retry, failed = failed, []
+    for r in retry:
+        if not (L.auto(r, 'F', (0, 21.0, W, H)) or L.auto(r, 'B', whole_b)):
+            failed.append(r)
+    tps = ['TP%d' % i for i in range(1, 15)]
+    for t in tps:
+        if not (L.auto(t, 'B', whole_b) or L.auto(t, 'F', (0, 0, W, H))):
+            failed.append(t)
+    # outline, text
+    L.edge([(0, 0), (W, 0), (W, H), (0, H)] + ANT_NOTCH, radius=L.cfg['corner'])
+    return failed
+
+
+def place_dev(L):
+    """dev: 45 x 68, parts on F only. The XIAO sits on a 21 mm wide tab at the north-west (antenna end on the west
+    edge, USB end on the tab's east edge; the cable plug lies over the notch east of the tab). Body below the tab
+    (y 20..68) with M2 holes 5 mm in from its corners. Blocks by function: east = coil terminals, bridge; middle =
+    receive switch with the VRECT capacitors on the way to the charger; west = charger and gauge; south = 5 V boost,
+    USB-C output (south edge), battery. The comparator stays west of the bridge's AC nodes."""
+    W, H = L.cfg['size']
+    failed = []
+    L.put('U6', 10.5, 10.5, 0, 'F')
+    for i, (x, y) in enumerate(((5, 25), (W - 5, 25), (5, H - 5), (W - 5, H - 5)), 1):
+        L.hole('H%d' % i, x, y)
+    ys = (30.0, 36.5, 43.0)
+    for n, y in zip((1, 2, 3), ys):
+        L.put_pads('J%d' % n, 'F', {'1': (W - 1.8, y), '2': (W - 1.8, y + 2.54)})
+    _bridge(L, (W - 18.6, W - 13.6), tuple((y, y + 2.54) for y in ys), side='F')
+    L.put('J5', 14.0, H - 3.675, 0, 'F')
+    L.put('U2', 9.0, 31.0, 0, 'F')
+    failed += power_core(L, 'F')
+    west = (0, 20.0, 20.0, 50.0)
+    south = (0, 48.0, W, H)
+    for n, y in zip((1, 2, 3), ys):        # Cp across the terminals, then Cs: one small loop per axis
+        failed += L.auto_group(['C%d' % n, 'R%d' % n], 'F', (W - 9.8, y - 2.6, W - 3.2, y + 5.2))
+    # VB at the bridge outputs (west ends of the diode rows, x = W - 18.6): the TVS there; C4 comes with Q1's source
+    failed += L.auto_group(['D4'], 'F', (W - 25.0, 45.5, W - 9.0, 53.5), rots=(0, 90, 180, 270))
+    # Q1 with its source pin row against the VB ends of the diode rows and its drain tab facing west, towards
+    # the charger's VBUS pins
+    L.put('Q1', W - 24.5, 38.0, 180, 'F')
+    reserve_q1(L)
+    failed += switch_core(L, 'F')
+    failed += vrect_chain(L, 'F')
+    failed += L.auto_group(['U1'], 'F', (10.0, 20.0, W - 21.0, 50.0))
+    failed += ov_core(L, 'F')
+    mid = (10.0, 20.0, W - 19.5, 52.0)
+    failed += L.auto_group(['Q1', 'R7', 'D5', 'R8', 'Q2', 'C9', 'R4', 'R5', 'R6', 'C5', 'R9', 'D6', 'C6', 'Q3', 'R10', 'R11', 'R12',
+                            'U1', 'R40', 'C40', 'R13', 'R14', 'R42', 'C10', 'R15', 'C11', 'R16', 'R17', 'C12'], 'F', mid)
+    failed += L.auto_group(['L1', 'C20', 'C21', 'C22', 'C23', 'C24', 'C16', 'C17', 'C18', 'C26', 'C27', 'C13', 'C14', 'C15', 'C19', 'C25',
+                            'C28', 'R18', 'R19', 'R20', 'R21', 'R22', 'R23', 'R24', 'R25', 'R26', 'R27', 'R28', 'R29', 'R30', 'R31', 'R43',
+                            'JP1', 'JP2', 'Q4', 'D8', 'U3', 'C29'], 'F', west)
+    failed += L.auto_group(['U7', 'R39', 'R41', 'D9', 'C38', 'C39'], 'F', west)
+    failed += L.auto_group(['J4'], 'F', (20.0, H - 9, W - 7, H), rots=(0, 180))
+    failed += L.auto_group(['U5', 'R38', 'C37', 'R36', 'R37', 'C36'], 'F', south)
+    bad = boost_core(L, 'F', south)
+    if bad:                                      # the cell is about 10 x 10 mm: anywhere in the body, near the south
+        bad = boost_core(L, 'F', (0, 20.0, W, H), anchor=(W / 3, H - 8))
+    failed += bad
+    failed += L.auto_group(['U4', 'L2', 'C30', 'C32', 'C33', 'C34', 'C35', 'R34', 'Q5', 'R35'], 'F', south)
+    body = (0, 20.0, W, H)
+    for t in ['TP%d' % i for i in range(1, 15)]:
+        if not L.auto(t, 'F', body):
+            failed.append(t)
+    retry, failed = failed, []
+    for r in retry:
+        if not (L.auto(r, 'F', body, gap=0.2) or (r.startswith('TP') and (L.auto(r, 'B', body) or L.auto(r, 'F', body, gap=0.05)))):
+            failed.append(r)
+    L.edge([(0, 0), (21.0, 0), (21.0, 20.0), (W, 20.0), (W, H), (0, H)] + ANT_NOTCH, radius=L.cfg['corner'])
+    return failed
+
+
+def place(variant, L):
+    return {'compact': place_compact, 'dev': place_dev}[variant](L)

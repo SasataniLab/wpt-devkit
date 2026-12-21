@@ -1,28 +1,140 @@
 {
  "variant": "dev",
  "size": [
-  50.0,
-  70.0
+  45.0,
+  68.0
  ],
- "placed": 137,
+ "placed": 135,
  "failed": [],
  "missing": [],
- "gnd_vias": 0,
- "gnd_pads_left": 86,
+ "q1_vias": "22 drain, 6 source",
+ "gnd_vias": 81,
+ "gnd_pads_left": 2,
+ "finishing_router": {
+  "before": 6,
+  "after": 5,
+  "failed": [
+   "/CHG_CE",
+   "/CC1",
+   "/SCL",
+   "/BTST2"
+  ]
+ },
  "widened": [
-  215,
-  130
+  213,
+  146
  ],
- "q1_vias": 0,
- "unrouted_after_route": 0,
- "unrouted": 0,
- "off_angle": "0/955",
- "vias": 158,
+ "twin_vias": [
+  11,
+  28
+ ],
+ "tented_under_xiao": 12,
+ "unrouted_after_route": 6,
+ "unrouted": 1,
+ "off_angle": "0/1079",
+ "vias": 244,
  "drc": {
-  "violations:track_width": 1,
-  "violations:silk_overlap": 14,
-  "violations:text_height": 2,
-  "violations:track_dangling": 1,
-  "violations:isolated_copper": 5
- }
+  "unconnected_items:unconnected_items": 1
+ },
+ "narrow_load_tracks": {
+  "/BAT": {
+   "0.25": 76.1,
+   "0.60": 2.4,
+   "0.80": 3.8
+  },
+  "/+5V": {
+   "0.25": 28.2,
+   "0.60": 10.2,
+   "0.80": 4.3
+  },
+  "/COILZ_A": {
+   "0.25": 4.5
+  },
+  "/COILZ_B": {
+   "0.60": 7.3,
+   "0.25": 4.9
+  },
+  "/SYS": {
+   "0.60": 19.3,
+   "0.25": 89.7,
+   "0.80": 10.7
+  },
+  "/VRECT": {
+   "0.25": 40.3,
+   "0.60": 15.9,
+   "0.80": 1.9
+  },
+  "/VBUS_OUT": {
+   "0.60": 0.5,
+   "0.25": 30.3,
+   "0.80": 3.9
+  },
+  "/XIAO_BAT": {
+   "0.25": 57.1,
+   "0.60": 5.1
+  },
+  "/PMID": {
+   "0.25": 45.3,
+   "0.80": 2.4,
+   "0.60": 7.8
+  },
+  "/ACX": {
+   "0.25": 4.1
+  },
+  "/COILX_A": {
+   "0.25": 4.5
+  },
+  "/COILX_B": {
+   "0.60": 3.8,
+   "0.80": 10.3
+  },
+  "/COILY_A": {
+   "0.25": 4.5
+  },
+  "/COILY_B": {
+   "0.60": 3.8,
+   "0.25": 11.8
+  },
+  "/SW1": {
+   "0.25": 7.6,
+   "0.60": 9.9,
+   "0.80": 1.0
+  },
+  "/ACY": {
+   "0.80": 1.6
+  },
+  "/SW_B": {
+   "0.25": 3.0
+  },
+  "/SW2": {
+   "0.25": 14.9,
+   "0.60": 2.7
+  },
+  "/ACZ": {
+   "0.80": 0.6,
+   "0.60": 2.7,
+   "0.25": 5.3
+  }
+ },
+ "bom_without_part_number": [],
+ "finishing_router_2": {
+  "before": 3,
+  "after": 2,
+  "failed": [
+   "/SCL",
+   "/BTST2"
+  ]
+ },
+ "narrow_fixed": [
+  0,
+  0
+ ],
+ "dangling_removed": [
+  [],
+  0
+ ],
+ "narrow_fixed_to_min": [
+  0,
+  0
+ ]
 }
