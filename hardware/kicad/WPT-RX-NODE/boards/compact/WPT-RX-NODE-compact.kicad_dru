@@ -1,0 +1,17 @@
+(version 1)
+# spec §4: the 100 V nets (VB, coil terminals, bridge inputs and the nets that follow VB) 0.5 mm from every other net
+(rule "HV to other nets"
+	(constraint clearance (min 0.5mm))
+	(condition "(A.hasNetclass('HV') || A.hasNetclass('HVSIG')) && !(B.hasNetclass('HV') || B.hasNetclass('HVSIG')) && B.Type != 'Zone'"))
+(rule "HV to fills"
+	(constraint clearance (min 0.5mm))
+	(condition "(A.hasNetclass('HV') || A.hasNetclass('HVSIG')) && B.Type == 'Zone'"))
+# between HV nets: the netclass clearance of the board
+(rule "HV among themselves"
+	(constraint clearance (min 0.15mm))
+	(condition "(A.hasNetclass('HV') || A.hasNetclass('HVSIG')) && (B.hasNetclass('HV') || B.hasNetclass('HVSIG'))"))
+# Q1 (SOT-223): 0.8 mm between the pads of the pin row, 2.3 mm from the pins to the tab
+# J5 (GCT USB4105 from the KiCad library): its GND pads are 0.194 mm from its own plastic-post holes
+(rule "J5 own holes"
+	(constraint hole_clearance (min 0.15mm))
+	(condition "A.memberOfFootprint('J5') && B.memberOfFootprint('J5')"))

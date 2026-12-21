@@ -1,0 +1,163 @@
+{
+ "variant": "compact",
+ "size": [
+  21.0,
+  58.0
+ ],
+ "placed": 135,
+ "failed": [],
+ "missing": [],
+ "q1_vias": "5 drain, 0 source",
+ "joined_pads": 8,
+ "gnd_vias": 66,
+ "gnd_pads_left": 19,
+ "finishing_router": {
+  "before": 11,
+  "after": 9,
+  "failed": [
+   "/CC2",
+   "/BAT",
+   "/VB_SENSE",
+   "/REJECT",
+   "/EN_G_MON",
+   "/VB",
+   "/BATP",
+   "/Q2_D",
+   "/CHG_DM"
+  ]
+ },
+ "widened": [
+  177,
+  205
+ ],
+ "twin_vias": [
+  8,
+  33
+ ],
+ "tented_under_xiao": 102,
+ "unrouted_after_route": 15,
+ "unrouted": 8,
+ "off_angle": "0/1109",
+ "vias": 213,
+ "drc": {
+  "violations:clearance": 9,
+  "violations:shorting_items": 4,
+  "violations:hole_clearance": 5,
+  "violations:items_not_allowed": 3,
+  "violations:silk_over_copper": 1,
+  "violations:hole_to_hole": 1,
+  "violations:silk_edge_clearance": 1,
+  "violations:track_dangling": 3,
+  "unconnected_items:unconnected_items": 8
+ },
+ "narrow_load_tracks": {
+  "/+5V": {
+   "0.25": 25.0,
+   "0.60": 2.6
+  },
+  "/XIAO_BAT": {
+   "0.15": 37.1,
+   "0.80": 0.2,
+   "0.60": 2.1,
+   "0.20": 0.4
+  },
+  "/SYS": {
+   "0.15": 79.1,
+   "0.60": 4.2,
+   "0.80": 3.1,
+   "0.25": 1.2
+  },
+  "/COILX_A": {
+   "0.60": 2.5
+  },
+  "/ACX": {
+   "0.80": 3.3,
+   "0.25": 2.7
+  },
+  "/SW_B": {
+   "0.25": 3.0
+  },
+  "/COILX_B": {
+   "0.25": 8.1
+  },
+  "/COILY_A": {
+   "0.60": 2.5
+  },
+  "/COILY_B": {
+   "0.25": 13.3,
+   "0.80": 0.3
+  },
+  "/COILZ_A": {
+   "0.60": 2.5
+  },
+  "/COILZ_B": {
+   "0.25": 9.5,
+   "0.60": 2.4
+  },
+  "/VBUS_OUT": {
+   "0.25": 21.4,
+   "0.60": 1.7
+  },
+  "/BAT": {
+   "0.60": 5.5,
+   "0.15": 51.6,
+   "0.25": 7.7
+  },
+  "/VRECT": {
+   "0.15": 43.4,
+   "0.60": 3.4,
+   "0.25": 12.6,
+   "0.80": 5.6
+  },
+  "/VB": {
+   "0.80": 2.2,
+   "0.60": 0.5,
+   "0.25": 2.1
+  },
+  "/SW2": {
+   "0.25": 14.0,
+   "0.60": 0.1
+  },
+  "/PMID": {
+   "0.15": 0.7,
+   "0.25": 2.7,
+   "0.60": 0.1,
+   "0.80": 4.7
+  },
+  "/SW1": {
+   "0.15": 12.2,
+   "0.25": 0.3,
+   "0.80": 1.0
+  }
+ },
+ "bom_without_part_number": [],
+ "dangling_removed": [
+  [
+   "/BAT",
+   "/SCL"
+  ],
+  18
+ ],
+ "finishing_router_2": {
+  "before": 12,
+  "after": 8,
+  "failed": [
+   "/CC2",
+   "/VB_SENSE",
+   "/REJECT",
+   "/EN_G_MON",
+   "/VB",
+   "/BATP",
+   "/Q2_D",
+   "/CHG_DM"
+  ]
+ },
+ "narrow_fixed": [
+  8,
+  0
+ ],
+ "narrow_fixed_to_min": [
+  0,
+  0
+ ]
+}
