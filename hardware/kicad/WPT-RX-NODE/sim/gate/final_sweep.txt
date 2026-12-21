@@ -1,0 +1,76 @@
+  ! meas tran t1 when v(eng)=2.5 fall=3 from=1m failed!
+  ! meas tran t2 when v(eng)=2.5 fall=4 from=1m failed!
+  ! Error: measure  t1  when(WHEN) : out of interval
+  ! Error: measure  t2  when(WHEN) : out of interval
+EMF 25.0 V, load 0.05 W, R7 10k R8 2.2k R42 10meg CEN 1n R13 976k CVRECT 10u cold start
+  VRECT min/avg/max 22.49 / 22.82 / 25.65 V   VB avg/max 54.3 / 54.3 V
+  VRECT TVS avg(0-4ms) 3.008 W = 12.0 mJ, avg after 2 ms -0.0000 W, peak 3.57 A, VRECT at end 22.49 V
+  Q1 loss avg 0.000 W (peak 0.0 W)   R8 avg 0.000 W (peak 0.00 W)   coil 0.55 A rms   EN_G avg 0.01 V   coil loss 0.22 W  delivered 0.00 W  cycle none
+  ! meas tran t1 when v(eng)=2.5 fall=3 from=1m failed!
+  ! meas tran t2 when v(eng)=2.5 fall=4 from=1m failed!
+  ! Error: measure  t1  when(WHEN) : out of interval
+  ! Error: measure  t2  when(WHEN) : out of interval
+EMF 25.0 V, load 0.05 W, R7 4.7k R8 1k R42 10meg CEN 1n R13 866k CVRECT 20u cold start
+  VRECT min/avg/max 22.91 / 23.08 / 25.65 V   VB avg/max 54.3 / 65.0 V
+  VRECT TVS avg(0-4ms) 1.993 W = 8.0 mJ, avg after 2 ms 0.0000 W, peak 3.56 A, VRECT at end 22.91 V
+  Q1 loss avg 0.000 W (peak 0.0 W)   R8 avg 0.000 W (peak 0.00 W)   coil 0.55 A rms   EN_G avg 0.01 V   coil loss 0.22 W  delivered 0.00 W  cycle none
+  ! meas tran t1 when v(eng)=2.5 fall=3 from=1m failed!
+  ! meas tran t2 when v(eng)=2.5 fall=4 from=1m failed!
+  ! Error: measure  t1  when(WHEN) : out of interval
+  ! Error: measure  t2  when(WHEN) : out of interval
+EMF 40.0 V, load 0.05 W, R7 4.7k R8 1k R42 10meg CEN 1n R13 866k CVRECT 20u cold start
+  VRECT min/avg/max 22.91 / 23.08 / 28.44 V   VB avg/max 69.6 / 82.0 V
+  VRECT TVS avg(0-4ms) 6.991 W = 28.0 mJ, avg after 2 ms 0.0000 W, peak 8.17 A, VRECT at end 22.91 V
+  Q1 loss avg -0.001 W (peak 0.2 W)   R8 avg 0.000 W (peak 0.00 W)   coil 1.86 A rms   EN_G avg 0.01 V   coil loss 2.45 W  delivered -0.00 W  cycle none
+  ! meas tran t1 when v(eng)=2.5 fall=3 from=1m failed!
+  ! meas tran t2 when v(eng)=2.5 fall=4 from=1m failed!
+  ! Error: measure  t1  when(WHEN) : out of interval
+  ! Error: measure  t2  when(WHEN) : out of interval
+EMF 25.0 V, load 0.05 W, R7 4.7k R8 1k R42 10meg CEN 1n R13 866k CVRECT 20u 
+  VRECT min/avg/max 19.02 / 19.22 / 19.54 V   VB avg/max 54.3 / 68.1 V
+  VRECT TVS avg(0-4ms) 0.000 W = 0.0 mJ, avg after 2 ms -0.0000 W, peak 18.79 A, VRECT at end 19.02 V
+  Q1 loss avg 0.000 W (peak 0.0 W)   R8 avg 0.000 W (peak 0.00 W)   coil 0.55 A rms   EN_G avg 0.01 V   coil loss 0.22 W  delivered 0.00 W  cycle none
+  ! meas tran t1 when v(eng)=2.5 fall=3 from=1m failed!
+  ! meas tran t2 when v(eng)=2.5 fall=4 from=1m failed!
+  ! Error: measure  t1  when(WHEN) : out of interval
+  ! Error: measure  t2  when(WHEN) : out of interval
+EMF 25.0 V, load 6.0 W, R7 4.7k R8 1k R42 10meg CEN 1n R13 866k CVRECT 20u 
+  VRECT min/avg/max 10.12 / 15.22 / 19.30 V   VB avg/max 59.2 / 68.2 V
+  VRECT TVS avg(0-4ms) 0.000 W = 0.0 mJ, avg after 2 ms -0.0000 W, peak 18.79 A, VRECT at end 18.27 V
+  Q1 loss avg 0.745 W (peak 113.2 W)   R8 avg 0.001 W (peak 0.04 W)   coil 3.72 A rms   EN_G avg 0.17 V   coil loss 9.80 W  delivered 6.10 W  cycle none
+EMF 15.0 V, load 6.0 W, R7 4.7k R8 1k R42 10meg CEN 1n R13 866k CVRECT 20u 
+  VRECT min/avg/max 11.94 / 14.70 / 17.12 V   VB avg/max 33.8 / 39.8 V
+  VRECT TVS avg(0-4ms) 0.000 W = 0.0 mJ, avg after 2 ms -0.0000 W, peak 18.79 A, VRECT at end 13.16 V
+  Q1 loss avg 0.182 W (peak 16.2 W)   R8 avg 0.002 W (peak 0.02 W)   coil 2.33 A rms   EN_G avg 0.44 V   coil loss 3.86 W  delivered 5.61 W  cycle 311 us
+  ! meas tran t1 when v(eng)=2.5 fall=3 from=1m failed!
+  ! meas tran t2 when v(eng)=2.5 fall=4 from=1m failed!
+  ! Error: measure  t1  when(WHEN) : out of interval
+  ! Error: measure  t2  when(WHEN) : out of interval
+EMF 15.0 V, load 0.3 W, R7 4.7k R8 1k R42 10meg CEN 1n R13 866k CVRECT 20u 
+  VRECT min/avg/max 13.52 / 15.07 / 17.36 V   VB avg/max 32.4 / 39.6 V
+  VRECT TVS avg(0-4ms) 0.000 W = 0.0 mJ, avg after 2 ms -0.0000 W, peak 18.79 A, VRECT at end 13.52 V
+  Q1 loss avg 0.000 W (peak 0.0 W)   R8 avg 0.000 W (peak 0.00 W)   coil 0.34 A rms   EN_G avg 0.00 V   coil loss 0.08 W  delivered 0.00 W  cycle none
+  ! meas tran t1 when v(eng)=2.5 fall=3 from=1m failed!
+  ! meas tran t2 when v(eng)=2.5 fall=4 from=1m failed!
+  ! Error: measure  t1  when(WHEN) : out of interval
+  ! Error: measure  t2  when(WHEN) : out of interval
+EMF 9.0 V, load 6.0 W, R7 4.7k R8 1k R42 10meg CEN 1n R13 866k CVRECT 20u 
+  VRECT min/avg/max 13.07 / 13.07 / 13.07 V   VB avg/max 13.1 / 13.1 V
+  VRECT TVS avg(0-4ms) 0.000 W = 0.0 mJ, avg after 2 ms -0.0000 W, peak 18.79 A, VRECT at end 13.07 V
+  Q1 loss avg 0.027 W (peak 0.1 W)   R8 avg 0.005 W (peak 0.01 W)   coil 1.26 A rms   EN_G avg 5.35 V   coil loss 1.13 W  delivered 5.99 W  cycle none
+  ! meas tran t1 when v(eng)=2.5 fall=3 from=1m failed!
+  ! meas tran t2 when v(eng)=2.5 fall=4 from=1m failed!
+  ! Error: measure  t1  when(WHEN) : out of interval
+  ! Error: measure  t2  when(WHEN) : out of interval
+EMF 9.0 V, load 0.3 W, R7 4.7k R8 1k R42 10meg CEN 1n R13 866k CVRECT 20u 
+  VRECT min/avg/max 14.18 / 15.28 / 16.13 V   VB avg/max 18.7 / 19.4 V
+  VRECT TVS avg(0-4ms) 0.000 W = 0.0 mJ, avg after 2 ms 0.0000 W, peak 18.79 A, VRECT at end 15.22 V
+  Q1 loss avg 0.000 W (peak 0.2 W)   R8 avg 0.002 W (peak 0.02 W)   coil 0.26 A rms   EN_G avg 0.77 V   coil loss 0.05 W  delivered 0.24 W  cycle none
+  ! meas tran t1 when v(eng)=2.5 fall=3 from=1m failed!
+  ! meas tran t2 when v(eng)=2.5 fall=4 from=1m failed!
+  ! Error: measure  t1  when(WHEN) : out of interval
+  ! Error: measure  t2  when(WHEN) : out of interval
+EMF 40.0 V, load 6.0 W, R7 4.7k R8 1k R42 10meg CEN 1n R13 866k CVRECT 20u 
+  VRECT min/avg/max 9.26 / 16.61 / 22.37 V   VB avg/max 67.7 / 83.5 V
+  VRECT TVS avg(0-4ms) 0.000 W = 0.0 mJ, avg after 2 ms 0.0000 W, peak 18.79 A, VRECT at end 15.60 V
+  Q1 loss avg 1.249 W (peak 394.8 W)   R8 avg 0.001 W (peak 0.07 W)   coil 5.02 A rms   EN_G avg 0.08 V   coil loss 17.89 W  delivered 5.68 W  cycle none
