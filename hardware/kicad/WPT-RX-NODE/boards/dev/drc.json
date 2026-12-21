@@ -1,0 +1,495 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-22T02:40:31",
+    "ignored_checks": [
+        {
+            "description": "Footprint has no courtyard defined",
+            "key": "missing_courtyard"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+        },
+        {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+        },
+        {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+        },
+        {
+            "description": "Footprint component type doesn't match footprint pads",
+            "key": "footprint_type_mismatch"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning",
+        "exclusion"
+    ],
+    "kicad_version": "10.0.9",
+    "schematic_parity": [],
+    "source": "WPT-RX-NODE-dev.kicad_pcb",
+    "unconnected_items": [],
+    "violations": [
+        {
+            "description": "Track width (board setup constraints min width 0.1500 mm; actual 0.0900 mm)",
+            "items": [
+                {
+                    "description": "Track [/TS] on F.Cu, length 0.4578 mm",
+                    "pos": {
+                        "x": 12.1566,
+                        "y": 34.6
+                    },
+                    "uuid": "b2ee55a5-1c83-4c49-9223-25c7f85677a5"
+                }
+            ],
+            "severity": "error",
+            "type": "track_width"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "PCB text 'BAT+' on F.Silkscreen",
+                    "pos": {
+                        "x": 23.25,
+                        "y": 62.25
+                    },
+                    "uuid": "2fe4f063-5c13-4069-91d4-1f5083e35f8c"
+                },
+                {
+                    "description": "Segment of J4 on F.Silkscreen",
+                    "pos": {
+                        "x": 23.05,
+                        "y": 61.05
+                    },
+                    "uuid": "51fe1e20-144a-4914-9970-08c2cddbcd02"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "PCB text 'BAT+' on F.Silkscreen",
+                    "pos": {
+                        "x": 23.25,
+                        "y": 62.25
+                    },
+                    "uuid": "2fe4f063-5c13-4069-91d4-1f5083e35f8c"
+                },
+                {
+                    "description": "Segment of J4 on F.Silkscreen",
+                    "pos": {
+                        "x": 22.44,
+                        "y": 61.75
+                    },
+                    "uuid": "5a20a76f-3819-4999-8325-7579f9e01bfb"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "PCB text 'BAT+' on F.Silkscreen",
+                    "pos": {
+                        "x": 23.25,
+                        "y": 62.25
+                    },
+                    "uuid": "2fe4f063-5c13-4069-91d4-1f5083e35f8c"
+                },
+                {
+                    "description": "Segment of J4 on F.Silkscreen",
+                    "pos": {
+                        "x": 25.0,
+                        "y": 61.05
+                    },
+                    "uuid": "de879e61-6a41-4737-a2ba-64bcf35dff59"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "PCB text 'BAT+' on F.Silkscreen",
+                    "pos": {
+                        "x": 23.25,
+                        "y": 62.25
+                    },
+                    "uuid": "2fe4f063-5c13-4069-91d4-1f5083e35f8c"
+                },
+                {
+                    "description": "Segment of J4 on F.Silkscreen",
+                    "pos": {
+                        "x": 22.44,
+                        "y": 63.05
+                    },
+                    "uuid": "d5785f66-f386-4a28-ab0c-8de45d5542de"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Segment of J4 on F.Silkscreen",
+                    "pos": {
+                        "x": 29.95,
+                        "y": 64.55
+                    },
+                    "uuid": "698bbdc4-7ed7-4285-b499-14b640ca9b21"
+                },
+                {
+                    "description": "PCB text 'BAT-' on F.Silkscreen",
+                    "pos": {
+                        "x": 29.73,
+                        "y": 62.05
+                    },
+                    "uuid": "72977c6c-2405-4339-9243-b2770f5a4f28"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "PCB text 'BAT-' on F.Silkscreen",
+                    "pos": {
+                        "x": 29.73,
+                        "y": 62.05
+                    },
+                    "uuid": "72977c6c-2405-4339-9243-b2770f5a4f28"
+                },
+                {
+                    "description": "Segment of J4 on F.Silkscreen",
+                    "pos": {
+                        "x": 30.56,
+                        "y": 63.05
+                    },
+                    "uuid": "74fbe31b-14bb-4baf-ba33-9706ded069ab"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Segment of J4 on F.Silkscreen",
+                    "pos": {
+                        "x": 30.56,
+                        "y": 61.75
+                    },
+                    "uuid": "3ee997d2-cc38-4213-aee0-46b4cc237dd7"
+                },
+                {
+                    "description": "PCB text 'BAT-' on F.Silkscreen",
+                    "pos": {
+                        "x": 29.73,
+                        "y": 62.05
+                    },
+                    "uuid": "72977c6c-2405-4339-9243-b2770f5a4f28"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "PCB text 'BAT-' on F.Silkscreen",
+                    "pos": {
+                        "x": 29.73,
+                        "y": 62.05
+                    },
+                    "uuid": "72977c6c-2405-4339-9243-b2770f5a4f28"
+                },
+                {
+                    "description": "Segment of J4 on F.Silkscreen",
+                    "pos": {
+                        "x": 29.95,
+                        "y": 61.05
+                    },
+                    "uuid": "b5bff477-07d5-4a35-91d9-cb62b765b481"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Segment of J3 on F.Silkscreen",
+                    "pos": {
+                        "x": 46.82,
+                        "y": 45.27
+                    },
+                    "uuid": "33a7904d-af94-454b-ac50-098384acf2b8"
+                },
+                {
+                    "description": "PCB text 'Z' on F.Silkscreen",
+                    "pos": {
+                        "x": 46.7,
+                        "y": 45.27
+                    },
+                    "uuid": "34b22cfe-3963-432d-8e3d-490e377c5e25"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Segment of J1 on F.Silkscreen",
+                    "pos": {
+                        "x": 46.82,
+                        "y": 31.27
+                    },
+                    "uuid": "0d0b3838-da0f-417a-9a81-316a17fe593b"
+                },
+                {
+                    "description": "PCB text 'X' on F.Silkscreen",
+                    "pos": {
+                        "x": 46.7,
+                        "y": 31.27
+                    },
+                    "uuid": "618a0ffc-2981-4f7d-9e5d-4817ad88640b"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Segment of J1 on F.Silkscreen",
+                    "pos": {
+                        "x": 46.82,
+                        "y": 31.27
+                    },
+                    "uuid": "2b158012-1732-4cf6-aa46-f2a7dab1a96c"
+                },
+                {
+                    "description": "PCB text 'X' on F.Silkscreen",
+                    "pos": {
+                        "x": 46.7,
+                        "y": 31.27
+                    },
+                    "uuid": "618a0ffc-2981-4f7d-9e5d-4817ad88640b"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Segment of J2 on F.Silkscreen",
+                    "pos": {
+                        "x": 46.82,
+                        "y": 38.27
+                    },
+                    "uuid": "2abaf2d8-8c68-41fe-8cc3-897811bfb3ad"
+                },
+                {
+                    "description": "PCB text 'Y' on F.Silkscreen",
+                    "pos": {
+                        "x": 46.7,
+                        "y": 38.27
+                    },
+                    "uuid": "cb81870c-5647-46b6-8216-97658069a5b7"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "Segment of J2 on F.Silkscreen",
+                    "pos": {
+                        "x": 46.82,
+                        "y": 38.27
+                    },
+                    "uuid": "5c5514c5-3a74-48e5-b542-654be7f26491"
+                },
+                {
+                    "description": "PCB text 'Y' on F.Silkscreen",
+                    "pos": {
+                        "x": 46.7,
+                        "y": 38.27
+                    },
+                    "uuid": "cb81870c-5647-46b6-8216-97658069a5b7"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Silkscreen clearance",
+            "items": [
+                {
+                    "description": "PCB text 'Z' on F.Silkscreen",
+                    "pos": {
+                        "x": 46.7,
+                        "y": 45.27
+                    },
+                    "uuid": "34b22cfe-3963-432d-8e3d-490e377c5e25"
+                },
+                {
+                    "description": "Segment of J3 on F.Silkscreen",
+                    "pos": {
+                        "x": 46.82,
+                        "y": 45.27
+                    },
+                    "uuid": "96c133e6-53af-4fd5-984d-95970292cf4f"
+                }
+            ],
+            "severity": "warning",
+            "type": "silk_overlap"
+        },
+        {
+            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7000 mm)",
+            "items": [
+                {
+                    "description": "PCB text 'BAT+' on F.Silkscreen",
+                    "pos": {
+                        "x": 23.25,
+                        "y": 62.25
+                    },
+                    "uuid": "2fe4f063-5c13-4069-91d4-1f5083e35f8c"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Text height out of range (board setup constraints silk text height min height 0.8000 mm; actual 0.7000 mm)",
+            "items": [
+                {
+                    "description": "PCB text 'BAT-' on F.Silkscreen",
+                    "pos": {
+                        "x": 29.73,
+                        "y": 62.05
+                    },
+                    "uuid": "72977c6c-2405-4339-9243-b2770f5a4f28"
+                }
+            ],
+            "severity": "warning",
+            "type": "text_height"
+        },
+        {
+            "description": "Track has unconnected end",
+            "items": [
+                {
+                    "description": "Track [/Q1_G] on F.Cu, length 1.0000 mm",
+                    "pos": {
+                        "x": 26.975,
+                        "y": 37.185
+                    },
+                    "uuid": "f6b6bd81-4f72-44fc-90ef-c9046d47519b"
+                }
+            ],
+            "severity": "warning",
+            "type": "track_dangling"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'Q1_source' [/VB] on B.Cu, priority 2",
+                    "pos": {
+                        "x": 23.475,
+                        "y": 36.885
+                    },
+                    "uuid": "28dc1d1f-e119-40d7-a0c4-097fead6f999"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'Q1_source' [/VB] on B.Cu, priority 2",
+                    "pos": {
+                        "x": 23.475,
+                        "y": 36.885
+                    },
+                    "uuid": "28dc1d1f-e119-40d7-a0c4-097fead6f999"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'Q1_source' [/VB] on In2.Cu, priority 2",
+                    "pos": {
+                        "x": 23.475,
+                        "y": 36.885
+                    },
+                    "uuid": "ca72f7d8-2ec5-4d36-92b9-7bd1a5f0b892"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'Q1_source' [/VB] on In2.Cu, priority 2",
+                    "pos": {
+                        "x": 23.475,
+                        "y": 36.885
+                    },
+                    "uuid": "ca72f7d8-2ec5-4d36-92b9-7bd1a5f0b892"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        },
+        {
+            "description": "Isolated copper fill",
+            "items": [
+                {
+                    "description": "Zone 'Q1_source' [/VB] on In2.Cu, priority 2",
+                    "pos": {
+                        "x": 23.475,
+                        "y": 36.885
+                    },
+                    "uuid": "ca72f7d8-2ec5-4d36-92b9-7bd1a5f0b892"
+                }
+            ],
+            "severity": "warning",
+            "type": "isolated_copper"
+        }
+    ]
+}

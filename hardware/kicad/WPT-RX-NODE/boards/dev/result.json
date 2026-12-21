@@ -1,0 +1,28 @@
+{
+ "variant": "dev",
+ "size": [
+  50.0,
+  70.0
+ ],
+ "placed": 137,
+ "failed": [],
+ "missing": [],
+ "gnd_vias": 0,
+ "gnd_pads_left": 86,
+ "widened": [
+  215,
+  130
+ ],
+ "q1_vias": 0,
+ "unrouted_after_route": 0,
+ "unrouted": 0,
+ "off_angle": "0/955",
+ "vias": 158,
+ "drc": {
+  "violations:track_width": 1,
+  "violations:silk_overlap": 14,
+  "violations:text_height": 2,
+  "violations:track_dangling": 1,
+  "violations:isolated_copper": 5
+ }
+}
