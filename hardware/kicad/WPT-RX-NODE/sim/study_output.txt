@@ -1,0 +1,20 @@
+R_dc=14.4  R_ac=11.67  r1=0.426  r2=0.710  R_opt(loop)=2.44
+S (Cs only): Cp=0 pF  Cs=551 pF
+L (Cp+Cs, opt. load): Cp=300 pF  Cs=253 pF
+P (Cp only): Cp=551 pF  Cs=0 pF
+design	state	Zin	Pin	Icoil_tx	A_Pload	A_Pcoil	A_I2	A_Vbr	B_Pload
+S (Cs only)	on	34.5 ohm -2 deg	13.52	5.32	3.53	0.21	0.78	9.07	3.53
+S (Cs only)	short_in	183.0 ohm -17 deg	2.44	0.96	0.00	2.12	2.44	0.00	0.11
+S (Cs only)	open_dc	25.0 ohm -0 deg	18.68	7.36	0.00	0.00	0	13.30	6.73
+S (Cs only)	short_coil	25.0 ohm -6 deg	18.58	7.33	0.00	0.03	0.31	0.00	6.69
+S (Cs only)	noload	25.3 ohm -0 deg	18.43	7.26	0.24	0.00	0.04	13.10	6.55
+L (Cp+Cs, opt. load)	on	42.6 ohm -3 deg	10.95	2.96	3.52	1.02	1.70	9.06	3.52
+L (Cp+Cs, opt. load)	short_in	95.1 ohm -21 deg	4.59	1.25	0.00	3.43	3.11	0.00	0.63
+L (Cp+Cs, opt. load)	open_dc	25.2 ohm +4 deg	18.46	5.02	0.00	0.02	0.25	19.89	10.12
+L (Cp+Cs, opt. load)	short_coil	24.9 ohm -3 deg	18.71	5.06	0.00	0.02	0.21	0.00	10.27
+L (Cp+Cs, opt. load)	noload	26.0 ohm +3 deg	17.93	4.87	0.52	0.03	0.27	19.13	9.55
+P (Cp only)	on	26.3 ohm -9 deg	17.52	8.63	0.78	0.05	0.38	4.25	0.78
+P (Cp only)	short_in	25.1 ohm -10 deg	18.30	9.02	0.00	0.05	0.38	0.00	0.85
+P (Cp only)	open_dc	262.9 ohm -21 deg	1.66	0.81	0.00	1.51	2.06	87.93	0.01
+P (Cp only)	short_coil	25.1 ohm -10 deg	18.30	9.02	0.00	0.05	0.38	0.00	0.85
+P (Cp only)	noload	55.6 ohm -7 deg	8.34	4.08	4.05	0.56	1.26	53.25	0.17

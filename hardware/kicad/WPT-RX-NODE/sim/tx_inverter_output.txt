@@ -1,0 +1,12 @@
+k=0.02 nodes=1 on  : Zin    25.0 ohm   +0deg  Pin  18.7 W  loads  7.7 W  TXcoil  7.8 W  Icoil  6.0 A pk
+k=0.02 nodes=1 open: Zin    59.5 ohm   -7deg  Pin   7.8 W  loads  0.0 W  TXcoil  7.8 W  Icoil  6.0 A pk
+k=0.02 nodes=2 on  : Zin    25.0 ohm   +0deg  Pin  18.7 W  loads  9.7 W  TXcoil  4.9 W  Icoil  4.8 A pk
+k=0.02 nodes=2 open: Zin    91.8 ohm  -14deg  Pin   4.9 W  loads  0.0 W  TXcoil  4.9 W  Icoil  4.8 A pk
+k=0.03 nodes=1 on  : Zin    25.0 ohm   -0deg  Pin  18.7 W  loads 10.3 W  TXcoil  5.4 W  Icoil  5.1 A pk
+k=0.03 nodes=1 open: Zin    83.6 ohm  -12deg  Pin   5.5 W  loads  0.0 W  TXcoil  5.4 W  Icoil  5.1 A pk
+k=0.03 nodes=2 on  : Zin    25.0 ohm   -0deg  Pin  18.7 W  loads 12.0 W  TXcoil  3.2 W  Icoil  3.9 A pk
+k=0.03 nodes=2 open: Zin   133.9 ohm  -23deg  Pin   3.2 W  loads  0.0 W  TXcoil  3.2 W  Icoil  3.9 A pk
+k=0.05 nodes=1 on  : Zin    25.0 ohm   -0deg  Pin  18.7 W  loads 13.0 W  TXcoil  3.4 W  Icoil  4.0 A pk
+k=0.05 nodes=1 open: Zin   130.4 ohm  -20deg  Pin   3.4 W  loads  0.0 W  TXcoil  3.4 W  Icoil  4.0 A pk
+k=0.05 nodes=2 on  : Zin    25.0 ohm   -0deg  Pin  18.7 W  loads 14.3 W  TXcoil  1.8 W  Icoil  2.9 A pk
+k=0.05 nodes=2 open: Zin   204.3 ohm  -36deg  Pin   1.9 W  loads  0.0 W  TXcoil  1.8 W  Icoil  2.9 A pk
