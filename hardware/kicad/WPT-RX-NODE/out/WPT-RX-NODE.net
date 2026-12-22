@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/home/t-sasatani/GitHub/wpt-devkit-rx-node/hardware/kicad/WPT-RX-NODE/WPT-RX-NODE.kicad_sch")
-		(date "2026-12-22T04:04:56")
+		(date "2026-12-22T22:49:14")
 		(tool "Eeschema 10.0.9-10.0.9~ubuntu26.04.1")
 		(sheet
 			(number "1")
@@ -4856,21 +4856,21 @@
 		)
 		(comp
 			(ref "Q3")
-			(value "DMN2041L")
+			(value "AO3400A")
 			(footprint "Package_TO_SOT_SMD:SOT-23")
-			(datasheet "https://www.diodes.com/assets/Datasheets/DMN2041L.pdf")
-			(description "N-MOSFET 20 V, Vth 1.2 V max, 41 mohm at 2.5 V")
+			(datasheet "https://www.aosmd.com/res/datasheets/AO3400A.pdf")
+			(description "N-MOSFET 30 V, Vth 1.45 V max, 48 mohm max at 2.5 V")
 			(fields
 				(field
-					(name "Manufacturer") "Diodes Incorporated")
+					(name "Manufacturer") "Alpha & Omega Semiconductor")
 				(field
-					(name "Manufacturer Part Number") "DMN2041L-7")
+					(name "Manufacturer Part Number") "AO3400A")
 				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
 				(field
-					(name "Datasheet") "https://www.diodes.com/assets/Datasheets/DMN2041L.pdf")
+					(name "Datasheet") "https://www.aosmd.com/res/datasheets/AO3400A.pdf")
 				(field
-					(name "Description") "N-MOSFET 20 V, Vth 1.2 V max, 41 mohm at 2.5 V")
+					(name "Description") "N-MOSFET 30 V, Vth 1.45 V max, 48 mohm max at 2.5 V")
 			)
 			(libsource
 				(lib "Transistor_FET")
@@ -4879,11 +4879,11 @@
 			)
 			(property
 				(name "Manufacturer")
-				(value "Diodes Incorporated")
+				(value "Alpha & Omega Semiconductor")
 			)
 			(property
 				(name "Manufacturer Part Number")
-				(value "DMN2041L-7")
+				(value "AO3400A")
 			)
 			(property
 				(name "Sheetname")
@@ -4921,21 +4921,21 @@
 		)
 		(comp
 			(ref "Q4")
-			(value "DMN2041L")
+			(value "AO3400A")
 			(footprint "Package_TO_SOT_SMD:SOT-23")
-			(datasheet "https://www.diodes.com/assets/Datasheets/DMN2041L.pdf")
-			(description "N-MOSFET 20 V, Vth 1.2 V max, 41 mohm at 2.5 V")
+			(datasheet "https://www.aosmd.com/res/datasheets/AO3400A.pdf")
+			(description "N-MOSFET 30 V, Vth 1.45 V max, 48 mohm max at 2.5 V")
 			(fields
 				(field
-					(name "Manufacturer") "Diodes Incorporated")
+					(name "Manufacturer") "Alpha & Omega Semiconductor")
 				(field
-					(name "Manufacturer Part Number") "DMN2041L-7")
+					(name "Manufacturer Part Number") "AO3400A")
 				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
 				(field
-					(name "Datasheet") "https://www.diodes.com/assets/Datasheets/DMN2041L.pdf")
+					(name "Datasheet") "https://www.aosmd.com/res/datasheets/AO3400A.pdf")
 				(field
-					(name "Description") "N-MOSFET 20 V, Vth 1.2 V max, 41 mohm at 2.5 V")
+					(name "Description") "N-MOSFET 30 V, Vth 1.45 V max, 48 mohm max at 2.5 V")
 			)
 			(libsource
 				(lib "Transistor_FET")
@@ -4944,11 +4944,11 @@
 			)
 			(property
 				(name "Manufacturer")
-				(value "Diodes Incorporated")
+				(value "Alpha & Omega Semiconductor")
 			)
 			(property
 				(name "Manufacturer Part Number")
-				(value "DMN2041L-7")
+				(value "AO3400A")
 			)
 			(property
 				(name "Sheetname")
@@ -4986,21 +4986,21 @@
 		)
 		(comp
 			(ref "Q5")
-			(value "DMN2041L")
+			(value "AO3400A")
 			(footprint "Package_TO_SOT_SMD:SOT-23")
-			(datasheet "https://www.diodes.com/assets/Datasheets/DMN2041L.pdf")
-			(description "N-MOSFET 20 V, Vth 1.2 V max, 41 mohm at 2.5 V")
+			(datasheet "https://www.aosmd.com/res/datasheets/AO3400A.pdf")
+			(description "N-MOSFET 30 V, Vth 1.45 V max, 48 mohm max at 2.5 V")
 			(fields
 				(field
-					(name "Manufacturer") "Diodes Incorporated")
+					(name "Manufacturer") "Alpha & Omega Semiconductor")
 				(field
-					(name "Manufacturer Part Number") "DMN2041L-7")
+					(name "Manufacturer Part Number") "AO3400A")
 				(field
 					(name "Footprint") "Package_TO_SOT_SMD:SOT-23")
 				(field
-					(name "Datasheet") "https://www.diodes.com/assets/Datasheets/DMN2041L.pdf")
+					(name "Datasheet") "https://www.aosmd.com/res/datasheets/AO3400A.pdf")
 				(field
-					(name "Description") "N-MOSFET 20 V, Vth 1.2 V max, 41 mohm at 2.5 V")
+					(name "Description") "N-MOSFET 30 V, Vth 1.45 V max, 48 mohm max at 2.5 V")
 			)
 			(libsource
 				(lib "Transistor_FET")
@@ -5009,11 +5009,11 @@
 			)
 			(property
 				(name "Manufacturer")
-				(value "Diodes Incorporated")
+				(value "Alpha & Omega Semiconductor")
 			)
 			(property
 				(name "Manufacturer Part Number")
-				(value "DMN2041L-7")
+				(value "AO3400A")
 			)
 			(property
 				(name "Sheetname")

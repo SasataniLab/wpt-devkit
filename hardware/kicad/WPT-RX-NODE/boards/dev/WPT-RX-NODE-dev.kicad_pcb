@@ -571,7 +571,7 @@
 				)
 			)
 		)
-		(property "Value" "DMN2041L"
+		(property "Value" "AO3400A"
 			(at 0 2.4 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -583,7 +583,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/DMN2041L.pdf"
+		(property "Datasheet" "https://www.aosmd.com/res/datasheets/AO3400A.pdf"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -594,7 +594,7 @@
 				)
 			)
 		)
-		(property "Description" "N-MOSFET 20 V, Vth 1.2 V max, 41 mohm at 2.5 V"
+		(property "Description" "N-MOSFET 30 V, Vth 1.45 V max, 48 mohm max at 2.5 V"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -617,7 +617,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Diodes Incorporated"
+		(property "Manufacturer" "Alpha & Omega Semiconductor"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -628,7 +628,7 @@
 				)
 			)
 		)
-		(property "Manufacturer Part Number" "DMN2041L-7"
+		(property "Manufacturer Part Number" "AO3400A"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -7842,7 +7842,7 @@
 				)
 			)
 		)
-		(property "Value" "DMN2041L"
+		(property "Value" "AO3400A"
 			(at 0 2.4 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -7854,7 +7854,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/DMN2041L.pdf"
+		(property "Datasheet" "https://www.aosmd.com/res/datasheets/AO3400A.pdf"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -7865,7 +7865,7 @@
 				)
 			)
 		)
-		(property "Description" "N-MOSFET 20 V, Vth 1.2 V max, 41 mohm at 2.5 V"
+		(property "Description" "N-MOSFET 30 V, Vth 1.45 V max, 48 mohm max at 2.5 V"
 			(at 0 0 0)
 			(layer "F.Fab")
 			(hide yes)
@@ -7888,7 +7888,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Diodes Incorporated"
+		(property "Manufacturer" "Alpha & Omega Semiconductor"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -7899,7 +7899,7 @@
 				)
 			)
 		)
-		(property "Manufacturer Part Number" "DMN2041L-7"
+		(property "Manufacturer Part Number" "AO3400A"
 			(at 0 0 0)
 			(layer "F.SilkS")
 			(hide yes)
@@ -8712,7 +8712,7 @@
 				)
 			)
 		)
-		(property "Value" "DMN2041L"
+		(property "Value" "AO3400A"
 			(at 0 2.4 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -8724,7 +8724,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.diodes.com/assets/Datasheets/DMN2041L.pdf"
+		(property "Datasheet" "https://www.aosmd.com/res/datasheets/AO3400A.pdf"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -8735,7 +8735,7 @@
 				)
 			)
 		)
-		(property "Description" "N-MOSFET 20 V, Vth 1.2 V max, 41 mohm at 2.5 V"
+		(property "Description" "N-MOSFET 30 V, Vth 1.45 V max, 48 mohm max at 2.5 V"
 			(at 0 0 90)
 			(layer "F.Fab")
 			(hide yes)
@@ -8758,7 +8758,7 @@
 				)
 			)
 		)
-		(property "Manufacturer" "Diodes Incorporated"
+		(property "Manufacturer" "Alpha & Omega Semiconductor"
 			(at 0 0 90)
 			(layer "F.SilkS")
 			(hide yes)
@@ -8769,7 +8769,7 @@
 				)
 			)
 		)
-		(property "Manufacturer Part Number" "DMN2041L-7"
+		(property "Manufacturer Part Number" "AO3400A"
 			(at 0 0 90)
 			(layer "F.SilkS")
 			(hide yes)

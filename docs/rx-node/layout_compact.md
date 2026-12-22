@@ -13,6 +13,7 @@
 | Vias under the XIAO | tented (83) |
 | GND planes | In1 and In4: one piece each, no tracks on them |
 | BOM | `out/bom_compact.csv`, a manufacturer part number on every fitted part |
+| Fabrication | `hardware/kicad/WPT-RX-NODE/fab/compact/` and `fab/README.md` |
 | Pictures | `img/compact_placement.png`, `img/compact_F.png`, `compact_In1.png` … `compact_In4.png`, `compact_B.png`, `compact_top.png`, `compact_bottom.png` |
 
 ## Stack-up
@@ -61,16 +62,19 @@ These are recorded in `boards/compact/result.json` (`hand_edits`). A rerun of `m
   (VRECT at (19.3, 7.3) and (14.4, 11.8), SDRV at (9.6, 7.26)).
 - TS from R23 was drawn again at 0.15 mm. The router had necked it to 0.11 mm.
 - The board title on B.Silkscreen was moved 1.3 mm north, off C24.
+- For 0.5 oz inner copper: BAT and SYS pours on In3 (`tools/power_pours.py compact`), and the SYS tracks on B
+  west of U2 pin 25 widened from 0.3 to 0.4 mm and from 0.6 to 1.0 mm.
+- The CHG_EN via at (3.21, 23.80) moved 0.06 mm along its 45° line, to be 0.3 mm from J5's shell slot (JLCPCB's
+  rule for component holes on inner layers).
 
 ## DC resistance of the load paths
 
-Solved on the copper as built: tracks, vias and pours. Outer layers are 35 µm. The inner layers are 35 µm or
+Solved on the copper as built, tracks and vias (pours taken as ideal conductors), before the BAT and SYS pours;
+BAT and SYS are in the table after this one. Outer layers are 35 µm. The inner layers are 35 µm or
 17.5 µm depending on the fab's stackup, so the table gives both. Via barrels are taken as 20 µm plating.
 
 | Path | Current | R, inner 35 µm | R, inner 17.5 µm | Drop / loss (35 µm) |
 |---|---|---|---|---|
-| BAT, U2 pins 22/23 to J4.1 | 3 A | 12.7 mΩ | 23.7 mΩ | 38 mV / 114 mW |
-| SYS, U2 pin 25 to U4 / L2 | 3 A | 12.8 mΩ | 15.5 mΩ | 38 mV / 115 mW |
 | SW1, U2 to L1 | 3 A | 2.0 mΩ | 2.0 mΩ | 6 mV / 18 mW |
 | SW2, L1 to U2 | 3 A | 2.0 mΩ | 2.0 mΩ | 6 mV / 18 mW |
 | SW_B, L2 to U4 | 3.5 A | 0.7 mΩ | 0.7 mΩ | 2 mV / 9 mW |
@@ -84,8 +88,14 @@ Solved on the copper as built: tracks, vias and pours. Outer layers are 35 µm. 
 | SYS, U2 to U7 | 0.5 A | 30.1 mΩ | 46.6 mΩ | 15 mV / 8 mW |
 | XIAO_BAT, U7 to the XIAO | 0.3 A | 133 mΩ | 254 mΩ | 40 mV / 12 mW |
 
-BAT and SYS are under the 15 mΩ asked for only with 35 µm (1 oz) inner layers: their trunks run on In3. The order
-must state 1 oz inner copper. With 0.5 oz inner, BAT is 23.7 mΩ and SYS is 15.5 mΩ.
+With 0.5 oz (17.5 µm) inner copper, JLCPCB's default, BAT and SYS were 23.7 and 15.5 mΩ, because their trunks
+run on In3. They now have copper pours along those trunks on In3 (`tools/power_pours.py compact`), and the SYS
+tracks on B at U2 pin 25 are wider. Solved again on a 0.05 mm grid with the pours (`tools/copper_res.py`):
+
+| Path | R, inner 17.5 µm | R, inner 35 µm | Hottest track of 1 mm or more at 2.5 A (IPC-2221, k 0.048) |
+|---|---|---|---|
+| BAT, U2 pins 22/23 to J4.1 | 14.0 mΩ | 8.2 mΩ | 14.5 °C, the 0.6 mm BAT bar on B |
+| SYS, U2 pin 25 to U4 / L2 | 14.4 mΩ | 11.7 mΩ | 12.1 °C, the 1.8 mm SYS trunk on In3 |
 
 Weaker than on the dev board (7.2 and 24.6 mΩ there): VBUS_OUT, 67 mV at 1.5 A, and XIAO_BAT, 40 mV at 0.3 A.
 Both are within what the USB-C output and the XIAO need, but they are the first places to widen.

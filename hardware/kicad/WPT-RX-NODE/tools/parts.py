@@ -100,8 +100,9 @@ P = {
     # ---- small transistors and zeners (SOT-23: 1 G, 2 S, 3 D; SOD-323F: 1 cathode)
     'q2': dict(sym='Transistor_FET:Q_NMOS_GSD', fp='Package_TO_SOT_SMD:SOT-23', value='BSS123', mfr='onsemi', mpn='BSS123',
                ds='https://www.onsemi.com/download/data-sheet/pdf/bss123-d.pdf', descr='N-MOSFET 100 V, 0.17 A', pins=lambda g, s, d: sot23_fet(g, s, d)),
-    'q3': dict(sym='Transistor_FET:Q_NMOS_GSD', fp='Package_TO_SOT_SMD:SOT-23', value='DMN2041L', mfr='Diodes Incorporated', mpn='DMN2041L-7',
-               ds='https://www.diodes.com/assets/Datasheets/DMN2041L.pdf', descr='N-MOSFET 20 V, Vth 1.2 V max, 41 mohm at 2.5 V',
+    # AO3400A in place of DMN2041L-7 (JLCPCB had 2 of those): SOT-23, 1 G, 2 S, 3 D as the AOS outline shows it
+    'q3': dict(sym='Transistor_FET:Q_NMOS_GSD', fp='Package_TO_SOT_SMD:SOT-23', value='AO3400A', mfr='Alpha & Omega Semiconductor', mpn='AO3400A',
+               ds='https://www.aosmd.com/res/datasheets/AO3400A.pdf', descr='N-MOSFET 30 V, Vth 1.45 V max, 48 mohm max at 2.5 V',
                pins=lambda g, s, d: sot23_fet(g, s, d)),
     'z12': dict(sym='Device:D_Zener', fp='Diode_SMD:D_SOD-323F', value='12V', mfr='onsemi', mpn='MM3Z12VT1G',
                 ds='https://www.onsemi.com/download/data-sheet/pdf/mm3z2v4t1-d.pdf'),

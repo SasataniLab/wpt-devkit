@@ -1,4 +1,6 @@
-# WPT-RX-NODE fabrication files (not yet reviewed, nothing ordered)
+# WPT-RX-NODE fabrication files (not yet reviewed, nothing ordered or uploaded)
+
+Prepared for JLCPCB (boards and assembly) with its default 0.5 oz inner copper.
 
 Written by `sh tools/fab_outputs.sh` (run in `hardware/kicad/WPT-RX-NODE`) from `boards/<variant>/WPT-RX-NODE-<variant>.kicad_pcb`.
 **The .kicad_pcb files are the source of truth.** Some hand fixes were made after the scripts ran (listed at
@@ -8,7 +10,8 @@ the end), so running `make_board.py` again would not give the same board.
 |---|---|
 | `gerber/` | Gerber X2 for every copper layer, F/B mask, F/B paste, F/B silk and Edge.Cuts; Excellon drill files with plated and non-plated holes apart (`-PTH.drl`, `-NPTH.drl`, slots as G85); drill maps; `.gbrjob` |
 | `<v>-pos.csv` | pick and place, both sides, mm, KiCad origin (so y is negative). Only the parts the BOM fits: no DNP parts, no test pads, no coil-wire pads J1–J3 |
-| `<v>-bom.csv` | the BOM. Every fitted part has a manufacturer part number; `Fitted` = no marks the DNP parts |
+| `<v>-bom.csv` | the BOM. Every fitted part has a manufacturer part number; `Fitted` = no marks the DNP parts. Columns `LCSC`, `JLCPCB part`, `JLCPCB class`, `JLCPCB note` give the part JLCPCB would place (`tools/lcsc.py`; a JLCPCB Basic part for resistors and capacitors where value, package, tolerance, voltage and dielectric match or are better) |
+| `<v>-jlc-bom.csv`, `<v>-jlc-cpl.csv` | the same in JLCPCB's assembly format (Comment, Designator, Footprint, LCSC Part #; Designator, Mid X, Mid Y, Layer, Rotation), only the parts JLCPCB places: not the XIAO (by hand) and not the dev board's test points. **Check the rotations in JLCPCB's placement preview before ordering**: their library origin differs from KiCad's for some packages |
 | `gerber_check.txt`, `check/` | the Gerbers read back by `tools/gerber_check.py` and compared with the board, with a picture of each layer |
 
 ## Boards
@@ -18,7 +21,8 @@ the end), so running `make_board.py` again would not give the same board.
 | Size | 21.0 × 63.0 mm (21.05 × 63.05 over the edge line) | 45.0 × 68.0 mm, 4 × M2 holes |
 | Layers | 6 | 4 |
 | Stack-up | F signal + parts / In1 GND / In2 signal / In3 power / In4 GND / B signal + parts | F signal + parts / In1 GND / In2 power + signal / B signal |
-| Copper | outer 1 oz finished; **inner 1 oz (35 µm) required** (BAT and SYS run on In3; with 0.5 oz they are 23.7 and 15.5 mΩ, over the 15 mΩ target) | outer 1 oz; inner 0.5 or 1 oz (BAT and SYS stay under 15 mΩ with either) |
+| Copper | outer 1 oz; inner 0.5 oz (JLCPCB's default) is enough: BAT 14.0 mΩ, SYS 14.4 mΩ (8.2 and 11.7 with 1 oz inner) | outer 1 oz; inner 0.5 oz: BAT 12.6 mΩ, SYS 8.8 mΩ (the same with 1 oz: their current runs on F and B) |
+| Temperature rise at 2.5 A | ≤ 14.5 °C on every track of BAT and SYS that is 1 mm or longer (see below) | ≤ 9.4 °C |
 | Thickness | 1.6 mm | 1.6 mm |
 | Min track / space | 0.15 / 0.15 mm | 0.15 / 0.15 mm |
 | Vias (pad / drill) | 0.5 / 0.25 mm (162), 0.45 / 0.2 mm (22), 0.6 / 0.3 mm (2) | 0.6 / 0.3 mm (201), 0.45 / 0.2 mm (28) |
@@ -29,11 +33,57 @@ the end), so running `make_board.py` again would not give the same board.
 | Through-hole parts | J4 (JST PH), the shell legs of J5 (USB-C) | J4, J5 legs, test points TP1–TP14 |
 
 Surface finish: ENIG is suggested, for the flat pads of U2 (QFN, 0.4 mm pitch) and of the XIAO module.
-No impedance control is needed.
+No impedance control is needed. JLCPCB fills and caps vias by default on 6 layers; the compact board needs no
+via-in-pad, so that changes nothing.
 
-The board rules are min clearance 0.15 mm, 0.5 mm from the 100 V nets (HV, HVSIG) to everything else, and
-0.3 mm from copper to the board edge. The fab's limits must be at or below these. I have not checked them against
-PCBWay's current capability page.
+### BAT and SYS with 0.5 oz inner copper
+
+Solved by `python3 tools/copper_res.py <board> --inner 0.0175` on a 0.05 mm grid of the copper as drawn, pours
+included. On the compact board the BAT and SYS trunks run on In3, so they got copper pours along them
+(`tools/power_pours.py compact`: a 6 mm band for BAT, 3.2 mm for SYS, which fill only the free room) and wider
+tracks on B at U2's SYS pin. Before that, BAT was 24.2 mΩ and SYS 16.0 mΩ with 0.5 oz inner copper.
+
+Temperature rise: IPC-2221, I = k · ΔT^0.44 · A^0.725 (A in mil²), with k = 0.048 on every layer, for the current
+the solution puts through each track. IPC-2221's inner-layer k = 0.024 is much more pessimistic. IPC-2152 found that
+inner tracks run no hotter than outer ones. With k = 0.024, the hottest inner track of the compact board, the
+1.8 mm SYS trunk on In3 at 2.4 A, would be 58 °C. Pours round a track are not counted as extra width, so the
+figures are on the safe side. Pin escapes shorter than 1 mm (U2 pin 25: 0.2 mm wide for 0.35 mm, then 0.4 mm for
+0.85 mm) are not rated by the formula. They are as wide as the pin and its neighbours allow.
+
+### Against JLCPCB's published multilayer capabilities (jlcpcb.com/capabilities/pcb-capabilities, read 2026-12-22)
+
+| Item | JLCPCB | These boards | |
+|---|---|---|---|
+| Track / space | 0.09 / 0.09 mm (1 oz) | 0.15 / 0.15 mm | standard |
+| Via | min 0.15 mm drill / 0.25 mm pad; vias of 0.2 or 0.25 mm drill with a pad under 0.45 mm cost more | 0.45 / 0.2, 0.5 / 0.25, 0.6 / 0.3 mm | standard, the 0.45 / 0.2 ones just at the limit |
+| Via hole to copper, inner | 0.2 mm | 0.2 mm (board rule) | standard |
+| Component hole to copper, inner | 0.3 mm | checked with a 0.3 mm rule: 0 left on both boards after one via of the compact board was moved | standard |
+| NPTH hole to copper | 0.2 mm | J5's peg holes are 0.194 mm from J5's own GND pads, in GCT's recommended layout (same net) | ask JLCPCB / accept |
+| Copper to edge | 0.2 mm routed, 0.4 mm V-cut | 0.3 mm | standard for routed edges; a V-cut panel would need 0.4 mm |
+| Plated slot width | 0.35 mm (0.5 mm in another line) | 0.6 mm | standard |
+| Solder-mask web | 0.10 mm (0.13 black or white) | the board's mask openings; not measured | |
+| Inner copper | 0.5 oz default, 1 or 2 oz options | 0.5 oz assumed | standard |
+
+### J5 (USB-C) and its stock
+
+GCT's drawing (Rev B4, gct.co/files/drawings/usb4105.pdf) covers USB4105-GF-A and -GF-A-060 with one recommended
+PCB layout: the footprint fits both. They differ only in the shell stake length: 0.95 mm for -GF-A, 0.60 mm for
+-060 (and 1.20 mm for -120). The drawing gives no board thickness. On a 1.6 mm board the 0.6 mm stakes reach only
+about a third of the way into the plated slots. I take the -060 to be meant for thin boards and do not suggest it
+here. JLCPCB had only 5 of the -GF-A (C3020560) on 2026-12-22. They could be bought elsewhere and consigned, or
+J5 soldered by hand.
+
+## Parts to look at before ordering
+
+- Q3–Q5 are AO3400A now (C20917, Basic), in place of DMN2041L-7 (2 in stock at JLCPCB). Same SOT-23 footprint and
+  1 G, 2 S, 3 D pins; 30 V, VGS(th) 1.45 V max, 48 mΩ max at 2.5 V.
+- Low stock on 2026-12-22: J5 (5), Q1 DMP10H400SE (84), D7 SMAJ18A (387).
+- R1–R3 are 0 Ω 1206 jumpers in the coil current (2 A). The jumper current rating of the Uniroyal part (C17888) is
+  not checked.
+- C16–C18: the Basic part (Murata GRM21BR61H106KE43L, 50 V) is 1.25 mm high, the BOM part 0.85 mm.
+- C7, C8, C41, C42: Samsung CL31B106KBHNNNE (10 µF 50 V X7R 1206); the TDK part of the BOM is not stocked.
+- 1% resistors without a Basic part are Extended (feeder fee each): R4/R5 (Preferred), R11–R14, R19, R20, R22,
+  R23, R36 (0.5% thin film), R42.
 
 ## DNP parts (both variants)
 
@@ -68,6 +118,9 @@ compact (also in `boards/compact/result.json`, `hand_edits`, and `docs/rx-node/l
   from J5. The SYS trunk runs 0.9 mm on F into L2 pin 1.
 - TS from R23 drawn again at 0.15 mm.
 - Board title on B.Silkscreen moved 1.3 mm north, off C24.
+- For 0.5 oz inner copper: the BAT and SYS pours on In3 (`tools/power_pours.py compact`, which can be run again),
+  and the SYS tracks on B west of U2 pin 25 widened from 0.3 to 0.4 mm and from 0.6 to 1.0 mm.
+- The CHG_EN via at (3.21, 23.80) moved 0.06 mm along its 45° line, to be 0.3 mm from J5's shell slot.
 
 dev (also in `boards/dev/result.json`, `hand_edits`, and `docs/rx-node/layout_dev.md`):
 

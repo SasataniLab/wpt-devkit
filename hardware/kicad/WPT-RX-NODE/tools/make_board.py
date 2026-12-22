@@ -790,6 +790,7 @@ def q1_copper(b, cfg):
 
 
 def write_bom(b, path, res):
+    from lcsc import LCSC, HAND
     """bill of materials of the board as placed (layout review round 1, item 6): one line per part number"""
     import csv
     groups = {}
@@ -811,10 +812,12 @@ def write_bom(b, path, res):
     rows = sorted(groups.items(), key=lambda kv: nat(sorted(kv[1], key=nat)[0]))
     with open(path, 'w', newline='') as f:
         w = csv.writer(f)
-        w.writerow(['References', 'Value', 'Manufacturer', 'Manufacturer Part Number', 'Footprint', 'Quantity', 'Fitted'])
+        w.writerow(['References', 'Value', 'Manufacturer', 'Manufacturer Part Number', 'Footprint', 'Quantity', 'Fitted',
+                    'LCSC', 'JLCPCB part', 'JLCPCB class', 'JLCPCB note'])
         for (val, mfr, mpn, fpid, dnp), refs in rows:
             refs = sorted(refs, key=nat)
-            w.writerow([' '.join(refs), val, mfr, mpn, fpid, len(refs), 'no' if dnp else 'yes'])
+            lc = LCSC.get(mpn, ('', '', '', HAND.get(mpn, '')))
+            w.writerow([' '.join(refs), val, mfr, mpn, fpid, len(refs), 'no' if dnp else 'yes'] + list(lc))
     res['bom_without_part_number'] = missing
 
 

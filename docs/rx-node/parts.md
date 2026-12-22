@@ -17,7 +17,7 @@
 | U6 無線マイコン | 102010448(XIAO nRF52840) | Seeed Technology | 自作 `WPT_RX:XIAO_nRF52840_SMD` |
 | Q1 受電スイッチ | DMP10H400SE-13 | Diodes Inc. | SOT-223 / `Package_TO_SOT_SMD:SOT-223-3_TabPin2`(§2.3) |
 | Q2 | BSS123 | onsemi | SOT-23 |
-| Q3、Q4、Q5 | DMN2041L-7 | Diodes Inc. | SOT-23 |
+| Q3、Q4、Q5 | AO3400A | Alpha & Omega Semiconductor | SOT-23 |
 | D11–D34 ブリッジ(12 個) | PMEG10020ELRX ［未確認: 末尾 X］ | Nexperia | CFP3 (SOD-123W) / `Diode_SMD:Nexperia_CFP3_SOD-123W` |
 | D4 VB の TVS | SMAJ58A-E3/61 | Vishay | SMA |
 | D7 VRECT の TVS | SMAJ18A-E3/61 | Vishay | SMA |
@@ -62,8 +62,8 @@
 ### 2.4 Q2、Q3(§3.2)と Q4、Q5
 
 - BSS123: 100 V、VGS(th) 0.8 / 1.7 / 2.0 V、10 Ω max(VGS 4.5 V)[DS]。EN_G(約 5 V)で十分に入る。
-- DMN2041L: 20 V、VGS(th) 1.2 V max、41 mΩ max(2.5 V)[DS]。3.3 V 駆動の Q3(拒否)、Q4(充電許可)、Q5(昇圧停止)に使う。Q4 と Q5 のドレインは REGN(約 5 V)と SYS(4.4 V 以下)で、20 V で足りる。代替は AO3400A(30 V、1.45 V max)。2N7002 は VGS(th) が 2.5 V まであり不採用。
-- SOT-23 のピンは 1 = G、2 = S、3 = D(BSS123 は DS に記載、DMN2041L と AO3400A は図からの読み取りで ［未確認］)。
+- AO3400A: 30 V、VGS(th) 0.65 / 1.05 / 1.45 V、48 mΩ max(VGS 2.5 V)、VGS ±12 V [DS]。3.3 V 駆動の Q3(拒否)、Q4(充電許可)、Q5(昇圧停止)に使う。Q4 と Q5 のドレインは REGN(約 5 V)と SYS(4.4 V 以下)。JLCPCB の Basic 部品(C20917)。以前の DMN2041L-7 は JLCPCB に 2 個しかなかった。2N7002 は VGS(th) が 2.5 V まであり不採用。
+- SOT-23 のピンは 1 = G、2 = S、3 = D(BSS123 は DS に記載。AO3400A は AOS の DS にピン番号がなく、外形図の G・S・D の位置からの読み取り。他社の AO3400A の DS には 1 G、2 S、3 D と書かれている)。
 
 ### 2.5 ツェナー(§3.2)
 
@@ -180,7 +180,7 @@
 | 14 | 入力の RC(2 Ω + 2.2 µF)は未実装 | Q1 が入る瞬間の立ち上がりを実機で見て決める |
 | 15 | U1 の A 側の処理がデータシートにない | INA を GND、OUTA 開放 |
 | 16 | PMEG10020ELRX の末尾、BSS123 の発注型番の末尾 | 在庫確認のときに確かめる |
-| 17 | DMN2041L のピン配置は図からの読み取り | 標準の SOT-23(1 G、2 S、3 D)と同じ |
+| 17 | AO3400A のピン番号は AOS の DS の外形図からの読み取り | 標準の SOT-23(1 G、2 S、3 D)と同じ |
 | 18 | 汎用の抵抗・コンデンサの型番は一つずつ確かめていない | 在庫確認のときに同等品へ置き換え可 |
 | 19 | 電池なし・JP1 閉で充電を許可すると SYS が振れる | ファームウェアで CE を High に保つ |
 | 20 | XIAO の裏面の BAT パッドはモジュールの下でリフロー | 実装業者に確認。手はんだなら裏から届かない |
