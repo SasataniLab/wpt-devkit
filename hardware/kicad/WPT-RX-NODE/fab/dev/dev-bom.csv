@@ -1,0 +1,74 @@
+References,Value,Manufacturer,Manufacturer Part Number,Footprint,Quantity,Fitted
+C1 C2 C3,DNP,,,Capacitor_SMD:C_0603_1608Metric,3,no
+C4,10n 100V,TDK,C1608X7R2A103K080AA,Capacitor_SMD:C_0603_1608Metric,1,yes
+C5 C6 C12,1n,Murata Electronics,GRM155R71H102KA01D,Capacitor_SMD:C_0402_1005Metric,3,yes
+C7 C8 C41 C42,10u 50V,TDK,C3216X7R1H106K160AC,Capacitor_SMD:C_1206_3216Metric,4,yes
+C9 C10 C19 C25 C29 C36,100n 50V,Murata Electronics,GRM155R71H104KE14D,Capacitor_SMD:C_0402_1005Metric,6,yes
+C11,2.2u 50V,Murata Electronics,GRM188R61H225KE11D,Capacitor_SMD:C_0603_1608Metric,1,no
+C13 C14,47n 25V,Murata Electronics,GRM155R71E473KA88D,Capacitor_SMD:C_0402_1005Metric,2,yes
+C15,4.7u 10V,Murata Electronics,GRM188R61A475KE15D,Capacitor_SMD:C_0603_1608Metric,1,yes
+C16 C17 C18,10u 35V,TDK,C2012X5R1V106K085AC,Capacitor_SMD:C_0805_2012Metric,3,yes
+C20 C21 C22 C23 C24 C26 C27 C30,10u 25V,Murata Electronics,GRM21BR61E106KA73L,Capacitor_SMD:C_0805_2012Metric,8,yes
+C28,1n 50V,Murata Electronics,GRM155R71H102KA01D,Capacitor_SMD:C_0402_1005Metric,1,yes
+C32 C33 C34,22u 10V,TDK,C2012X5R1A226M125AB,Capacitor_SMD:C_0805_2012Metric,3,yes
+C35,100u 6.3V,Murata Electronics,GRM32ER60J107ME20L,Capacitor_SMD:C_1210_3225Metric,1,yes
+C37 C38 C39,1u 25V,TDK,C1608X7R1E105K080AB,Capacitor_SMD:C_0603_1608Metric,3,yes
+C40,10n 50V,Murata Electronics,GRM155R71H103KA88D,Capacitor_SMD:C_0402_1005Metric,1,yes
+D4,SMAJ58A,Vishay,SMAJ58A-E3/61,Diode_SMD:D_SMA,1,yes
+D5,12V,onsemi,MM3Z12VT1G,Diode_SMD:D_SOD-323F,1,yes
+D6,5.6V,onsemi,MM3Z5V6T1G,Diode_SMD:D_SOD-323F,1,yes
+D7,SMAJ18A,Vishay,SMAJ18A-E3/61,Diode_SMD:D_SMA,1,yes
+D8,STAT,Kingbright,APTD1608LSURCK,LED_SMD:LED_0603_1608Metric,1,yes
+D9,DNP,,,Diode_SMD:D_SOD-123F,1,no
+D11 D12 D13 D14 D21 D22 D23 D24 D31 D32 D33 D34,PMEG10020ELR,Nexperia,PMEG10020ELRX,Diode_SMD:Nexperia_CFP3_SOD-123W,12,yes
+J4,BATT +/NTC/-,JST,B3B-PH-K-S(LF)(SN),Connector_JST:JST_PH_B3B-PH-K_1x03_P2.00mm_Vertical,1,yes
+J5,OUT 5V 1.5A,GCT,USB4105-GF-A,Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal,1,yes
+L1 L2,1uH,Wurth Elektronik,74438356010,Inductor_SMD:L_Wuerth_MAPI-4020,2,yes
+Q1,DMP10H400SE,Diodes Incorporated,DMP10H400SE-13,Package_TO_SOT_SMD:SOT-223-3_TabPin2,1,yes
+Q2,BSS123,onsemi,BSS123,Package_TO_SOT_SMD:SOT-23,1,yes
+Q3 Q4 Q5,DMN2041L,Diodes Incorporated,DMN2041L-7,Package_TO_SOT_SMD:SOT-23,3,yes
+R1 R2 R3,0R,Yageo,RC1206JR-070RL,Resistor_SMD:R_1206_3216Metric,3,yes
+R4 R5,1.5M 1%,Yageo,RC0603FR-071M5L,Resistor_SMD:R_0603_1608Metric,2,yes
+R6 R10 R17 R26 R35 R37 R39,100k,Yageo,RC0402FR-07100KL,Resistor_SMD:R_0402_1005Metric,7,yes
+R7,4.7k,Yageo,RC0603FR-074K7L,Resistor_SMD:R_0603_1608Metric,1,yes
+R8,1k,Yageo,RC0603FR-071KL,Resistor_SMD:R_0603_1608Metric,1,yes
+R9,470k,Yageo,RC0603FR-07470KL,Resistor_SMD:R_0603_1608Metric,1,yes
+R11,2.2M,Yageo,RC0402FR-072M2L,Resistor_SMD:R_0402_1005Metric,1,yes
+R12,2.7M,Yageo,RC0402FR-072M7L,Resistor_SMD:R_0402_1005Metric,1,yes
+R13,866k 1%,Yageo,RC0402FR-07866KL,Resistor_SMD:R_0402_1005Metric,1,yes
+R14,22.1k 1%,Yageo,RC0402FR-0722K1L,Resistor_SMD:R_0402_1005Metric,1,yes
+R15,2R,Yageo,RC0603FR-072RL,Resistor_SMD:R_0603_1608Metric,1,no
+R16 R34 R43,1M 1%,Yageo,RC0402FR-071ML,Resistor_SMD:R_0402_1005Metric,3,yes
+R18 R40,100R,Yageo,RC0402FR-07100RL,Resistor_SMD:R_0402_1005Metric,2,yes
+R19,3.0k 1%,Yageo,RC0402FR-073KL,Resistor_SMD:R_0402_1005Metric,1,yes
+R20,93.1k 1%,Yageo,RC0402FR-0793K1L,Resistor_SMD:R_0402_1005Metric,1,yes
+R21,100k 1%,Yageo,RC0402FR-07100KL,Resistor_SMD:R_0402_1005Metric,1,yes
+R22,5.23k 1%,Yageo,RC0402FR-075K23L,Resistor_SMD:R_0402_1005Metric,1,yes
+R23,30.1k 1%,Yageo,RC0402FR-0730K1L,Resistor_SMD:R_0402_1005Metric,1,yes
+R24 R25 R29,10k,Yageo,RC0402FR-0710KL,Resistor_SMD:R_0402_1005Metric,3,yes
+R27 R38,0R,Yageo,RC0402JR-070RL,Resistor_SMD:R_0402_1005Metric,2,yes
+R28,2.2k,Yageo,RC0402FR-072K2L,Resistor_SMD:R_0402_1005Metric,1,yes
+R30 R31,4.7k,Yageo,RC0402FR-074K7L,Resistor_SMD:R_0402_1005Metric,2,yes
+R36,100k 0.5%,Yageo,RT0402DRE07100KL,Resistor_SMD:R_0402_1005Metric,1,yes
+R41,1k,Yageo,RC0402FR-071KL,Resistor_SMD:R_0402_1005Metric,1,yes
+R42,10M 1%,Yageo,RC1206FR-0710ML,Resistor_SMD:R_1206_3216Metric,1,yes
+TP1,VB,Keystone Electronics,5000,TestPoint:TestPoint_Keystone_5000-5004_Miniature,1,yes
+TP2,VRECT,Keystone Electronics,5000,TestPoint:TestPoint_Keystone_5000-5004_Miniature,1,yes
+TP3,SYS,Keystone Electronics,5000,TestPoint:TestPoint_Keystone_5000-5004_Miniature,1,yes
+TP4,BAT,Keystone Electronics,5000,TestPoint:TestPoint_Keystone_5000-5004_Miniature,1,yes
+TP5,+5V,Keystone Electronics,5000,TestPoint:TestPoint_Keystone_5000-5004_Miniature,1,yes
+TP6,VBUS_OUT,Keystone Electronics,5000,TestPoint:TestPoint_Keystone_5000-5004_Miniature,1,yes
+TP7,EN_G,Keystone Electronics,5000,TestPoint:TestPoint_Keystone_5000-5004_Miniature,1,yes
+TP8,+3V3,Keystone Electronics,5000,TestPoint:TestPoint_Keystone_5000-5004_Miniature,1,yes
+TP9,QON,Keystone Electronics,5000,TestPoint:TestPoint_Keystone_5000-5004_Miniature,1,yes
+TP10,GAUGE_ALRT,Keystone Electronics,5000,TestPoint:TestPoint_Keystone_5000-5004_Miniature,1,yes
+TP11,SPARE_D10,Keystone Electronics,5000,TestPoint:TestPoint_Keystone_5000-5004_Miniature,1,yes
+TP12 TP13,GND,Keystone Electronics,5001,TestPoint:TestPoint_Keystone_5000-5004_Miniature,2,yes
+TP14,BOOST_INACT,Keystone Electronics,5000,TestPoint:TestPoint_Keystone_5000-5004_Miniature,1,yes
+U1,TPS3701,Texas Instruments,TPS3701DDCR,Package_TO_SOT_SMD:TSOT-23-6,1,yes
+U2,BQ25798,Texas Instruments,BQ25798RQMR,Package_DFN_QFN:Texas_RQM0029A_VQFN-29_4x4mm_P0.4mm,1,yes
+U3,MAX17048,Analog Devices,MAX17048G+T10,Package_DFN_QFN:TDFN-8-1EP_2x2mm_P0.5mm_EP0.8x1.2mm,1,yes
+U4,TPS61235P,Texas Instruments,TPS61235PRWLR,WPT_RX:Texas_RWL0009A_VQFN-9_2.5x2.5mm,1,yes
+U5,TPS25821,Texas Instruments,TPS25821DSSR,Package_SON:WSON-12-1EP_3x2mm_P0.5mm_EP1x2.65,1,yes
+U6,XIAO nRF52840,Seeed Technology,102010448,WPT_RX:XIAO_nRF52840_SMD,1,yes
+U7,LM66100,Texas Instruments,LM66100DCKR,Package_TO_SOT_SMD:SOT-363_SC-70-6,1,yes
