@@ -36,6 +36,10 @@ CONFIG = {
                     keepout={'F': [], 'B': [_rect(-1, -1, 2.3, 21.0)]}),     # B under the XIAO antenna end
     'dev': dict(power_first=True, trunks='DEV_TRUNKS', escape_free={'U2': (-4.6, -1.3, 5.5, 5.5)}, power_keepout={'U5': [('F.Cu', (-4.2, 0.4, -0.75, 1.1))]}, size=(45.0, 68.0), thickness=1.6, track=0.15, clearance=0.15, via=(0.6, 0.3), via_min=(0.45, 0.2), power=0.25, power_final=1.0, edge=0.3, no_plane_vias=('U2',),
                 gap=0.3, corner=1.0, q1_both_sides=True,
+                # the XIAO's antenna end (west edge, x = 0): no copper within 5 mm of it on any layer between its
+                # pad rows, and no pour under its whole end (its corner pads 7 / 8 keep their tracks)
+                copper_keepout=[(('F.Cu', 'In1.Cu', 'In2.Cu', 'B.Cu'), (-1, 3.2, 5.0, 17.8), True),
+                                (('F.Cu', 'In1.Cu', 'In2.Cu', 'B.Cu'), (-1, -1, 5.0, 21.0), False)],
                 keepout={'F': [_rect(21.0, -1, 46, 20.0)], 'B': [_rect(21.0, -1, 46, 20.0), _rect(-1, -1, 2.3, 21.0)]},
                 fp_override={'TP%d' % i: 'TestPoint:TestPoint_Keystone_5000-5004_Miniature' for i in range(1, 15)},
                 # Keystone miniature test loops: 5000 red, 5001 black (GND: TP12, TP13)
@@ -319,14 +323,14 @@ def boost_core(L, side, region, anchor=None, step=0.25):
     return []
 
 
-def vrect_chain(L, side, refs=('D7', 'C7', 'C8', 'C41', 'C42')):
+def vrect_chain(L, side, refs=('D7', 'C7', 'C8', 'C41', 'C42'), slots=None):
     """the VRECT bulk capacitors and the VRECT TVS on the straight way from Q1's drain tab to U2's VBUS pins
     (2, 3), so that the 2 A path is short (layout review round 1, item 5)"""
     bad = []
     a = pad_xy(L.fps['Q1'], '2')
     b = pad_xy(L.fps['U2'], '2', '3')
     for i, ref in enumerate(refs):
-        t = 0.3 + 0.4 * i / max(1, len(refs) - 1)
+        t = 0.3 + 0.4 * i / max(1, (slots or len(refs)) - 1)
         at = (a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1]))
         for rr in (2.0, 3.5, 5.0, 7.0, 10.0):
             if L.auto(ref, side, (at[0] - rr, at[1] - rr, at[0] + rr, at[1] + rr), anchor=at):
@@ -453,7 +457,10 @@ def place_dev(L):
     L.put('Q1', W - 24.5, 38.0, 180, 'F')
     reserve_q1(L)
     failed += switch_core(L, 'F')
-    failed += vrect_chain(L, 'F')
+    failed += vrect_chain(L, 'F', refs=('D7', 'C7', 'C8', 'C41'), slots=5)
+    # C42 beside the other VRECT bulk capacitors (review round 3: it sat 12 mm north-east of them)
+    if not near(L, 'C42', 'C41', ('1',), 'F', d=1.5, r=1.5):
+        print('not near C41: C42', flush=True)
     # the 100 V divider's two 1.5 M in a line north of the bridge's VB end (D11.1): VB straight up into R4, VB_DIV
     # (HVSIG, 0.5 mm from everything) a 1.4 mm link to R5; runs 17 to 19 placed them 7 to 8 mm apart, the link open
     xb = W - 18.6
@@ -472,6 +479,12 @@ def place_dev(L):
     failed += bad
     if 'U4' in L.placed:
         reserve_cell_copper(L, 'U4')
+    # R9 (VB to the high-impedance EN_G node, 470 k) at Q2's gate, between it and the VB of D5 / R7 (review round 3:
+    # it sat 22 mm away under the XIAO, with VB run round the board edge to it). After the boost, which keeps its
+    # place at the SYS trunk's end. With it the monitor divider R11 / R12, so that only the divided EN_G_MON leaves
+    for ref, ic, pins in (('R9', 'Q2', ('1',)), ('R11', 'Q2', ('1',)), ('R12', 'R11', ('2',))):
+        if not near(L, ref, ic, pins, 'F', d=1.5, r=1.5):
+            print('not near %s: %s' % (ic, ref), flush=True)
     failed += L.auto_group(['U1'], 'F', (10.0, 20.0, W - 21.0, 50.0))
     failed += ov_core(L, 'F')
     mid = (10.0, 20.0, W - 19.5, 52.0)
@@ -480,7 +493,8 @@ def place_dev(L):
     failed += L.auto_group(['U3', 'R30', 'R31'], 'F', (24.0, 20.5, 41.0, 28.5))
     # the 100 V divider's top resistor R4 and R5 side by side: VB_DIV (HVSIG, 0.5 mm from everything) stays a short
     # link (run 17 had them 8 mm apart, and the link found no way)
-    failed += L.auto_group(['Q1', 'R7', 'D5', 'R8', 'Q2', 'C9', 'R4', 'R5', 'R6', 'C5', 'R9', 'D6', 'C6', 'Q3', 'R10', 'R11', 'R12',
+    failed += L.auto_group(['Q1', 'R7', 'D5', 'R8', 'C9'], 'F', mid)
+    failed += L.auto_group(['R6', 'C5', 'D6', 'C6', 'Q3', 'R10',
                             'U1', 'R40', 'C40', 'R13', 'R14', 'R42', 'C10', 'R15', 'C11', 'R16', 'R17', 'C12'], 'F', mid)
     failed += L.auto_group(['L1', 'C20', 'C21', 'C22', 'C23', 'C24', 'C16', 'C17', 'C18', 'C26', 'C27', 'C13', 'C14', 'C15', 'C19', 'C25',
                             'C28', 'R18', 'R19', 'R20', 'R21', 'R22', 'R23', 'R24', 'R25', 'R26', 'R27', 'R28', 'R29', 'R43',
@@ -490,12 +504,18 @@ def place_dev(L):
     cu = [(x, y, w) for _, pts, w in USB_COPPER for x, y in pts]
     L.extra_box = {'U5': (min(x - w / 2 for x, _, w in cu) - 0.15, min(y - w / 2 for _, y, w in cu) - 0.15,
                           max(x + w / 2 for x, _, w in cu) + 0.15, max(y + w / 2 for _, y, w in cu) + 0.15)}
-    failed += L.auto_group(['U5'], 'F', south, rots=(0,))
+    L.put('U5', 16.5, H - 11.25, 0, 'F')         # where the CC2 hand route (DEV_TRUNKS) expects it
     if 'U5' in L.placed:
         reserve_cell_copper(L, 'U5')
     failed += L.auto_group(['R38', 'C37', 'R36', 'R37', 'C36'], 'F', south)
     failed += L.auto_group(['U4', 'L2', 'C30', 'C32', 'C33', 'C34', 'C35', 'R34', 'Q5', 'R35'], 'F', south)
     body = (0, 20.0, W, H)
+    # the test points are through-hole: none on the trunks of B and In2 (run 22 put TP5 on the BAT trunk)
+    for net, tracks, vias in DEV_TRUNKS:
+        for layer, pts, w in tracks:
+            if layer != 'F.Cu':
+                for (xa, ya), (xb_, yb) in zip(pts, pts[1:]):
+                    L.occ['B'].append((min(xa, xb_) - w / 2, min(ya, yb) - w / 2, max(xa, xb_) + w / 2, max(ya, yb) + w / 2, net + ' trunk'))
     for t in ['TP%d' % i for i in range(1, 15)]:
         if not L.auto(t, 'F', body):
             failed.append(t)
@@ -515,6 +535,8 @@ def place(variant, L):
 # before routing on B.Cu (no parts on that side) at 2.5 mm, north and west of U2's escape vias, with via columns at both ends: about 30 mm of outer
 # copper, near 6 mOhm. Board coordinates; they follow the dev placement (U2 at 13.5, 31; L2 at 8.78, 50.59).
 DEV_TRUNKS = [
+    # ACX: R1 straight to the bridge on B (run 23's router went 25 mm round by In2, 15 mOhm)
+    ('ACX', [('B.Cu', [(38.0, 29.2875), (30.8, 29.2875)], 1.0)], [(38.0, 29.2875), (30.8, 29.2875)]),   # via on the bar's north edge: 0.5 mm from SYS on In2
     ('SYS', [('B.Cu', [(19.35, 27.6), (7.5, 27.6), (7.5, 45.8), (6.4, 46.9), (6.4, 52.5)], 2.5),
              ('F.Cu', [(15.7, 26.9), (15.7, 28.45)], 0.6),
              ('F.Cu', [(18.2, 28.45), (19.35, 28.45)], 0.6),

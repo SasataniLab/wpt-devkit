@@ -485,6 +485,10 @@ def build(variant, place_only=False, passes=25, tries=3, rounds=0, resume=False,
     W, H = cfg['size']
     box = [(-1, -1), (W + 1, -1), (W + 1, H + 1), (-1, H + 1)]
     R.add_zone(L.b, 'GND', 'In1.Cu', box, clearance=cfg['clearance'], minw=0.2, name='GND_In1')
+    # copper keep-outs that stay on the board (antenna): (layers, rectangle, tracks and vias too, else pours only)
+    for layers, (x0, y0, x1, y1), all_copper in cfg.get('copper_keepout', []):
+        R.add_keepout(L.b, list(layers), [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], tracks=all_copper, vias=all_copper,
+                      pour=True, name='antenna')
     res = dict(variant=variant, size=cfg['size'], placed=len(L.placed), failed=failed, missing=missing)
     path = os.path.join(scratch, base + '.kicad_pcb')
     if place_only or failed or missing:

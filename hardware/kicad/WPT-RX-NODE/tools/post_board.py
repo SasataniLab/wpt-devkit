@@ -73,6 +73,35 @@ def remove_flagged(b, d):
     return gone
 
 
+def remove_covered(b):
+    """delete tracks that lie wholly inside the copper of another track of their net on their layer (pieces the
+    routers laid again over a trunk); returns how many"""
+    import math
+    def dist(px, py, t):
+        a, c = t.GetStart(), t.GetEnd()
+        dx, dy = c.x - a.x, c.y - a.y
+        l2 = dx * dx + dy * dy
+        u = 0 if l2 == 0 else max(0.0, min(1.0, ((px - a.x) * dx + (py - a.y) * dy) / l2))
+        return math.hypot(px - (a.x + u * dx), py - (a.y + u * dy))
+    tracks = [t for t in b.GetTracks() if t.Type() != pcbnew.PCB_VIA_T]
+    by = {}
+    for t in tracks:
+        by.setdefault((t.GetNetCode(), t.GetLayer()), []).append(t)
+    gone = []
+    for t in tracks:
+        a, c = t.GetStart(), t.GetEnd()
+        pts = ((a.x, a.y), (c.x, c.y), ((a.x + c.x) / 2, (a.y + c.y) / 2))
+        for o in by[(t.GetNetCode(), t.GetLayer())]:
+            if o is t or o in gone or o.GetWidth() <= t.GetWidth() and o.GetLength() <= t.GetLength():
+                continue
+            if all(dist(x, y, o) <= o.GetWidth() / 2 for x, y in pts):
+                gone.append(t)
+                break
+    for t in gone:
+        b.Delete(t)
+    return len(gone)
+
+
 def main(v, tnet=20.0):
     cfg = variants.CONFIG[v]
     base = 'WPT-RX-NODE-' + v
@@ -92,6 +121,7 @@ def main(v, tnet=20.0):
     dang = {re.search(r'\[(.*?)\]', it['description']).group(1) for v in d['violations'] if v['type'] == 'track_dangling'
             for it in v['items'] if '[' in it['description']}
     dang -= {z.GetNetname() for z in b.Zones() if not z.GetIsRuleArea()}   # stubs may end in a pour there
+    res['covered_removed'] = remove_covered(b)
     res['dangling_removed'] = (sorted(dang), R.remove_dangling(b, nets=dang))
     for _ in range(3):                           # then what is left, locked or not, until DRC finds none
         pcbnew.SaveBoard(path, b)
