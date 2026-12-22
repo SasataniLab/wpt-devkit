@@ -3,7 +3,7 @@
 
   PREFIX_placement.png   both sides next to each other (B seen from the top, i.e. not mirrored): courtyards,
                          pads, references; parts on B dashed
-  PREFIX_F.png / _B.png / _In1.png / _In2.png   copper of each layer (tracks at width, pads, vias, fills)
+  PREFIX_F.png / _In1.png ... / _B.png   copper of each layer (tracks at width, pads, vias, fills)
   PREFIX_top.png / _bottom.png  KiCad's 3D render (kicad-cli pcb render)
 Nets of the 100 V class in red, power class in orange, GND in grey, others in blue.
 """
@@ -131,7 +131,8 @@ def main():
     b = pcbnew.LoadBoard(path)
     title = os.path.basename(path).replace('.kicad_pcb', '')
     placement(b, os.path.join(outdir, prefix + '_placement.png'), title)
-    for layer, tag in (('F.Cu', 'F'), ('In1.Cu', 'In1'), ('In2.Cu', 'In2'), ('B.Cu', 'B')):
+    for layer in [b.GetLayerName(l) for l in b.GetEnabledLayers().CuStack()]:
+        tag = layer.split('.')[0]
         copper(b, layer, os.path.join(outdir, f'{prefix}_{tag}.png'), title)
     if '--render' in sys.argv:
         for side, tag in (('top', 'top'), ('bottom', 'bottom')):

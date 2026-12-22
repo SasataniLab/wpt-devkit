@@ -3,7 +3,7 @@
 Coordinates in mm, origin at the top left corner of the board, y downwards, seen from the top (F side). Parts on
 B are given in the same top view.
 
-compact  21 x 63 mm, parts on both sides.
+compact  21 x 63 mm, 6 layers, parts on both sides.
   - The XIAO lies across the north end, its antenna end on the west edge (the module is 20.96 mm long, the board
     21.0 mm wide: the antenna end and the USB end are both at an edge, so a USB cable plugs in and nothing of the
     carrier lies in front of the antenna).
@@ -32,13 +32,13 @@ def _rect(x0, y0, x1, y1):
 
 
 CONFIG = {
-    'compact': dict(size=(21.0, 63.0), thickness=1.6, track=0.15, clearance=0.15, via=(0.5, 0.25), via_min=(0.45, 0.2), power=0.25, power_final=1.0, edge=0.3, no_plane_vias=('U2',),
+    'compact': dict(size=(21.0, 63.0), layers=6, thickness=1.6, track=0.15, clearance=0.15, via=(0.5, 0.25), via_min=(0.45, 0.2), power=0.25, power_final=1.0, edge=0.3, no_plane_vias=('U2',),
                     gap=0.2, corner=1.0, power_first=True, trunks='COMPACT_TRUNKS', cells_first=True, cell_override={'U2': 'COMPACT_CHARGER'},
                     power_first_exclude=('SYS', 'BAT', 'PMID', 'XIAO_BAT'), escape_free={'U2': (-4.6, -1.3, 5.5, 5.5)}, power_keepout={'U5': [('F.Cu', (-4.2, 0.4, -0.75, 1.1))]},
                     # the XIAO's antenna end (west edge, x = 0), as on dev: no copper within 5 mm between its pad
                     # rows, no pour under its whole end, no part on B there
-                    copper_keepout=[(('F.Cu', 'In1.Cu', 'In2.Cu', 'B.Cu'), (-1, 3.2, 5.0, 17.8), True),
-                                    (('F.Cu', 'In1.Cu', 'In2.Cu', 'B.Cu'), (-1, -1, 5.0, 21.0), False)],
+                    copper_keepout=[(('F.Cu', 'In1.Cu', 'In2.Cu', 'In3.Cu', 'In4.Cu', 'B.Cu'), (-1, 3.2, 5.0, 17.8), True),
+                                    (('F.Cu', 'In1.Cu', 'In2.Cu', 'In3.Cu', 'In4.Cu', 'B.Cu'), (-1, -1, 5.0, 21.0), False)],
                     keepout={'F': [], 'B': [_rect(-1, -1, 5.0, 21.0)]}),
     'dev': dict(power_first=True, trunks='DEV_TRUNKS', escape_free={'U2': (-4.6, -1.3, 5.5, 5.5)}, power_keepout={'U5': [('F.Cu', (-4.2, 0.4, -0.75, 1.1))]}, size=(45.0, 68.0), thickness=1.6, track=0.15, clearance=0.15, via=(0.6, 0.3), via_min=(0.45, 0.2), power=0.25, power_final=1.0, edge=0.3, no_plane_vias=('U2',),
                 gap=0.3, corner=1.0, q1_both_sides=True,
@@ -389,10 +389,10 @@ def _usbc_west(L, x_edge, yc):
 
 
 def place_compact(L):
-    """compact: 21 x 63, parts on both sides. North: the XIAO (antenna end on the west edge) with the charger on B
+    """compact: 21 x 63, 6 layers, parts on both sides. North: the XIAO (antenna end on the west edge) with the charger on B
     under it. Middle (y 21..43): the logic and 5 V output (USB-C on the west edge, boost, USB-C source controller).
-    The middle is 5 mm longer than at first (21 x 58): with the load trunks drawn, 16 to 24 nets stayed open there
-    in every run (runs c5 to c7). South (y 43..63): the 100 V part as one strip, so that no logic line has to cross it: coil terminals on the
+    At 21 x 58 the middle did not hold its parts (6-layer run c6-1: Q4, U7 and test points went into the 100 V band,
+    21 nets open). South (y 43..63): the 100 V part as one strip, so that no logic line has to cross it: coil terminals on the
     east edge, Cp/Cs on F, the bridge and the receive switch on B; the battery connector on F at the west."""
     W, H = L.cfg['size']
     failed = []
@@ -468,15 +468,15 @@ def place_compact(L):
     for r in retry:
         if not (L.auto(r, 'F', (0, 21.0, W, H)) or L.auto(r, 'B', whole_b)):
             failed.append(r)
-    # QON and GAUGE_ALRT start under the XIAO: their test points in the middle band on F, not in the south-west
-    # probe field (from there both were 50 mm lines, open in runs c9 and c10)
-    for t in ('TP9', 'TP10'):
+    # the test points of logic nets (QON, GAUGE_ALRT, SPARE_D10, BOOST_INACT) in the middle band on F, not in the
+    # south-west probe field (from there they were 30 to 50 mm lines, open in runs c9, c10 and c6-3)
+    for t in ('TP9', 'TP10', 'TP11', 'TP14'):
         if not (L.auto(t, 'F', (0, 20.5, W, hv)) or L.auto(t, 'B', whole_b)):
             failed.append(t)
     # VRECT's test point by its capacitors (in the probe field it was a 0.5 mm-class line across the board, open in c11)
     if not (L.auto('TP2', 'F', (0, 20.5, W, hv), anchor=(17.0, 30.0)) or L.auto('TP2', 'B', whole_b)):
         failed.append('TP2')
-    tps = ['TP%d' % i for i in range(1, 15) if i not in (2, 9, 10)]
+    tps = ['TP%d' % i for i in range(1, 15) if i not in (2, 9, 10, 11, 14)]
     for t in tps:
         if not (L.auto(t, 'B', whole_b) or L.auto(t, 'F', (0, 0, W, H))):
             failed.append(t)
@@ -590,18 +590,18 @@ def place_dev(L):
 
 # compact: the load copper drawn before routing, in board coordinates. Nothing passes under U2 (its escape vias), so
 # the load nets go round it, in the 2.5 mm between the antenna keep-out (x < 5) and U2's west escapes: SYS on F
-# (under the XIAO, where no part can sit), BAT on In2 below it. South of U2, BAT turns east on In2 and SYS follows
-# west of it to L2 (the boost's 3 A input); BAT goes on to J4. VRECT on In2 along the east edge into Q1's drain
+# (under the XIAO, where no part can sit), BAT on In3 below it. South of U2, BAT turns east on In3 and SYS follows
+# west of it to L2 (the boost's 3 A input); BAT goes on to J4. VRECT on In3 along the east edge into Q1's drain
 # tab. B carries only short stubs, so that its parts keep the room (run c3: a BAT lane on B pushed 23 parts to F).
 COMPACT_TRUNKS = [
     ('BAT', [('B.Cu', [(7.5, 8.0), (7.5, 8.75)], 0.6),
-             ('In2.Cu', [(6.6, 8.0), (6.6, 14.0), (11.6, 19.0), (11.6, 41.5), (7.6, 45.5), (6.25, 45.5)], 1.8)],
+             ('In3.Cu', [(6.6, 8.0), (6.6, 14.0), (11.6, 19.0), (11.6, 41.5), (7.6, 45.5), (6.25, 45.5)], 1.8)],
      [(7.5, 8.0, 0.6, 0.3), (7.5, 8.75, 0.6, 0.3)]),
     ('SYS', [('B.Cu', [(8.3, 6.45), (6.95, 6.45), (6.95, 5.75)], 0.6),
              ('F.Cu', [(9.33, 6.45), (6.1, 6.45)], 0.6),
              ('F.Cu', [(6.1, 5.75), (6.1, 16.3)], 1.8),
-             ('In2.Cu', [(6.1, 16.3), (6.1, 19.0), (9.2, 22.1), (9.2, 25.3)], 1.8),
-             ('In2.Cu', [(9.2, 25.3), (9.84, 25.94)], 0.9),
+             ('In3.Cu', [(6.1, 16.3), (6.1, 19.0), (9.2, 22.1), (9.2, 25.3)], 1.8),
+             ('In3.Cu', [(9.2, 25.3), (9.84, 25.94)], 0.9),
              # into L2's SYS pad from the north, so that VBUS_OUT can pass between L2 and J5
              ('F.Cu', [(9.84, 25.94), (9.84, 27.6)], 0.9)],
      [(9.33, 6.45), (6.95, 6.45), (6.95, 5.75), (5.75, 16.3), (6.45, 16.3), (6.1, 17.0), (9.84, 25.94), (9.84, 26.64)]),
@@ -609,7 +609,7 @@ COMPACT_TRUNKS = [
     # from the drain pin: the router left it open (run c6)
     ('VB', [('B.Cu', [(10.6, 36.45), (8.65, 36.45), (8.65, 43.95), (9.7, 45.0)], 0.6)], []),
     ('VRECT', [('B.Cu', [(18.6, 8.0), (19.3, 8.0)], 0.6),
-               ('In2.Cu', [(19.3, 7.3), (19.3, 35.25), (17.4, 37.15), (16.2, 37.15)], 1.8)],
+               ('In3.Cu', [(19.3, 7.3), (19.3, 35.25), (17.4, 37.15), (16.2, 37.15)], 1.8)],
      # the drain tab's vias along its north end: U5 (F) lies over the rest of the tab
      [(19.3, 8.0), (19.3, 7.3), (17.6, 37.15), (16.9, 37.15), (16.2, 37.15)]),
 ]

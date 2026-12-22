@@ -67,7 +67,7 @@ def pad(num, at, size, paste=True):
                % (num, f(at[0]), f(at[1]), f(size[0]), f(size[1]), layers))
 
 
-def keepout(pts, name, layers='"F.Cu" "In1.Cu" "In2.Cu" "B.Cu"'):
+def keepout(pts, name, layers='"F.Cu" "In1.Cu" "In2.Cu" "In3.Cu" "In4.Cu" "B.Cu"'):
     poly = ' '.join('(xy %s %s)' % (f(x), f(y)) for x, y in pts)
     out.append('\t(zone\n\t\t(net 0)\n\t\t(net_name "")\n\t\t(layers %s)\n\t\t(name "%s")\n\t\t(hatch edge 0.5)\n'
                '\t\t(connect_pads\n\t\t\t(clearance 0)\n\t\t)\n\t\t(min_thickness 0.25)\n\t\t(filled_areas_thickness no)\n'

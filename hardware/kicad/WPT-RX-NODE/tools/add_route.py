@@ -29,21 +29,22 @@ for t in b.GetTracks():
 print('free in boxes', len(free), flush=True)
 fills = []
 for z in list(b.Zones()):
-    if z.GetZoneName() in ('GND_F', 'GND_In2', 'GND_B') + (('GND_In1',) if os.environ.get('IN1') else ()):
+    if z.GetZoneName() in ('GND_F', 'GND_In2', 'GND_In3', 'GND_B') + (('GND_In1',) if os.environ.get('IN1') else ()):
         fills.append(z.GetZoneName()); b.Delete(z)
 R.remove_rule_areas(b, '_padvia')
 R.pad_via_keepouts(b)
 pcbnew.SaveBoard(path, b)
 b = pcbnew.LoadBoard(path)
 dsn = os.path.join(d, 'add.dsn'); ses = os.path.join(d, 'add.ses')
-R.export_dsn(b, dsn, cfg['edge'], cfg['clearance'], cfg['track'], power_layers=() if os.environ.get('IN1') else ('In1.Cu',),
+R.export_dsn(b, dsn, cfg['edge'], cfg['clearance'], cfg['track'], power_layers=tuple(l for l in M.stack(cfg)['planes'] if not (os.environ.get('IN1') and l == 'In1.Cu')),
              class_clearance=[(a, cc, cfg['clearance']) for a, cc in (('HV', 'HV'), ('HV', 'HVSIG'), ('HVSIG', 'HVSIG'))] + M.HV_APART)
+SIG = ' '.join(l for l in M.stack(cfg)['all'] if l not in M.stack(cfg)['planes'])
 slow = [n for n in os.environ.get('IN1_NETS', '').split(',') if n]
 if slow:
     import re
     t = open(dsn).read()
     t = t.replace('        (use_via "Via[0-3]_500:250_um")\n      )',
-                  '        (use_via "Via[0-3]_500:250_um")\n        (use_layer F.Cu In2.Cu B.Cu)\n      )')
+                  '        (use_via "Via[0-3]_500:250_um")\n        (use_layer ' + SIG + ')\n      )')
     for n in slow:
         done = 0
         for cls in ('kicad_default', 'Power'):
@@ -52,7 +53,7 @@ if slow:
             t = t[:i] + head + t[j:]; done += k
         assert done == 1, n
     k = t.index('    (class_class')
-    t = t[:k] + '    (class SLOW ' + ' '.join('/' + n for n in slow) + '\n      (circuit\n        (use_via "Via[0-3]_500:250_um")\n        (use_layer F.Cu In1.Cu In2.Cu B.Cu)\n      )\n      (rule\n        (width %d)\n        (clearance 154)\n      )\n    )\n' % int(os.environ.get('SLOW_W', '150')) \
+    t = t[:k] + '    (class SLOW ' + ' '.join('/' + n for n in slow) + '\n      (circuit\n        (use_via "Via[0-3]_500:250_um")\n        (use_layer In1.Cu ' + SIG + ')\n      )\n      (rule\n        (width %d)\n        (clearance 154)\n      )\n    )\n' % int(os.environ.get('SLOW_W', '150')) \
         + '    (class_class (classes HV SLOW) (rule (clearance 504)))\n    (class_class (classes HVSIG SLOW) (rule (clearance 504)))\n' + t[k:]
     open(dsn, 'w').write(t)
 R.route(dsn, ses, passes=passes, threads=4, timeout=1500, log=os.path.join(d, 'add.log'),

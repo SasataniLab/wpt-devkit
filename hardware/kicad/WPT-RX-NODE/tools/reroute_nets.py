@@ -33,13 +33,13 @@ for t in list(b.GetTracks()):
 # the GND fills of F, In2 and B (added after routing) out while routing; the via keep-outs on SMD pads in
 fills = []
 for z in list(b.Zones()):
-    if z.GetZoneName() in ('GND_F', 'GND_In2', 'GND_B'):
+    if z.GetZoneName() in ('GND_F', 'GND_In2', 'GND_In3', 'GND_B'):
         fills.append(z.GetZoneName()); b.Delete(z)
 R.pad_via_keepouts(b)
 pcbnew.SaveBoard(path, b)
 b = pcbnew.LoadBoard(path)
 dsn = os.path.join(scratch, 'reroute.dsn'); ses = os.path.join(scratch, 'reroute.ses')
-R.export_dsn(b, dsn, cfg['edge'], cfg['clearance'], cfg['track'], power_layers=('In1.Cu',),
+R.export_dsn(b, dsn, cfg['edge'], cfg['clearance'], cfg['track'], power_layers=tuple(M.stack(cfg)['planes']),
              class_clearance=[(a, cc, cfg['clearance']) for a, cc in (('HV', 'HV'), ('HV', 'HVSIG'), ('HVSIG', 'HVSIG'))] + M.HV_APART)
 R.route(dsn, ses, passes=int(os.environ.get('PASSES', 20)), threads=4, timeout=1500, log=os.path.join(scratch, 'reroute.log'),
         extra=['--router.optimizer.enabled=false', '--router.copper_to_edge_clearance_um=%d' % round(cfg['edge'] * 1000)])

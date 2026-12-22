@@ -121,12 +121,23 @@ def read_netlist(path):
     return comps
 
 
+# ------------------------------------------------------------------ copper layers
+def stack(cfg):
+    """the copper layers by role. 4 layers (dev): F, In1 GND plane, In2 tracks and load copper, B. 6 layers (compact):
+    F, In1 GND plane, In2 signals, In3 the load-current trunks, In4 GND plane, B"""
+    if cfg.get('layers', 4) == 6:
+        return dict(all=['F.Cu', 'In1.Cu', 'In2.Cu', 'In3.Cu', 'In4.Cu', 'B.Cu'], planes=['In1.Cu', 'In4.Cu'], power='In3.Cu',
+                    inner_tracks=['In2.Cu', 'In3.Cu'], fills=['In2.Cu', 'In3.Cu', 'F.Cu', 'B.Cu'])
+    return dict(all=['F.Cu', 'In1.Cu', 'In2.Cu', 'B.Cu'], planes=['In1.Cu'], power='In2.Cu',
+                inner_tracks=['In2.Cu'], fills=['In2.Cu', 'F.Cu', 'B.Cu'])
+
+
 # ------------------------------------------------------------------ board and placer
 class Layout:
     def __init__(self, cfg, comps):
         self.cfg, self.comps = cfg, comps
         b = self.b = pcbnew.BOARD()
-        b.SetCopperLayerCount(4)
+        b.SetCopperLayerCount(cfg.get('layers', 4))
         ds = b.GetDesignSettings()
         ds.SetBoardThickness(int(cfg['thickness'] * MM))
         self.occ = {'F': [], 'B': []}
@@ -489,7 +500,8 @@ def build(variant, place_only=False, passes=25, tries=3, rounds=0, resume=False,
     os.makedirs(scratch, exist_ok=True)
     W, H = cfg['size']
     box = [(-1, -1), (W + 1, -1), (W + 1, H + 1), (-1, H + 1)]
-    R.add_zone(L.b, 'GND', 'In1.Cu', box, clearance=cfg['clearance'], minw=0.2, name='GND_In1')
+    for pl in stack(cfg)['planes']:
+        R.add_zone(L.b, 'GND', pl, box, clearance=cfg['clearance'], minw=0.2, name='GND_' + pl.split('.')[0])
     # copper keep-outs that stay on the board (antenna): (layers, rectangle, tracks and vias too, else pours only)
     for layers, (x0, y0, x1, y1), all_copper in cfg.get('copper_keepout', []):
         R.add_keepout(L.b, list(layers), [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], tracks=all_copper, vias=all_copper,
@@ -530,7 +542,7 @@ def build(variant, place_only=False, passes=25, tries=3, rounds=0, resume=False,
     for k in range(tries):
         b = pcbnew.LoadBoard(path)
         dsn = os.path.join(scratch, 'route.dsn'); ses = os.path.join(scratch, 'route.ses')
-        R.export_dsn(b, dsn, cfg['edge'], cfg['clearance'], cfg['track'], power_layers=('In1.Cu',),
+        R.export_dsn(b, dsn, cfg['edge'], cfg['clearance'], cfg['track'], power_layers=tuple(stack(cfg)['planes']),
                      class_clearance=[(a, c, cfg['clearance']) for a, c in (('HV', 'HV'), ('HV', 'HVSIG'), ('HVSIG', 'HVSIG'))] + HV_APART)
         R.route(dsn, ses, passes=passes + 3 * k, threads=4, log=os.path.join(scratch, f'route{k}.log'),
                 extra=['--router.optimizer.enabled=false', '--router.copper_to_edge_clearance_um=%d' % round(cfg['edge'] * 1000)])
@@ -551,7 +563,7 @@ def build(variant, place_only=False, passes=25, tries=3, rounds=0, resume=False,
     for k in range(rounds if best and best[0] > 0 else 0):
         b = pcbnew.LoadBoard(os.path.join(scratch, 'best.kicad_pcb'))
         dsn = os.path.join(scratch, 'cont.dsn'); ses = os.path.join(scratch, 'cont.ses')
-        R.export_dsn(b, dsn, cfg['edge'], cfg['clearance'], cfg['track'], power_layers=('In1.Cu',),
+        R.export_dsn(b, dsn, cfg['edge'], cfg['clearance'], cfg['track'], power_layers=tuple(stack(cfg)['planes']),
                      class_clearance=[(a, c, cfg['clearance']) for a, c in (('HV', 'HV'), ('HV', 'HVSIG'), ('HVSIG', 'HVSIG'))] + HV_APART)
         R.route(dsn, ses, passes=passes, threads=4, log=os.path.join(scratch, f'cont{k}.log'),
                 extra=['--router.optimizer.enabled=false', '--router.copper_to_edge_clearance_um=%d' % round(cfg['edge'] * 1000)])
@@ -587,8 +599,8 @@ def build(variant, place_only=False, passes=25, tries=3, rounds=0, resume=False,
     u6 = b.FindFootprintByReference('U6')
     ub = u6.GetBoundingBox(False)
     res['tented_under_xiao'] = R.tent_vias(b, (ub.GetLeft() / 1e6, ub.GetTop() / 1e6, ub.GetRight() / 1e6, ub.GetBottom() / 1e6))
-    # fills: GND on In2, F and B after routing
-    for layer in ('In2.Cu', 'F.Cu', 'B.Cu'):
+    # fills: GND on the track layers after routing
+    for layer in stack(cfg)['fills']:
         R.add_zone(b, 'GND', layer, box, clearance=cfg['clearance'] + 0.05, minw=0.2, priority=0, name='GND_' + layer.split('.')[0])
     R.fill(b)
     res['unrouted_after_route'] = best[0] if best else None
@@ -656,7 +668,7 @@ def power_first(path, scratch, cfg, passes=12, only=None):
                     # 0.35 mm beyond the pad, plus the router's own clearance)
                     bb = p.GetBoundingBox(); m = 0.35
                     x0, y0, x1, y1 = bb.GetLeft() / MM - m, bb.GetTop() / MM - m, bb.GetRight() / MM + m, bb.GetBottom() / MM + m
-                    lys = [l for l in ('F.Cu', 'In2.Cu', 'B.Cu') if p.IsOnLayer(b.GetLayerID(l))]
+                    lys = [l for l in stack(cfg)['all'] if l not in stack(cfg)['planes'] and p.IsOnLayer(b.GetLayerID(l))]
                     if lys:
                         R.add_keepout(b, lys, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], tracks=True, vias=True, name='_hvpad')
                 p.SetNet(nn)
@@ -676,9 +688,9 @@ def power_first(path, scratch, cfg, passes=12, only=None):
     for ic, (dx0, dy0, dx1, dy1) in cfg.get('escape_free', {}).items():
         fp = b.FindFootprintByReference(ic)
         x, y = fp.GetPosition().x / MM, fp.GetPosition().y / MM
-        layers = ['In2.Cu', 'B.Cu']
-        if fp.GetLayer() == pcbnew.B_Cu:         # the escapes of an IC on B come out on In2 and F
-            layers = ['In2.Cu', 'F.Cu']; dx0, dx1 = -dx1, -dx0
+        layers = stack(cfg)['inner_tracks'] + ['B.Cu']
+        if fp.GetLayer() == pcbnew.B_Cu:         # the escapes of an IC on B come out on the inner track layers and F
+            layers = stack(cfg)['inner_tracks'] + ['F.Cu']; dx0, dx1 = -dx1, -dx0
         R.add_keepout(b, layers, [(x + dx0, y + dy0), (x + dx1, y + dy0), (x + dx1, y + dy1), (x + dx0, y + dy1)],
                       tracks=True, vias=True, name='_escape')
     # lanes kept free of load copper for a signal pin hemmed in by it (boxes in the IC's frame, at rotation 0)
@@ -702,8 +714,12 @@ def power_first(path, scratch, cfg, passes=12, only=None):
     json.dump(d, open(pj, 'w'), indent=2)
     b = pcbnew.LoadBoard(pp)
     dsn = os.path.join(scratch, 'power.dsn'); ses = os.path.join(scratch, 'power.ses')
-    R.export_dsn(b, dsn, cfg['edge'], cfg['clearance'], cfg['power_final'], power_layers=('In1.Cu',),
-                 class_clearance=[(a, c, cfg['clearance']) for a, c in (('HV', 'HV'), ('HV', 'HVSIG'), ('HVSIG', 'HVSIG'))] + HV_APART)
+    # on 6 layers the load copper keeps off In2, the signal layer (run c6-2: +5V and SYS on In2 cut the way from the
+    # USB-C to U5, and VBUS_OUT, CC2 stayed open)
+    keep = [l for l in stack(cfg)['all'] if l not in stack(cfg)['planes'] and l != 'In2.Cu'] if cfg.get('layers', 4) == 6 else None
+    R.export_dsn(b, dsn, cfg['edge'], cfg['clearance'], cfg['power_final'], power_layers=tuple(stack(cfg)['planes']),
+                 class_clearance=[(a, c, cfg['clearance']) for a, c in (('HV', 'HV'), ('HV', 'HVSIG'), ('HVSIG', 'HVSIG'))] + HV_APART,
+                 class_layers={c: keep for c in ('Power', 'PowerNarrow', 'HV')} if keep else None)
     R.route(dsn, ses, passes=passes, threads=4, timeout=900, log=os.path.join(scratch, 'power.log'),
             extra=['--router.optimizer.enabled=false', '--router.copper_to_edge_clearance_um=%d' % round(cfg['edge'] * 1000)])
     if not os.path.exists(ses):
@@ -741,7 +757,7 @@ def q1_copper(b, cfg):
     clip = lambda bx: (max(bx[0], e), max(bx[1], e), min(bx[2], W - e), min(bx[3], H - e))
     dbox, sbox = (clip(bx) for bx in variants.q1_boxes(fp))
     rect = lambda bx: [(bx[0], bx[1]), (bx[2], bx[1]), (bx[2], bx[3]), (bx[0], bx[3])]
-    layers = [side, 'In2.Cu'] + ([other] if cfg.get('q1_both_sides') else [])
+    layers = [side, stack(cfg)['power']] + ([other] if cfg.get('q1_both_sides') else [])
     # the through vias first: an area on another layer is laid only where vias join it to Q1's side (an area
     # without them would be an island)
     # the drain pin in the pin row (2) joined to the tab (also 2) under the package

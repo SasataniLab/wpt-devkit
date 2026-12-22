@@ -110,7 +110,7 @@ def remove_rule_areas(board, name):
             _GRAVE.append(z)
 
 
-def export_dsn(board, path, edge, clearance, track, via_at_smd=False, power_layers=(), class_clearance=()):
+def export_dsn(board, path, edge, clearance, track, via_at_smd=False, power_layers=(), class_clearance=(), class_layers=None):
     """class_clearance: (class a, class b, mm) pairs written as Specctra class_class rules (Freerouting otherwise
     keeps a class's clearance also between two nets of that class)"""
     if os.path.exists(path):
@@ -132,6 +132,11 @@ def export_dsn(board, path, edge, clearance, track, via_at_smd=False, power_laye
     s = re.sub(r'\(clearance (\d+(?:\.\d+)?)\)', lambda m: '(clearance %g)' % (float(m.group(1)) + 4), s)
     for l in power_layers:
         s = s.replace(f'(layer {l}\n      (type signal)', f'(layer {l}\n      (type power)', 1)
+    # class_layers: {class: [layer, ...]} the layers a class may use (Specctra use_layer)
+    for cls, lys in (class_layers or {}).items():
+        m = re.search(r'\(class ' + re.escape(cls) + r'\s[^(]*\(circuit\n', s)
+        if m:
+            s = s[:m.end()] + '        (use_layer ' + ' '.join(lys) + ')\n' + s[m.end():]
     if class_clearance:
         i = s.index('\n  (wiring')
         j = s.rindex('\n  )', 0, i)
@@ -447,14 +452,14 @@ def stitch_vias(board, net, box, via, clearance, pitch=1.0, margin=0.4):
                 if same and o.Type() != pcbnew.PCB_PAD_T and o.Type() != pcbnew.PCB_VIA_T:
                     continue
                 need = MM(0.25) if same else MM(clearance)      # same-net pads: no via in a pad; vias: spacing
-                for layer in (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu):
+                for layer in board.GetEnabledLayers().CuStack():
                     if not o.IsOnLayer(layer):
                         continue
                     if same and o.Type() == pcbnew.PCB_VIA_T:
                         if math.hypot(o.GetPosition().x / 1e6 - x, o.GetPosition().y / 1e6 - y) < dia + 0.25:
                             ok = False
                         break
-                    if o.Type() == pcbnew.PCB_PAD_T and o.GetNetname() == 'GND' and layer == pcbnew.In1_Cu:
+                    if o.Type() == pcbnew.PCB_PAD_T and o.GetNetname() == 'GND' and layer in (pcbnew.In1_Cu, pcbnew.In4_Cu):
                         continue
                     if o.GetEffectiveShape(layer).Collide(c, need):
                         ok = False; break
@@ -474,7 +479,7 @@ def twin_vias(board, nets, via, clearance_of, edge, step=None):
     clearance (clearance_of(net_a, net_b) -> mm) to all other copper. Returns (added, left single)."""
     dia, drill = via
     step = step or dia + 0.3
-    CU = (pcbnew.F_Cu, pcbnew.In1_Cu, pcbnew.In2_Cu, pcbnew.B_Cu)
+    CU = tuple(board.GetEnabledLayers().CuStack())
     ps = pcbnew.SHAPE_POLY_SET(); board.GetBoardPolygonOutlines(ps, False)
     tracks = list(board.GetTracks())
     pads = [p for f in board.GetFootprints() for p in f.Pads()]
