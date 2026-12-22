@@ -51,3 +51,11 @@ cold start at 40 V reached 28.4 V with a typical TVS, 29.6 V with a maximum-tole
 - TPS61022 inductor saturation 5.3 A against the 10 A fault limit.
 - Models are generic (VDMOS fitted to data-sheet numbers), so the numbers above are estimates to be
   confirmed on the bench with a scope on VRECT and EN_G.
+
+## Addendum: Q1 changed to DMP10H400SE (SOT-223)
+
+Rerun with a model fitted to the DMP10H400SE data sheet (`sim/gate/gate_tran_dmp.py`, `dmp_sweep.txt`).
+VRECT limits are unchanged (cold start peak 24.5 V at EMF 25 V, 27.2 V at 40 V). Q1 loss rises with the
+higher on-resistance and gate charge: 0.07 W at the design point (EMF 9 V, 6 W), 0.35 W at EMF 15 V,
+1.1 W at 25 V, 2.2 W at 40 V. SOT-223 on a drain pour handles about 1 W continuously, so the firmware
+rule "continuous cycling on EN_G means assert REJECT" is required, not optional.

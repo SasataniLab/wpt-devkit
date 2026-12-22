@@ -1,0 +1,28 @@
+EMF 9.0 V, load 6.0 W, R7 4.7k R8 1k R42 10meg CEN 1n R13 866k CVRECT 20u 
+  VRECT min/avg/max 12.95 / 12.96 / 12.96 V   VB avg/max 13.1 / 13.1 V
+  VRECT TVS avg(0-4ms) 0.000 W = 0.0 mJ, avg after 2 ms 0.0000 W, peak 18.79 A, VRECT at end 12.96 V
+  Q1 loss avg 0.071 W (peak 0.2 W)   R8 avg 0.005 W (peak 0.01 W)   coil 1.27 A rms   EN_G avg 5.35 V   coil loss 1.15 W  delivered 6.01 W  cycle none
+EMF 15.0 V, load 6.0 W, R7 4.7k R8 1k R42 10meg CEN 1n R13 866k CVRECT 20u 
+  VRECT min/avg/max 12.26 / 15.05 / 17.43 V   VB avg/max 29.0 / 33.4 V
+  VRECT TVS avg(0-4ms) 0.000 W = 0.0 mJ, avg after 2 ms -0.0000 W, peak 18.79 A, VRECT at end 16.15 V
+  Q1 loss avg 0.347 W (peak 11.3 W)   R8 avg 0.002 W (peak 0.03 W)   coil 2.32 A rms   EN_G avg 0.47 V   coil loss 3.83 W  delivered 6.11 W  cycle 321 us
+EMF 15.0 V, load 0.3 W, R7 4.7k R8 1k R42 10meg CEN 1n R13 866k CVRECT 20u 
+  VRECT min/avg/max 14.03 / 15.53 / 17.76 V   VB avg/max 32.4 / 33.2 V
+  VRECT TVS avg(0-4ms) 0.000 W = 0.0 mJ, avg after 2 ms -0.0000 W, peak 18.79 A, VRECT at end 14.04 V
+  Q1 loss avg 0.000 W (peak 0.0 W)   R8 avg 0.000 W (peak 0.00 W)   coil 0.34 A rms   EN_G avg 0.00 V   coil loss 0.08 W  delivered 0.00 W  cycle none
+EMF 25.0 V, load 6.0 W, R7 4.7k R8 1k R42 10meg CEN 1n R13 866k CVRECT 20u 
+  VRECT min/avg/max 10.55 / 15.92 / 20.22 V   VB avg/max 51.2 / 56.1 V
+  VRECT TVS avg(0-4ms) 0.000 W = 0.0 mJ, avg after 2 ms 0.0000 W, peak 18.79 A, VRECT at end 17.18 V
+  Q1 loss avg 1.084 W (peak 80.0 W)   R8 avg 0.001 W (peak 0.05 W)   coil 3.66 A rms   EN_G avg 0.17 V   coil loss 9.52 W  delivered 6.47 W  cycle 538 us
+EMF 40.0 V, load 6.0 W, R7 4.7k R8 1k R42 10meg CEN 1n R13 866k CVRECT 20u 
+  VRECT min/avg/max 9.24 / 16.87 / 23.58 V   VB avg/max 67.5 / 76.5 V
+  VRECT TVS avg(0-4ms) 0.906 W = 3.6 mJ, avg after 2 ms 0.8913 W, peak 18.79 A, VRECT at end 18.89 V
+  Q1 loss avg 2.220 W (peak 295.0 W)   R8 avg 0.001 W (peak 0.11 W)   coil 5.18 A rms   EN_G avg 0.09 V   coil loss 19.03 W  delivered 6.74 W  cycle none
+EMF 25.0 V, load 0.05 W, R7 4.7k R8 1k R42 10meg CEN 1n R13 866k CVRECT 20u cold start
+  VRECT min/avg/max 21.69 / 21.87 / 24.50 V   VB avg/max 54.3 / 70.3 V
+  VRECT TVS avg(0-4ms) 2.138 W = 8.6 mJ, avg after 2 ms 0.0000 W, peak 3.65 A, VRECT at end 21.69 V
+  Q1 loss avg 0.000 W (peak 0.0 W)   R8 avg 0.000 W (peak 0.00 W)   coil 0.55 A rms   EN_G avg 0.01 V   coil loss 0.22 W  delivered 0.00 W  cycle none
+EMF 40.0 V, load 0.05 W, R7 4.7k R8 1k R42 10meg CEN 1n R13 866k CVRECT 20u cold start
+  VRECT min/avg/max 21.69 / 21.87 / 27.20 V   VB avg/max 69.6 / 76.0 V
+  VRECT TVS avg(0-4ms) 6.960 W = 27.8 mJ, avg after 2 ms 0.0000 W, peak 8.11 A, VRECT at end 21.69 V
+  Q1 loss avg -0.001 W (peak 0.3 W)   R8 avg 0.000 W (peak 0.00 W)   coil 1.87 A rms   EN_G avg 0.01 V   coil loss 2.48 W  delivered -0.00 W  cycle none
