@@ -79,13 +79,13 @@ Worst-case voltages:
 | C28 (SDRV) | 50 V | below 10 V. | none |
 | R4, R5 1.5 MΩ 0603 (VB divider) | thick-film 0603: typically 75 V working (Yageo RC series); the Uniroyal part's sheet not read | At most 45 V each at 93.6 V. | none |
 | R7 4.7 kΩ 0603 (VB to Q1_G) | | D5 holds it to ≤ 12 V: 31 mW while Q2 is on, against 0.1 W. | none |
-| R8 1 kΩ 0603 (Q1_G to Q2_D) | | Steady state (VRECT − 12) / 1 kΩ: 4.5 mA and 20 mW at 16.5 V. In a cold start at 27 V, 0.23 W for the time VRECT is high. When Q2 turns on with VB at 60 V, 2.3 W for the few tens of µs Q1 takes to turn on [calc]. The pulses are within a thick-film chip's short overload, but repeated cycling is not analysed (parts.md #21, #33). | open: if bench tests show cycling at high VB, change R8 to a pulse-proof 0603 (for example Panasonic ERJ-PA3, 0.25 W) or 1206 |
+| R8 1 kΩ 0603 (Q1_G to Q2_D) | | Steady state (VRECT − 12) / 1 kΩ: 4.5 mA and 20 mW at 16.5 V. In a cold start at 27 V, 0.23 W for the time VRECT is high. When Q2 turns on with VB at 60 V, 2.3 W for the few tens of µs Q1 takes to turn on [calc]. The pulses are within a thick-film chip's short overload, but repeated cycling is not analysed (parts.md #21, #33). | open: kept at 0603. On 2026-12-22 I tried 0805 and 1206 on both boards: neither fits without rerouting (compact 0805: the pads short a VB track on B.Cu; dev 0805: pad 1 shorts a Q2_D track on F.Cu; 1206 also overlaps R5/R9). If bench tests show cycling at high VB, fit a pulse-proof 0603 on the same land (for example Panasonic ERJ-PA3F1001V, 0.25 W) |
 | R9 470 kΩ 0603 (VB to EN_G) | thick-film 0603: typically 75 V working, 150 V overload (Yageo RC series); the Uniroyal part's sheet not read | 54 V at 60 V; 88 V only while D4 clamps (above the working voltage, within the overload voltage); 16 mW. | none; a 0805 (150 V) would give margin in the next revision |
 | R13 866 kΩ 0402 (VRECT) | thick-film 0402: typically 50 V working | ≤ 29 V. | none |
 | R42 10 MΩ 1206 (Q2_D to OV_SENSE) | 200 V part | Up to 93.6 V. | none |
 | R1–R3 0 Ω 1206 (coil current) | Uniroyal general table (via search): 1206 jumper 2 A rated, 10 A overload; the C17888 datasheet itself would not download | The input current is at most about 2 A (ILIM_HIZ), so the AC coil current is of that order. | open: confirm the C17888 rating. These are also the Cs lands (below). |
-| Cs lands (R1–R3, 1206, in series with each coil) | Digi-Key listings | For 1 µH at 6.78 MHz, full series resonance needs 551 pF [calc]. Start with 560 pF C0G 630 V: Murata GRM31A5C2J561JW01D (active). TDK C3216C0G2J561J085AA is not made any more. At LCSC, Murata GCM31A5C2J561GX01D (C17295027, ±2 %). | none on the board: the 0 Ω parts stay fitted; fit Cs by hand when tuning |
-| Cp lands (C1–C3, 0603, across each coil) | Digi-Key listings | DNP. Start with 560 pF C0G 250 V: KEMET C0603C561JAGACTU. TDK C1608C0G2E561J080AA is obsolete. Yageo CC0603JRNPOYBN561 (LCSC C3840011) was out of stock. | none (DNP) |
+| Cs lands (R1–R3, 1206, in series with each coil) | Digi-Key, RS and LCSC listings | Option A, matched (default): Cs 240–270 pF C0G 630 V with Cp 300 pF; the simulated point is Cp 300 pF + Cs 253 pF (`sim/README.md`). Part: Murata GRM31A5C2J271JW01D (270 pF, 630 V; no LCSC listing found). No 240 pF 1206 630 V part was found (KEMET C1206C241JCGACTU is only 500 V). Option B, series only: Cs 560 pF C0G 630 V (Murata GRM31A5C2J561JW01D; at LCSC GCM31A5C2J561GX01D, C17295027, ±2 %), Cp not fitted. Voltage: 253 pF is 92.8 Ω at 6.78 MHz, so about 120 V rms at 1.3 A coil current and about 350 V rms (495 V peak) at 3.7 A [calc]; 630 V is needed. | none on the board: the 0 Ω parts stay fitted; fit Cs by hand when tuning |
+| Cp lands (C1–C3, 0603, across each coil) | JLC/LCSC and Digi-Key listings | DNP. Option A: Cp 300 pF C0G 250 V, KEMET C0603C301JAGACAUTO (LCSC C1864761, listed at 250 V; C1864804 is the 50 V C0603C301J5GACAUTO, not this one). Option B: not fitted. Voltage: the coil voltage, ωL·I = 42.6 Ω × I, about 55–160 V rms [calc]; 160 V rms is 226 V peak, a thin margin on 250 V. | none (DNP) |
 
 ## 5. Test points and silkscreen
 
@@ -106,5 +106,5 @@ gives its expected values.
 
 1. U3: compare KiCad's TDFN-8 land with Maxim 21-0168 / 90-0065 (analog.com did not answer).
 2. R1–R3: the jumper current rating of C17888.
-3. R8: pulse rating, if the gate transient analysis or the bench shows repeated cycling at high VB.
+3. R8: stays 0603 (0805 and 1206 do not fit without rerouting). Pulse rating only matters if the bench shows repeated cycling at high VB; then fit ERJ-PA3F1001V on the same land.
 4. Stock (from `fab/README.md`): J5 (5 at JLC), Q1 (84), D7 (387).

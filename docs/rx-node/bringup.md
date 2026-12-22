@@ -100,11 +100,18 @@ bridge.
 
 Only after steps 1–5 pass.
 
-- The coil boards go on J1–J3 (1 = coil A, 2 = coil B). The tuning capacitor goes in series at R1–R3 in place
-  of the 0 Ω (1206, C0G, 630 V class). A parallel capacitor can go at C1–C3 (0603, C0G, 250 V or more). Start
-  values for a 1 µH coil at 6.78 MHz: 551 pF resonates fully in series. The nearest part is 560 pF, for example
-  Murata GRM31A5C2J561JW01D (1206 630 V C0G) for Cs and KEMET C0603C561JAGACTU (0603 250 V C0G) for Cp
-  (`preorder_audit.md`). Tune by measurement.
+- The coil boards go on J1–J3 (1 = coil A, 2 = coil B). The series capacitor Cs goes at R1–R3 in place of the
+  0 Ω (1206, C0G, 630 V). The parallel capacitor Cp goes at C1–C3 (0603, C0G, 250 V or more). Two starting
+  points for a 1 µH coil at 6.78 MHz (`preorder_audit.md` §4):
+  - A, matched (default): Cp 300 pF (KEMET C0603C301JAGACAUTO, LCSC C1864761, 250 V) and Cs 270 pF (Murata
+    GRM31A5C2J271JW01D, 630 V). The simulated point is Cp 300 pF + Cs 253 pF (`sim/README.md`); 270 pF is the
+    nearest 630 V part found.
+  - B, series only: Cs 560 pF (Murata GRM31A5C2J561JW01D, 630 V), Cp not fitted.
+  - Worst case: Cs carries about 120 V rms at 1.3 A coil current and up to about 350 V rms (495 V peak) at
+    3.7 A. Cp sees the coil voltage, about 55–160 V rms (up to 226 V peak, close to 250 V: keep the coil
+    current low until the voltage is measured).
+
+  Tune by measurement.
 - Lowest transmitter power first, VRECT loaded with 1 kΩ, no battery. Watch VB (TP1) on a scope with a 10:1
   probe: VB must stay well below 60 V. Raise the power in steps.
 - REJECT with field: D2 high. EN_G goes to 0 V, VRECT falls, and VB rises to the open-circuit voltage. VB must
