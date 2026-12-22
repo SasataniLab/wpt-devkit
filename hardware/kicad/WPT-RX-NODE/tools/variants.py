@@ -3,7 +3,7 @@
 Coordinates in mm, origin at the top left corner of the board, y downwards, seen from the top (F side). Parts on
 B are given in the same top view.
 
-compact  21 x 58 mm, parts on both sides.
+compact  21 x 63 mm, parts on both sides.
   - The XIAO lies across the north end, its antenna end on the west edge (the module is 20.96 mm long, the board
     21.0 mm wide: the antenna end and the USB end are both at an edge, so a USB cable plugs in and nothing of the
     carrier lies in front of the antenna).
@@ -17,6 +17,7 @@ compact  21 x 58 mm, parts on both sides.
 dev      50 x 70 mm (the XIAO on a 21 mm wide tab at the north-west, as on compact; see below), parts on F only.
 """
 
+import math
 import pcbnew
 
 R_GRAVE = []
@@ -31,9 +32,14 @@ def _rect(x0, y0, x1, y1):
 
 
 CONFIG = {
-    'compact': dict(size=(21.0, 58.0), thickness=1.6, track=0.15, clearance=0.15, via=(0.5, 0.25), via_min=(0.45, 0.2), power=0.25, power_final=1.0, edge=0.3, no_plane_vias=('U2',),
-                    gap=0.2, corner=1.0,
-                    keepout={'F': [], 'B': [_rect(-1, -1, 2.3, 21.0)]}),     # B under the XIAO antenna end
+    'compact': dict(size=(21.0, 63.0), thickness=1.6, track=0.15, clearance=0.15, via=(0.5, 0.25), via_min=(0.45, 0.2), power=0.25, power_final=1.0, edge=0.3, no_plane_vias=('U2',),
+                    gap=0.2, corner=1.0, power_first=True, trunks='COMPACT_TRUNKS', cells_first=True, cell_override={'U2': 'COMPACT_CHARGER'},
+                    power_first_exclude=('SYS', 'BAT', 'PMID', 'XIAO_BAT'), escape_free={'U2': (-4.6, -1.3, 5.5, 5.5)}, power_keepout={'U5': [('F.Cu', (-4.2, 0.4, -0.75, 1.1))]},
+                    # the XIAO's antenna end (west edge, x = 0), as on dev: no copper within 5 mm between its pad
+                    # rows, no pour under its whole end, no part on B there
+                    copper_keepout=[(('F.Cu', 'In1.Cu', 'In2.Cu', 'B.Cu'), (-1, 3.2, 5.0, 17.8), True),
+                                    (('F.Cu', 'In1.Cu', 'In2.Cu', 'B.Cu'), (-1, -1, 5.0, 21.0), False)],
+                    keepout={'F': [], 'B': [_rect(-1, -1, 5.0, 21.0)]}),
     'dev': dict(power_first=True, trunks='DEV_TRUNKS', escape_free={'U2': (-4.6, -1.3, 5.5, 5.5)}, power_keepout={'U5': [('F.Cu', (-4.2, 0.4, -0.75, 1.1))]}, size=(45.0, 68.0), thickness=1.6, track=0.15, clearance=0.15, via=(0.6, 0.3), via_min=(0.45, 0.2), power=0.25, power_final=1.0, edge=0.3, no_plane_vias=('U2',),
                 gap=0.3, corner=1.0, q1_both_sides=True,
                 # the XIAO's antenna end (west edge, x = 0): no copper within 5 mm of it on any layer between its
@@ -235,27 +241,37 @@ USB_COPPER = [
     # FAULT out west under the +5V pins (the load copper keeps off this lane: power_keepout in CONFIG['dev'])
     ('USB_FAULT', [(-0.95, 0.75), (-2.6, 0.75)], 0.15),
 ]
+# compact: the XIAO lies over U2 there, and its SWD pads (a via keep-out on F) cover the west of the cell; the
+# SW1 via for C13 goes south between C15's pads, past the keep-out
+COMPACT_CHARGER = ([c for c in CHARGER_COPPER if c != ('SW1', [(-4.15, 0.81), (-4.15, 1.6)], 0.25)]
+                   + [('SW1', [(-4.15, 0.81), (-4.15, 1.6), (-4.5, 1.95), (-4.5, 3.8)], 0.25)],
+                   [v if v != ('SW1', (-4.15, 1.6)) else ('SW1', (-4.5, 3.8)) for v in CHARGER_VIAS])
 CELL_COPPER = {'U2': (CHARGER_COPPER, CHARGER_VIAS), 'U4': (BOOST_COPPER, BOOST_VIAS), 'U5': (USB_COPPER, [])}
 
 
 def reserve_cell_copper(L, ic):
     """no other part over the copper of ic's cell (CELL_COPPER), on ic's side"""
     x0, y0, _, side = L.placed[ic]
+    sx = -1 if side == 'B' else 1                # a cell on B is the mirror image (x -> -x) of the drawn one
     copper, vias = CELL_COPPER[ic]
     for net, pts, w in copper:
-        xs = [x for x, _ in pts]; ys = [y for _, y in pts]
+        xs = [sx * x for x, _ in pts]; ys = [y for _, y in pts]
         L.occ[side].append((x0 + min(xs) - w / 2, y0 + min(ys) - w / 2, x0 + max(xs) + w / 2, y0 + max(ys) + w / 2, ic + ' copper'))
     for net, (x, y) in vias:                     # through vias: on both sides
+        x = sx * x
         for sd in ('F', 'B'):
             L.occ[sd].append((x0 + x - 0.3, y0 + y - 0.3, x0 + x + 0.3, y0 + y + 0.3, ic + ' via'))
 
 
 def fixed_cell(L, ic, cell, side):
-    """the parts of cell at their offsets from ic (placed before, at rotation 0)"""
+    """the parts of cell at their offsets from ic (placed before, at rotation 0). The offsets are drawn for ic on
+    F; on B the cell is mirrored (x -> -x), as the footprints are."""
     MMn = 1e6
     x0, y0 = L.placed[ic][0], L.placed[ic][1]
+    sx = -1 if side == 'B' else 1
     bad = []
     for ref, want in cell.items():
+        want = {k: (sx * v[0], v[1]) for k, v in want.items()}
         fp = L.fps.get(ref) or L.load(ref)
         for rot in (0, 90, 180, 270):
             L._orient(fp, rot, side); fp.SetPosition(pcbnew.VECTOR2I(0, 0))
@@ -373,49 +389,94 @@ def _usbc_west(L, x_edge, yc):
 
 
 def place_compact(L):
-    """compact: 21 x 58, parts on both sides. North: the XIAO (antenna end on the west edge) with the charger on B
-    under it. Middle (y 21..38): the logic and 5 V output (USB-C on the west edge, boost, USB-C source controller).
-    South (y 38..58): the 100 V part as one strip, so that no logic line has to cross it: coil terminals on the
+    """compact: 21 x 63, parts on both sides. North: the XIAO (antenna end on the west edge) with the charger on B
+    under it. Middle (y 21..43): the logic and 5 V output (USB-C on the west edge, boost, USB-C source controller).
+    The middle is 5 mm longer than at first (21 x 58): with the load trunks drawn, 16 to 24 nets stayed open there
+    in every run (runs c5 to c7). South (y 43..63): the 100 V part as one strip, so that no logic line has to cross it: coil terminals on the
     east edge, Cp/Cs on F, the bridge and the receive switch on B; the battery connector on F at the west."""
     W, H = L.cfg['size']
     failed = []
-    hv = 38.0
+    hv = 43.0
     L.put('U6', 10.5, 10.5, 0, 'F')
     ys = (hv + 2.0, hv + 8.5, hv + 15.0)          # 6.5 mm apart: the header courtyards are 6.18 mm long
     for n, y in zip((1, 2, 3), ys):
         L.put_pads('J%d' % n, 'F', {'1': (19.4, y), '2': (19.4, y + 2.54)})
     _usbc_west(L, 0.0, 29.0)
     _bridge(L, (9.7, 14.3), tuple((y, y + 2.54) for y in ys))     # GND pads of Dn3/Dn4 0.85 mm from the terminals
-    L.put('U2', 12.0, 9.0, 0, 'B')
-    failed += power_core(L, 'B')
+    # the charger on B under the XIAO, as the dev board's cell mirrored: BAT to the west, VRECT to the east, L1
+    # north. x = 13 keeps the cell's west end (C29) 5 mm off the antenna end
+    L.put('U2', 13.0, 9.0, 180, 'B')              # on B at 180 degrees: the mirror image (x -> -x) of its F view
+    # without C29: at the BAT bar's end it would sit in the BAT / SYS lane west of U2 (COMPACT_TRUNKS)
+    failed += fixed_cell(L, 'U2', {k: v for k, v in CHARGER_CELL.items() if k != 'C29'}, 'B')
+    reserve_cell_copper(L, 'U2')
+    # the B copper of the trunks first (their vias and F copper later, after the boost has its place)
+    reserve_trunks(L, [(n, [t for t in tr if t[0] == 'B.Cu'], []) for n, tr, _ in COMPACT_TRUNKS])
+    # the bulk capacitors of PMID, SYS and BAT and the parts of U2's east pins at their pins, as on dev (run c2 had
+    # PMID's C17 / C18 on F 13 mm away, with a 2 mm PMID loop round the XIAO)
+    for ref, pins, d in (('C17', ('29',), 3.0), ('C18', ('29',), 3.0), ('C21', ('25',), 3.0), ('C27', ('22', '23'), 3.0),
+                         ('C28', ('24',), 1.6), ('R19', ('20',), 1.6), ('R22', ('16',), 1.6), ('R23', ('16',), 2.6)):
+        if not (near(L, ref, 'U2', pins, 'B', d=d, r=2.2) or near(L, ref, 'U2', pins, 'B', d=d + 1.5, r=3.5)):
+            print('not near U2:', ref, flush=True)
     logic = (0, 21.0, W, hv)
     failed += L.auto_group(['C1', 'C2', 'C3', 'R1', 'R2', 'R3'], 'F', (8.0, hv, 17.6, H))
     failed += L.auto_group(['J4'], 'F', (0, hv, 8.5, H), rots=(0, 90, 180, 270))
     failed += boost_core(L, 'F', logic)
-    failed += L.auto_group(['U5', 'R38', 'C37', 'R36', 'R37', 'C36'], 'F', logic)
+    if 'U4' in L.placed:
+        reserve_cell_copper(L, 'U4')
+    # Q1 where the VRECT trunk ends in its drain tab, then the trunks kept free of parts
+    L.put('Q1', 13.75, 38.75, 0, 'B')
+    reserve_q1(L)
+    reserve_trunks(L, COMPACT_TRUNKS, skip_b=[(15.9, 36.85, 17.9, 40.65)])
+    cu = [(x, y, w) for _, pts, w in USB_COPPER for x, y in pts]
+    L.extra_box = {'U5': (min(x - w / 2 for x, _, w in cu) - 0.15, min(y - w / 2 for _, y, w in cu) - 0.15,
+                          max(x + w / 2 for x, _, w in cu) + 0.15, max(y + w / 2 for _, y, w in cu) + 0.15)}
+    # U5 south of the boost, between its +5V and the USB-C: run c4 put it at the east edge, 12 mm from J5, and
+    # left VBUS_OUT, CC1, CC2 open (its cell copper is drawn at rotation 0)
+    if L.auto('U5', 'F', (8.0, 34.0, 15.0, 42.0), rots=(0,), anchor=(11.0, 38.0)) or L.auto('U5', 'F', logic, rots=(0,)):
+        reserve_cell_copper(L, 'U5')
+    else:
+        failed.append('U5')
+    failed += L.auto_group(['R38', 'C37', 'R36', 'R37', 'C36'], 'F', logic)
     failed += L.auto_group(['U4', 'L2', 'C30', 'C32', 'C33', 'C34', 'C35', 'R34', 'Q5', 'R35'], 'F', logic)
+    # the pull-ups of SDA, SCL and CHG_INT on F south of the XIAO: under it, on B, they sat on the east edge beside
+    # the VRECT trunk and left SDA, SCL and CHG_INT open in every run of c9
+    failed += L.auto_group(['R29', 'R30', 'R31'], 'F', (0, 20.5, W, 30.0))
     whole_b = (0, 0, W, H)
     failed += L.auto_group(['D4'], 'B', (2.0, hv - 1.0, 18.6, H))
-    failed += L.auto_group(['Q1'], 'B', (0, 30.0, W, H))
-    reserve_q1(L)
     failed += switch_core(L, 'B')
     failed += L.auto_group(['Q1', 'C9', 'R7', 'D5', 'R8', 'Q2', 'R9', 'D6', 'C6', 'Q3', 'R10', 'R11', 'R12', 'R4', 'R5', 'R6', 'C5'],
                            'B', (0, 30.0, W, H))
     failed += vrect_chain(L, 'B')
     failed += L.auto_group(['L1', 'C20', 'C21', 'C22', 'C23', 'C24', 'C16', 'C17', 'C18', 'C26', 'C27', 'C13', 'C14', 'C15', 'C19', 'C25',
-                            'C28', 'R18', 'R19', 'R20', 'R21', 'R22', 'R23', 'R24', 'R25', 'R26', 'R27', 'R28', 'R29', 'R30', 'R31', 'R43',
-                            'JP1', 'JP2', 'Q4', 'D8', 'U3', 'C29'], 'B', (0, 0, W, 24.0))
+                            'C28', 'R18', 'R19', 'R20', 'R21', 'R22', 'R23', 'R24', 'R25', 'R26', 'R27', 'R28', 'R43',
+                            'JP1', 'JP2', 'Q4', 'D8', 'U3'], 'B', (0, 0, W, 24.0))
+    failed += L.auto_group(['C29'], 'B', (0, 0, W, H))
     failed += L.auto_group(['U1'], 'B', (0, 18.0, W, 36.0))
     failed += ov_core(L, 'B')
-    failed += L.auto_group(['C7', 'C8', 'C41', 'C42', 'D7', 'U1', 'R40', 'C40', 'R13', 'R14', 'R42', 'C10', 'R15', 'C11', 'R16', 'R17', 'C12'],
+    # the snubber's C at its R, and the XIAO_BAT diode and capacitor at U7, before the rest fills the space: placed
+    # by their nets alone (one end on GND) they went 10 mm and 21 mm away in run c11, and their nets stayed open
+    failed += L.auto_group(['R15'], 'B', (0, 18.0, W, H))
+    failed += L.auto_group(['U7'], 'B', whole_b)
+    for ref, ic, pins in (('C11', 'R15', ('2',)), ('D9', 'U7', ('6',)), ('C39', 'U7', ('6',))):
+        if not near(L, ref, ic, pins, 'B'):
+            failed.append(ref)
+    failed += L.auto_group(['C7', 'C8', 'C41', 'C42', 'D7', 'U1', 'R40', 'C40', 'R13', 'R14', 'R42', 'C10', 'R16', 'R17', 'C12'],
                            'B', (0, 18.0, W, H))
-    failed += L.auto_group(['U7', 'R39', 'R41', 'D9', 'C38', 'C39'], 'B', whole_b)
+    failed += L.auto_group(['R39', 'R41', 'C38'], 'B', whole_b)
     # what did not fit goes to the other side
     retry, failed = failed, []
     for r in retry:
         if not (L.auto(r, 'F', (0, 21.0, W, H)) or L.auto(r, 'B', whole_b)):
             failed.append(r)
-    tps = ['TP%d' % i for i in range(1, 15)]
+    # QON and GAUGE_ALRT start under the XIAO: their test points in the middle band on F, not in the south-west
+    # probe field (from there both were 50 mm lines, open in runs c9 and c10)
+    for t in ('TP9', 'TP10'):
+        if not (L.auto(t, 'F', (0, 20.5, W, hv)) or L.auto(t, 'B', whole_b)):
+            failed.append(t)
+    # VRECT's test point by its capacitors (in the probe field it was a 0.5 mm-class line across the board, open in c11)
+    if not (L.auto('TP2', 'F', (0, 20.5, W, hv), anchor=(17.0, 30.0)) or L.auto('TP2', 'B', whole_b)):
+        failed.append('TP2')
+    tps = ['TP%d' % i for i in range(1, 15) if i not in (2, 9, 10)]
     for t in tps:
         if not (L.auto(t, 'B', whole_b) or L.auto(t, 'F', (0, 0, W, H))):
             failed.append(t)
@@ -525,6 +586,53 @@ def place_dev(L):
             failed.append(r)
     L.edge([(0, 0), (21.0, 0), (21.0, 20.0), (W, 20.0), (W, H), (0, H)] + ANT_NOTCH, radius=L.cfg['corner'])
     return failed
+
+
+# compact: the load copper drawn before routing, in board coordinates. Nothing passes under U2 (its escape vias), so
+# the load nets go round it, in the 2.5 mm between the antenna keep-out (x < 5) and U2's west escapes: SYS on F
+# (under the XIAO, where no part can sit), BAT on In2 below it. South of U2, BAT turns east on In2 and SYS follows
+# west of it to L2 (the boost's 3 A input); BAT goes on to J4. VRECT on In2 along the east edge into Q1's drain
+# tab. B carries only short stubs, so that its parts keep the room (run c3: a BAT lane on B pushed 23 parts to F).
+COMPACT_TRUNKS = [
+    ('BAT', [('B.Cu', [(7.5, 8.0), (7.5, 8.75)], 0.6),
+             ('In2.Cu', [(6.6, 8.0), (6.6, 14.0), (11.6, 19.0), (11.6, 41.5), (7.6, 45.5), (6.25, 45.5)], 1.8)],
+     [(7.5, 8.0, 0.6, 0.3), (7.5, 8.75, 0.6, 0.3)]),
+    ('SYS', [('B.Cu', [(8.3, 6.45), (6.95, 6.45), (6.95, 5.75)], 0.6),
+             ('F.Cu', [(9.33, 6.45), (6.1, 6.45)], 0.6),
+             ('F.Cu', [(6.1, 5.75), (6.1, 16.3)], 1.8),
+             ('In2.Cu', [(6.1, 16.3), (6.1, 19.0), (9.2, 22.1), (9.2, 25.3)], 1.8),
+             ('In2.Cu', [(9.2, 25.3), (9.84, 25.94)], 0.9),
+             # into L2's SYS pad from the north, so that VBUS_OUT can pass between L2 and J5
+             ('F.Cu', [(9.84, 25.94), (9.84, 27.6)], 0.9)],
+     [(9.33, 6.45), (6.95, 6.45), (6.95, 5.75), (5.75, 16.3), (6.45, 16.3), (6.1, 17.0), (9.84, 25.94), (9.84, 26.64)]),
+    # VB from Q1's source pin (north end of its pin row) down its west side to the bridge's VB rail (D11.1), 0.7 mm
+    # from the drain pin: the router left it open (run c6)
+    ('VB', [('B.Cu', [(10.6, 36.45), (8.65, 36.45), (8.65, 43.95), (9.7, 45.0)], 0.6)], []),
+    ('VRECT', [('B.Cu', [(18.6, 8.0), (19.3, 8.0)], 0.6),
+               ('In2.Cu', [(19.3, 7.3), (19.3, 35.25), (17.4, 37.15), (16.2, 37.15)], 1.8)],
+     # the drain tab's vias along its north end: U5 (F) lies over the rest of the tab
+     [(19.3, 8.0), (19.3, 7.3), (17.6, 37.15), (16.9, 37.15), (16.2, 37.15)]),
+]
+
+
+def reserve_trunks(L, trunks, skip_b=()):
+    """no part over the trunks' outer-layer copper (boxes along each segment) or their vias (both sides); vias inside
+    a skip_b box (a pad on B they land in) are left out on B"""
+    for net, tracks, vias in trunks:
+        for layer, pts, w in tracks:
+            if layer not in ('F.Cu', 'B.Cu'):
+                continue
+            side = layer[0]
+            for (xa, ya), (xb, yb) in zip(pts, pts[1:]):
+                n = max(1, int(math.hypot(xb - xa, yb - ya) / 0.5))
+                for i in range(n + 1):
+                    x, y = xa + (xb - xa) * i / n, ya + (yb - ya) * i / n
+                    L.occ[side].append((x - w / 2, y - w / 2, x + w / 2, y + w / 2, net + ' trunk'))
+        for v in vias:
+            x, y = v[0], v[1]
+            inpad = any(a <= x <= c and b <= y <= d for a, b, c, d in skip_b)
+            for sd in (('F',) if inpad else ('F', 'B')):
+                L.occ[sd].append((x - 0.3, y - 0.3, x + 0.3, y + 0.3, net + ' via'))
 
 
 def place(variant, L):

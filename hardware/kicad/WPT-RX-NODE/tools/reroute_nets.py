@@ -40,7 +40,7 @@ pcbnew.SaveBoard(path, b)
 b = pcbnew.LoadBoard(path)
 dsn = os.path.join(scratch, 'reroute.dsn'); ses = os.path.join(scratch, 'reroute.ses')
 R.export_dsn(b, dsn, cfg['edge'], cfg['clearance'], cfg['track'], power_layers=('In1.Cu',),
-             class_clearance=[(a, cc, cfg['clearance']) for a, cc in (('HV', 'HV'), ('HV', 'HVSIG'), ('HVSIG', 'HVSIG'))])
+             class_clearance=[(a, cc, cfg['clearance']) for a, cc in (('HV', 'HV'), ('HV', 'HVSIG'), ('HVSIG', 'HVSIG'))] + M.HV_APART)
 R.route(dsn, ses, passes=int(os.environ.get('PASSES', 20)), threads=4, timeout=1500, log=os.path.join(scratch, 'reroute.log'),
         extra=['--router.optimizer.enabled=false', '--router.copper_to_edge_clearance_um=%d' % round(cfg['edge'] * 1000)])
 if os.path.exists(ses):

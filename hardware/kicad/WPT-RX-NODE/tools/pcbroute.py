@@ -576,7 +576,9 @@ def join_adjacent_pads(board, max_pitch=0.66):
                     continue
                 w = min(a.GetSize().x, a.GetSize().y, b.GetSize().x, b.GetSize().y) / 1e6
                 t = pcbnew.PCB_TRACK(board)
-                t.SetStart(pa); t.SetEnd(pb); t.SetWidth(MM(w)); t.SetLayer(a.GetPrincipalLayer()); t.SetNet(a.GetNet())
+                # (GetPrincipalLayer gives F.Cu also for the pads of a part flipped to B)
+                t.SetStart(pa); t.SetEnd(pb); t.SetWidth(MM(w)); t.SetLayer(pcbnew.B_Cu if fp.GetLayer() == pcbnew.B_Cu else pcbnew.F_Cu)
+                t.SetNet(a.GetNet())
                 t.SetLocked(True)
                 board.Add(t)
                 n += 1

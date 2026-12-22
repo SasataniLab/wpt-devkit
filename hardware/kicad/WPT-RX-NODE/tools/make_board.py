@@ -53,6 +53,9 @@ V = lambda x, y: pcbnew.VECTOR2I(int(round(x * MM)), int(round(y * MM)))
 
 HV = ['VB', 'COILX_A', 'COILX_B', 'COILY_A', 'COILY_B', 'COILZ_A', 'COILZ_B', 'ACX', 'ACY', 'ACZ']
 HVSIG = ['VB_DIV', 'Q1_G', 'Q2_D']
+# the 0.5 mm of the 100 V nets to every other class, spelled out for Freerouting (run c5: with only the classes'
+# own clearance it kept 0.15 mm between HV pads on B and signal tracks)
+HV_APART = [(a, c, 0.5) for a in ('HV', 'HVSIG') for c in ('kicad_default', 'Power')]
 POWER = ['VRECT', 'PMID', 'SYS', 'BAT', 'SW1', 'SW2', 'SW_B', '+5V', 'VBUS_OUT', 'XIAO_BAT']
 
 
@@ -193,7 +196,9 @@ class Layout:
             box = r if box is None else (min(box[0], r[0]), min(box[1], r[1]), max(box[2], r[2]), max(box[3], r[3]))
         # copper drawn with the part before routing (variants.CELL_COPPER, at rotation 0) counts as part of it
         ext = getattr(self, 'extra_box', {}).get(fp.GetReference())
-        if ext and abs(fp.GetOrientationDegrees()) < 0.01:
+        if ext and fp.GetLayer() == pcbnew.B_Cu:
+            ext = (-ext[2], ext[1], -ext[0], ext[3])
+        if ext and abs(abs(fp.GetOrientationDegrees()) - (180.0 if fp.GetLayer() == pcbnew.B_Cu else 0.0)) < 0.01:
             box = (min(box[0], px + ext[0]), min(box[1], py + ext[1]), max(box[2], px + ext[2]), max(box[3], py + ext[3]))
         pads = []
         for p in fp.Pads():
@@ -497,12 +502,19 @@ def build(variant, place_only=False, passes=25, tries=3, rounds=0, resume=False,
         return res
 
     # Q1's copper first (its wide locked tracks are obstacles), then vias beside GND pads, then the router
-    res['q1_vias'] = q1_copper(L.b, cfg)
-    res['cell_copper'] = cell_copper(L.b, cfg)
+    if cfg.get('cells_first'):                   # compact: Q1's stitching vias must see the cells and trunks
+        res['cell_copper'] = cell_copper(L.b, cfg)
+        res['q1_vias'] = q1_copper(L.b, cfg)
+    else:
+        res['q1_vias'] = q1_copper(L.b, cfg)
+        res['cell_copper'] = cell_copper(L.b, cfg)
     if cfg.get('power_first'):
         pcbnew.SaveBoard(path, L.b)
         # the 3 A nets alone first (on an empty board they always find a wide way), then the other load nets
-        res['power_first'] = [power_first(path, scratch, cfg, only={'/SYS', '/BAT'}), power_first(path, scratch, cfg)]
+        if cfg.get('power_first_exclude'):       # compact: SYS and BAT are drawn trunks, the rest at once
+            res['power_first'] = [power_first(path, scratch, cfg)]
+        else:
+            res['power_first'] = [power_first(path, scratch, cfg, only={'/SYS', '/BAT'}), power_first(path, scratch, cfg)]
         L.b = pcbnew.LoadBoard(path)
     res['joined_pads'] = R.join_adjacent_pads(L.b)
     placed, left = R.plane_vias(L.b, {'GND'}, cfg['via'], cfg['clearance'], skip_refs=cfg.get('no_plane_vias', ()),
@@ -519,7 +531,7 @@ def build(variant, place_only=False, passes=25, tries=3, rounds=0, resume=False,
         b = pcbnew.LoadBoard(path)
         dsn = os.path.join(scratch, 'route.dsn'); ses = os.path.join(scratch, 'route.ses')
         R.export_dsn(b, dsn, cfg['edge'], cfg['clearance'], cfg['track'], power_layers=('In1.Cu',),
-                     class_clearance=[(a, c, cfg['clearance']) for a, c in (('HV', 'HV'), ('HV', 'HVSIG'), ('HVSIG', 'HVSIG'))])
+                     class_clearance=[(a, c, cfg['clearance']) for a, c in (('HV', 'HV'), ('HV', 'HVSIG'), ('HVSIG', 'HVSIG'))] + HV_APART)
         R.route(dsn, ses, passes=passes + 3 * k, threads=4, log=os.path.join(scratch, f'route{k}.log'),
                 extra=['--router.optimizer.enabled=false', '--router.copper_to_edge_clearance_um=%d' % round(cfg['edge'] * 1000)])
         if not os.path.exists(ses):
@@ -540,7 +552,7 @@ def build(variant, place_only=False, passes=25, tries=3, rounds=0, resume=False,
         b = pcbnew.LoadBoard(os.path.join(scratch, 'best.kicad_pcb'))
         dsn = os.path.join(scratch, 'cont.dsn'); ses = os.path.join(scratch, 'cont.ses')
         R.export_dsn(b, dsn, cfg['edge'], cfg['clearance'], cfg['track'], power_layers=('In1.Cu',),
-                     class_clearance=[(a, c, cfg['clearance']) for a, c in (('HV', 'HV'), ('HV', 'HVSIG'), ('HVSIG', 'HVSIG'))])
+                     class_clearance=[(a, c, cfg['clearance']) for a, c in (('HV', 'HV'), ('HV', 'HVSIG'), ('HVSIG', 'HVSIG'))] + HV_APART)
         R.route(dsn, ses, passes=passes, threads=4, log=os.path.join(scratch, f'cont{k}.log'),
                 extra=['--router.optimizer.enabled=false', '--router.copper_to_edge_clearance_um=%d' % round(cfg['edge'] * 1000)])
         if not os.path.exists(ses):
@@ -593,18 +605,22 @@ def cell_copper(b, cfg):
     """the copper of the IC cells (variants.CELL_COPPER: necks from the fine-pitch pins to the capacitors and
     inductors placed against them), locked, before any routing"""
     n = 0
-    for ic, (copper, vias) in variants.CELL_COPPER.items():
+    for ic, (copper, vias) in {**variants.CELL_COPPER, **{k: getattr(variants, v) for k, v in cfg.get('cell_override', {}).items()}}.items():
         fp = b.FindFootprintByReference(ic)
         if fp is None:
             continue
-        assert abs(fp.GetOrientationDegrees()) < 0.01, (ic, 'cells are drawn at rotation 0')
         x0, y0 = fp.GetPosition().x / MM, fp.GetPosition().y / MM
         layer = 'B.Cu' if fp.GetLayer() == pcbnew.B_Cu else 'F.Cu'
+        # a cell on B is the mirror image (x -> -x) of the drawn one: the IC sits there at 180 degrees (a footprint
+        # flipped to B and set to 0 degrees is mirrored in y)
+        want = 180.0 if layer == 'B.Cu' else 0.0
+        assert abs(abs(fp.GetOrientationDegrees()) - want) < 0.01, (ic, 'cells are drawn at rotation 0 (180 on B)')
+        sx = -1 if layer == 'B.Cu' else 1
         for net, pts, w in copper:
-            R.add_track(b, '/' + net if net != 'GND' else 'GND', layer, [(x0 + x, y0 + y) for x, y in pts], w, locked=True)
+            R.add_track(b, '/' + net if net != 'GND' else 'GND', layer, [(x0 + sx * x, y0 + y) for x, y in pts], w, locked=True)
             n += 1
         for net, (x, y) in vias:
-            R.add_via(b, '/' + net if net != 'GND' else 'GND', x0 + x, y0 + y, *cfg.get('via_min', cfg['via']), locked=True)
+            R.add_via(b, '/' + net if net != 'GND' else 'GND', x0 + sx * x, y0 + y, *cfg.get('via_min', cfg['via']), locked=True)
     # trunks of the load-current nets, in board coordinates (variants.<cfg['trunks']>)
     for net, tracks, vias in getattr(variants, cfg.get('trunks') or '', None) or []:
         for layer, pts, w in tracks:
@@ -621,6 +637,8 @@ def power_first(path, scratch, cfg, passes=12, only=None):
     signal width."""
     wide = {'/' + n: cfg['power_final'] for n in POWER + HV}
     wide.update({'/VBUS_OUT': 0.6, '/XIAO_BAT': 0.6})
+    for n in cfg.get('power_first_exclude', ()):  # nets left to the signal routing (their trunks are drawn)
+        wide.pop('/' + n, None)
     if only:                                     # the 3 A nets: 2 mm (the way from U2 to the boost is about 40 mm)
         wide = {n: 2.0 for n in wide if n in only}
     b = pcbnew.LoadBoard(path)
@@ -658,7 +676,10 @@ def power_first(path, scratch, cfg, passes=12, only=None):
     for ic, (dx0, dy0, dx1, dy1) in cfg.get('escape_free', {}).items():
         fp = b.FindFootprintByReference(ic)
         x, y = fp.GetPosition().x / MM, fp.GetPosition().y / MM
-        R.add_keepout(b, ['In2.Cu', 'B.Cu'], [(x + dx0, y + dy0), (x + dx1, y + dy0), (x + dx1, y + dy1), (x + dx0, y + dy1)],
+        layers = ['In2.Cu', 'B.Cu']
+        if fp.GetLayer() == pcbnew.B_Cu:         # the escapes of an IC on B come out on In2 and F
+            layers = ['In2.Cu', 'F.Cu']; dx0, dx1 = -dx1, -dx0
+        R.add_keepout(b, layers, [(x + dx0, y + dy0), (x + dx1, y + dy0), (x + dx1, y + dy1), (x + dx0, y + dy1)],
                       tracks=True, vias=True, name='_escape')
     # lanes kept free of load copper for a signal pin hemmed in by it (boxes in the IC's frame, at rotation 0)
     for ic, boxes in cfg.get('power_keepout', {}).items():
@@ -682,7 +703,7 @@ def power_first(path, scratch, cfg, passes=12, only=None):
     b = pcbnew.LoadBoard(pp)
     dsn = os.path.join(scratch, 'power.dsn'); ses = os.path.join(scratch, 'power.ses')
     R.export_dsn(b, dsn, cfg['edge'], cfg['clearance'], cfg['power_final'], power_layers=('In1.Cu',),
-                 class_clearance=[(a, c, cfg['clearance']) for a, c in (('HV', 'HV'), ('HV', 'HVSIG'), ('HVSIG', 'HVSIG'))])
+                 class_clearance=[(a, c, cfg['clearance']) for a, c in (('HV', 'HV'), ('HV', 'HVSIG'), ('HVSIG', 'HVSIG'))] + HV_APART)
     R.route(dsn, ses, passes=passes, threads=4, timeout=900, log=os.path.join(scratch, 'power.log'),
             extra=['--router.optimizer.enabled=false', '--router.copper_to_edge_clearance_um=%d' % round(cfg['edge'] * 1000)])
     if not os.path.exists(ses):
