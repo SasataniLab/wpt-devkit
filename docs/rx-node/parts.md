@@ -21,8 +21,8 @@
 | D11–D34 ブリッジ(12 個) | PMEG10020ELRX ［未確認: 末尾 X］ | Nexperia | CFP3 (SOD-123W) / `Diode_SMD:Nexperia_CFP3_SOD-123W` |
 | D4 VB の TVS | SMAJ58A-E3/61 | Vishay | SMA |
 | D7 VRECT の TVS | SMAJ18A-E3/61 | Vishay | SMA |
-| D5 12 V ツェナー | MM3Z12VT1G | onsemi | SOD-323F |
-| D6 5.6 V ツェナー | MM3Z5V6T1G | onsemi | SOD-323F |
+| D5 12 V ツェナー | MM3Z12VT1G | onsemi | SOD-323(case 477、`Diode_SMD:D_SOD-323`) |
+| D6 5.6 V ツェナー | MM3Z5V6T1G | onsemi | SOD-323(case 477、`Diode_SMD:D_SOD-323`) |
 | L1、L2 | 74438356010(1 µH) | Würth Elektronik | WE-MAPI 4020 / `Inductor_SMD:L_Wuerth_MAPI-4020` |
 | J5 USB-C | USB4105-GF-A | GCT | 送電基板と同じ |
 | J4 電池 | B3B-PH-K-S(LF)(SN) | JST | PH 3 ピン、縦 |

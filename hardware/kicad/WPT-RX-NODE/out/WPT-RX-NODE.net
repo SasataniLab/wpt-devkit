@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/home/t-sasatani/GitHub/wpt-devkit-rx-node/hardware/kicad/WPT-RX-NODE/WPT-RX-NODE.kicad_sch")
-		(date "2026-12-22T22:49:14")
+		(date "2026-12-22T23:12:45")
 		(tool "Eeschema 10.0.9-10.0.9~ubuntu26.04.1")
 		(sheet
 			(number "1")
@@ -2919,7 +2919,7 @@
 		(comp
 			(ref "D5")
 			(value "12V")
-			(footprint "Diode_SMD:D_SOD-323F")
+			(footprint "Diode_SMD:D_SOD-323")
 			(datasheet "https://www.onsemi.com/download/data-sheet/pdf/mm3z2v4t1-d.pdf")
 			(description "Zener diode")
 			(fields
@@ -2928,7 +2928,7 @@
 				(field
 					(name "Manufacturer Part Number") "MM3Z12VT1G")
 				(field
-					(name "Footprint") "Diode_SMD:D_SOD-323F")
+					(name "Footprint") "Diode_SMD:D_SOD-323")
 				(field
 					(name "Datasheet") "https://www.onsemi.com/download/data-sheet/pdf/mm3z2v4t1-d.pdf")
 				(field
@@ -2985,7 +2985,7 @@
 		(comp
 			(ref "D6")
 			(value "5.6V")
-			(footprint "Diode_SMD:D_SOD-323F")
+			(footprint "Diode_SMD:D_SOD-323")
 			(datasheet "https://www.onsemi.com/download/data-sheet/pdf/mm3z2v4t1-d.pdf")
 			(description "Zener diode")
 			(fields
@@ -2994,7 +2994,7 @@
 				(field
 					(name "Manufacturer Part Number") "MM3Z5V6T1G")
 				(field
-					(name "Footprint") "Diode_SMD:D_SOD-323F")
+					(name "Footprint") "Diode_SMD:D_SOD-323")
 				(field
 					(name "Datasheet") "https://www.onsemi.com/download/data-sheet/pdf/mm3z2v4t1-d.pdf")
 				(field

@@ -119,6 +119,7 @@
   "for 0.5 oz inner copper: pours of BAT (6 mm band) and SYS (3.2 mm band) on In3 along their trunks, by tools/power_pours.py compact",
   "SYS on B from U2 pin 25 west: 0.3 -> 0.4 mm (11.85..11.0, y 6.45; 0.15 mm from U2 pin 24) and 0.6 -> 1.0 mm (11.0..8.3)",
   "CHG_EN via at (3.21, 23.80) moved 0.06 mm along its 45-degree line to (3.15, 23.74): 0.3 mm from J5's shell slot, as JLCPCB asks of component holes",
-  "Q3-Q5: AO3400A in place of DMN2041L-7 (fields only, same SOT-23 footprint)"
+  "Q3-Q5: AO3400A in place of DMN2041L-7 (fields only, same SOT-23 footprint)",
+  "pre-order audit (tools/preorder_fixes.py compact): D5/D6 on Diode_SMD:D_SOD-323 (MM3Z is SOD-323, case 477); silkscreen labels at TP1, TP6, TP10, TP13, TP14 and 'rev A 2026-12'; zones filled again"
  ]
 }

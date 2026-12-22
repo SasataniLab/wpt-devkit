@@ -1,5 +1,7 @@
 # WPT-RX-NODE fabrication files (not yet reviewed, nothing ordered or uploaded)
 
+Audit against the manufacturers' drawings: `docs/rx-node/preorder_audit.md`. First power-on: `docs/rx-node/bringup.md`.
+
 Prepared for JLCPCB (boards and assembly) with its default 0.5 oz inner copper.
 
 Written by `sh tools/fab_outputs.sh` (run in `hardware/kicad/WPT-RX-NODE`) from `boards/<variant>/WPT-RX-NODE-<variant>.kicad_pcb`.
@@ -79,7 +81,11 @@ J5 soldered by hand.
   1 G, 2 S, 3 D pins; 30 V, VGS(th) 1.45 V max, 48 mΩ max at 2.5 V.
 - Low stock on 2026-12-22: J5 (5), Q1 DMP10H400SE (84), D7 SMAJ18A (387).
 - R1–R3 are 0 Ω 1206 jumpers in the coil current (2 A). The jumper current rating of the Uniroyal part (C17888) is
-  not checked.
+  not checked: its datasheet did not download; Uniroyal's general table gives 2 A rated, 10 A overload for 1206.
+- D5, D6 (onsemi MM3Z, case 477 = SOD-323 with bent leads) are on `Diode_SMD:D_SOD-323` now, not SOD-323F
+  (`docs/rx-node/preorder_audit.md`).
+- U3 MAX17048G+T10 (8-TDFN 2 × 2, T822+3): KiCad's land (`TDFN-8-1EP_2x2mm_P0.5mm_EP0.8x1.2mm`, made for Maxim
+  21-0168) is not checked against the drawing, which did not download.
 - C16–C18: the Basic part (Murata GRM21BR61H106KE43L, 50 V) is 1.25 mm high, the BOM part 0.85 mm.
 - C7, C8, C41, C42: Samsung CL31B106KBHNNNE (10 µF 50 V X7R 1206); the TDK part of the BOM is not stocked.
 - 1% resistors without a Basic part are Extended (feeder fee each): R4/R5 (Preferred), R11–R14, R19, R20, R22,
@@ -121,8 +127,14 @@ compact (also in `boards/compact/result.json`, `hand_edits`, and `docs/rx-node/l
 - For 0.5 oz inner copper: the BAT and SYS pours on In3 (`tools/power_pours.py compact`, which can be run again),
   and the SYS tracks on B west of U2 pin 25 widened from 0.3 to 0.4 mm and from 0.6 to 1.0 mm.
 - The CHG_EN via at (3.21, 23.80) moved 0.06 mm along its 45° line, to be 0.3 mm from J5's shell slot.
+- Pre-order audit (`tools/preorder_fixes.py compact`, can be run again): D5/D6 on D_SOD-323; silkscreen labels at
+  the test points that have room (TP1, TP6, TP10, TP13, TP14) and "rev A 2026-12". The others are in
+  `docs/rx-node/img/compact_testpoints.png` and `docs/rx-node/bringup.md`.
 
 dev (also in `boards/dev/result.json`, `hand_edits`, and `docs/rx-node/layout_dev.md`):
 
 - J5: the CC1 escape from pad A5 drawn again at 0.15 mm. The router had necked it to 0.11 mm.
 - J5: one VBUS_OUT track on In2 narrowed from 1.0 to 0.98 mm. It was 0.19 mm from the NPTH peg.
+- Pre-order audit (`tools/preorder_fixes.py dev`, can be run again): D5/D6 on D_SOD-323; a silkscreen label at
+  every test point (TP2–TP9 and TP13 on the back, beside the loop's pad, where the front had no room),
+  "rev A 2026-12" and "VB<100V VRECT<24V".

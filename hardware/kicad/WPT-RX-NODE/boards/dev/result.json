@@ -112,6 +112,7 @@
  "hand_edits": [
   "J5: CC1 escape from pad A5 redrawn at 0.15 mm (router necked it to 0.11 mm)",
   "J5: one VBUS_OUT In2 track 1.0 -> 0.98 mm (0.19 mm from the NPTH peg)",
-  "Q3-Q5: AO3400A in place of DMN2041L-7 (fields only, same SOT-23 footprint)"
+  "Q3-Q5: AO3400A in place of DMN2041L-7 (fields only, same SOT-23 footprint)",
+  "pre-order audit (tools/preorder_fixes.py dev): D5/D6 on Diode_SMD:D_SOD-323 (MM3Z is SOD-323, case 477); silkscreen labels at every test point (TP2-TP9 and TP13 on the back, beside the loop's pad), 'rev A 2026-12' and 'VB<100V VRECT<24V'; zones filled again"
  ]
 }

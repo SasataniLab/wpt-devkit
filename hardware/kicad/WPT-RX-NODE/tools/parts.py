@@ -97,16 +97,16 @@ P = {
                    # channel B: OUTB low when INB > 0.4 V. Channel A unused: INA to GND, OUTA open
                    pins=lambda vdd, gnd, sense, out: {'5': vdd, '2': gnd, '4': sense, '6': out, '3': gnd, '1': 'NC'},
                    div={'R13': 'r866k', 'R14': 'r22k1'}),
-    # ---- small transistors and zeners (SOT-23: 1 G, 2 S, 3 D; SOD-323F: 1 cathode)
+    # ---- small transistors and zeners (SOT-23: 1 G, 2 S, 3 D; SOD-323: 1 cathode)
     'q2': dict(sym='Transistor_FET:Q_NMOS_GSD', fp='Package_TO_SOT_SMD:SOT-23', value='BSS123', mfr='onsemi', mpn='BSS123',
                ds='https://www.onsemi.com/download/data-sheet/pdf/bss123-d.pdf', descr='N-MOSFET 100 V, 0.17 A', pins=lambda g, s, d: sot23_fet(g, s, d)),
     # AO3400A in place of DMN2041L-7 (JLCPCB had 2 of those): SOT-23, 1 G, 2 S, 3 D as the AOS outline shows it
     'q3': dict(sym='Transistor_FET:Q_NMOS_GSD', fp='Package_TO_SOT_SMD:SOT-23', value='AO3400A', mfr='Alpha & Omega Semiconductor', mpn='AO3400A',
                ds='https://www.aosmd.com/res/datasheets/AO3400A.pdf', descr='N-MOSFET 30 V, Vth 1.45 V max, 48 mohm max at 2.5 V',
                pins=lambda g, s, d: sot23_fet(g, s, d)),
-    'z12': dict(sym='Device:D_Zener', fp='Diode_SMD:D_SOD-323F', value='12V', mfr='onsemi', mpn='MM3Z12VT1G',
+    'z12': dict(sym='Device:D_Zener', fp='Diode_SMD:D_SOD-323', value='12V', mfr='onsemi', mpn='MM3Z12VT1G',
                 ds='https://www.onsemi.com/download/data-sheet/pdf/mm3z2v4t1-d.pdf'),
-    'z5v6': dict(sym='Device:D_Zener', fp='Diode_SMD:D_SOD-323F', value='5.6V', mfr='onsemi', mpn='MM3Z5V6T1G',
+    'z5v6': dict(sym='Device:D_Zener', fp='Diode_SMD:D_SOD-323', value='5.6V', mfr='onsemi', mpn='MM3Z5V6T1G',
                  ds='https://www.onsemi.com/download/data-sheet/pdf/mm3z2v4t1-d.pdf'),
     # ---- integrated circuits and modules (symbols drawn from the data sheets: tools/make_symbols.py)
     'xiao': dict(sym='WPT_RX:XIAO_nRF52840', fp='WPT_RX:XIAO_nRF52840_SMD', value='XIAO nRF52840', mfr='Seeed Technology',
