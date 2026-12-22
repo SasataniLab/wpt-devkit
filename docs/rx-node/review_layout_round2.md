@@ -1,4 +1,6 @@
-# WPT-RX-NODE layout, review round 2 (not yet acted on)
+# WPT-RX-NODE layout, review round 2
+
+The dev board has since been re-laid with these findings in hand; its present state is in `layout_dev.md`.
 
 State on 2026-12-22, with the stocked parts (U1 TPS3701DDCR, U4 TPS61235PRWLR, Q1 DMP10H400SE-13).
 

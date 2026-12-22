@@ -13,14 +13,11 @@ import pcbroute as R  # noqa: E402
 
 FIXES = {
     'dev': [
-        # net, layer, box (x0, y0, x1, y1) of the tracks to replace, new path, width
-        ('/PROG', 'F.Cu', (10.85, 30.95, 11.7, 31.2), [(10.9, 31.0), (11.527, 31.0), (11.655, 31.128)], 0.15),
-        ('/ILIM_HIZ', 'F.Cu', (9.9, 32.05, 10.9, 32.3), [(10.85, 32.2), (10.01, 32.2), (9.931, 32.121)], 0.15),
-        # U1's GND pin 2 to its GND pin 3 (which has a via) instead of its own via, to free the way U3.7 -> SCL via
-        ('GND', 'F.Cu', 'via', (10.78, 46.5), None, None),
-        ('GND', 'F.Cu', (10.7, 46.4, 11.9, 47.5), [(11.8625, 46.5), (11.8625, 47.45)], 0.4),
-        ('/SCL', 'F.Cu', (9.7, 45.9, 10.75, 46.8), [(9.7375, 46.75), (10.125, 46.75), (10.7, 46.175), (10.7, 45.675)], 0.15),
-        ('/BTST1', 'F.Cu', (5.4, 30.5, 7.2, 32.1), [(7.1, 30.6), (6.46, 30.6), (6.06, 31.0), (6.06, 31.48), (5.5, 32.04)], 0.15),
+        # cell tracks that came 0.1 mm from U2's corner pins 1 / 24 and from U4's SW bar: narrower (variants.py now
+        # draws them so; these fix a board routed before that change)
+        ('width', '/PMID', 'F.Cu', (8.6, 28.3, 12.4, 28.6), 0.3),
+        ('width', '/SYS', 'F.Cu', (14.6, 28.3, 18.3, 28.6), 0.3),
+        ('width', '/SYS', 'F.Cu', (32.6, 56.9, 32.75, 59.85), 0.4),
     ],
 }
 
@@ -28,6 +25,15 @@ FIXES = {
 def inside(t, box):
     x0, y0, x1, y1 = box
     return all(x0 <= p.x / 1e6 <= x1 and y0 <= p.y / 1e6 <= y1 for p in (t.GetStart(), t.GetEnd()))
+
+
+def set_width(b, net, layer, box, width):
+    lid = b.GetLayerID(layer)
+    ts = [t for t in b.GetTracks() if t.Type() != pcbnew.PCB_VIA_T and t.GetNetname() == net and t.GetLayer() == lid
+          and inside(t, box)]
+    for t in ts:
+        t.SetWidth(R.MM(width))
+    return 'width %.2f on %d tracks' % (width, len(ts))
 
 
 def apply(b, net, layer, box, pts, width, clearance=0.15):
@@ -63,7 +69,7 @@ if __name__ == '__main__':
     path = os.path.join('scratch', v, 'WPT-RX-NODE-%s.kicad_pcb' % v)
     b = pcbnew.LoadBoard(path)
     for f in FIXES.get(v, []):
-        print(f[0], apply(b, *f), flush=True)
+        print(f[1] if f[0] == 'width' else f[0], set_width(b, *f[1:]) if f[0] == 'width' else apply(b, *f), flush=True)
     pcbnew.SaveBoard(path, b)
     sys.stdout.flush()
     os._exit(0)

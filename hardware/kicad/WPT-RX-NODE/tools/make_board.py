@@ -191,6 +191,10 @@ class Layout:
             bb = p.GetBoundingBox()
             r = (bb.GetLeft() / MM, bb.GetTop() / MM, bb.GetRight() / MM, bb.GetBottom() / MM)
             box = r if box is None else (min(box[0], r[0]), min(box[1], r[1]), max(box[2], r[2]), max(box[3], r[3]))
+        # copper drawn with the part before routing (variants.CELL_COPPER, at rotation 0) counts as part of it
+        ext = getattr(self, 'extra_box', {}).get(fp.GetReference())
+        if ext and abs(fp.GetOrientationDegrees()) < 0.01:
+            box = (min(box[0], px + ext[0]), min(box[1], py + ext[1]), max(box[2], px + ext[2]), max(box[3], py + ext[3]))
         pads = []
         for p in fp.Pads():
             pads.append((p.GetNetname(), p.GetPosition().x / MM - px, p.GetPosition().y / MM - py,
@@ -490,6 +494,12 @@ def build(variant, place_only=False, passes=25, tries=3, rounds=0, resume=False,
 
     # Q1's copper first (its wide locked tracks are obstacles), then vias beside GND pads, then the router
     res['q1_vias'] = q1_copper(L.b, cfg)
+    res['cell_copper'] = cell_copper(L.b, cfg)
+    if cfg.get('power_first'):
+        pcbnew.SaveBoard(path, L.b)
+        # the 3 A nets alone first (on an empty board they always find a wide way), then the other load nets
+        res['power_first'] = [power_first(path, scratch, cfg, only={'/SYS', '/BAT'}), power_first(path, scratch, cfg)]
+        L.b = pcbnew.LoadBoard(path)
     res['joined_pads'] = R.join_adjacent_pads(L.b)
     placed, left = R.plane_vias(L.b, {'GND'}, cfg['via'], cfg['clearance'], skip_refs=cfg.get('no_plane_vias', ()),
                                 wide_nets={'/' + n for n in HV + HVSIG})
@@ -573,6 +583,124 @@ def build(variant, place_only=False, passes=25, tries=3, rounds=0, resume=False,
     pcbnew.SaveBoard(path, b)
     finish(b, path, dirn, base, cfg, res, route_done=True)
     return res
+
+
+def cell_copper(b, cfg):
+    """the copper of the IC cells (variants.CELL_COPPER: necks from the fine-pitch pins to the capacitors and
+    inductors placed against them), locked, before any routing"""
+    n = 0
+    for ic, (copper, vias) in variants.CELL_COPPER.items():
+        fp = b.FindFootprintByReference(ic)
+        if fp is None:
+            continue
+        assert abs(fp.GetOrientationDegrees()) < 0.01, (ic, 'cells are drawn at rotation 0')
+        x0, y0 = fp.GetPosition().x / MM, fp.GetPosition().y / MM
+        layer = 'B.Cu' if fp.GetLayer() == pcbnew.B_Cu else 'F.Cu'
+        for net, pts, w in copper:
+            R.add_track(b, '/' + net if net != 'GND' else 'GND', layer, [(x0 + x, y0 + y) for x, y in pts], w, locked=True)
+            n += 1
+        for net, (x, y) in vias:
+            R.add_via(b, '/' + net if net != 'GND' else 'GND', x0 + x, y0 + y, *cfg.get('via_min', cfg['via']), locked=True)
+    # trunks of the load-current nets, in board coordinates (variants.<cfg['trunks']>)
+    for net, tracks, vias in getattr(variants, cfg.get('trunks') or '', None) or []:
+        for layer, pts, w in tracks:
+            R.add_track(b, '/' + net, layer, pts, w, locked=True); n += 1
+        for v in vias:                           # (x, y) at the board's via size, or (x, y, diameter, drill)
+            R.add_via(b, '/' + net, v[0], v[1], *(v[2:] or cfg['via']), locked=True)
+    return n
+
+
+def power_first(path, scratch, cfg, passes=12, only=None):
+    """the load-current nets routed first, alone, at their final width (Freerouting on a copy of the board in which
+    every other pad, and the small pads of these nets, carry no net); the result goes into the board locked. The
+    fine-pitch pins are already joined to their capacitors by the cell copper; the small pads join later at
+    signal width."""
+    wide = {'/' + n: cfg['power_final'] for n in POWER + HV}
+    wide.update({'/VBUS_OUT': 0.6, '/XIAO_BAT': 0.6})
+    if only:                                     # the 3 A nets: 2 mm (the way from U2 to the boost is about 40 mm)
+        wide = {n: 2.0 for n in wide if n in only}
+    b = pcbnew.LoadBoard(path)
+    nn = b.FindNet('')
+    for fp in b.GetFootprints():
+        for p in fp.Pads():
+            n = p.GetNetname()
+            sz = p.GetSize()
+            big = min(sz.x, sz.y) >= MM * 0.85 or (n == '/VBUS_OUT' and fp.GetReference() == 'J5')
+            if fp.GetReference().startswith('TP'):    # test points join later: the load path must not detour through them
+                big = False
+            if n not in wide or not big:
+                if n.lstrip('/') in HV + HVSIG and (n not in wide or fp.GetReference().startswith('TP')):
+                    # a 100 V pad left without its net: the load copper still keeps 0.5 mm from it (a keep-out
+                    # 0.35 mm beyond the pad, plus the router's own clearance)
+                    bb = p.GetBoundingBox(); m = 0.35
+                    x0, y0, x1, y1 = bb.GetLeft() / MM - m, bb.GetTop() / MM - m, bb.GetRight() / MM + m, bb.GetBottom() / MM + m
+                    lys = [l for l in ('F.Cu', 'In2.Cu', 'B.Cu') if p.IsOnLayer(b.GetLayerID(l))]
+                    if lys:
+                        R.add_keepout(b, lys, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], tracks=True, vias=True, name='_hvpad')
+                p.SetNet(nn)
+    ds = b.GetDesignSettings(); ns = ds.m_NetSettings
+    nc = pcbnew.NETCLASS('PowerNarrow'); nc.SetTrackWidth(int(0.6 * MM)); nc.SetClearance(int(cfg['clearance'] * MM))
+    nc.SetViaDiameter(int(cfg['via'][0] * MM)); nc.SetViaDrill(int(cfg['via'][1] * MM))
+    ns.SetNetclass('PowerNarrow', nc)
+    for n in ('/VBUS_OUT', '/XIAO_BAT'):
+        ns.SetNetclassPatternAssignment(n, 'PowerNarrow')
+    for name in ('HV', 'Power'):
+        c = pcbnew.NETCLASS(name); c.SetTrackWidth(int((2.0 if only else cfg['power_final']) * MM))
+        c.SetClearance(int((0.5 if name == 'HV' else cfg['clearance']) * MM))
+        c.SetViaDiameter(int(cfg['via'][0] * MM)); c.SetViaDrill(int(cfg['via'][1] * MM))
+        ns.SetNetclass(name, c)
+    # the inner and back layers under and around the charger stay free of load copper: its 0.4 mm pitch signal pins
+    # escape through vias there (runs 7 and 8 left 16 to 20 of them open under the BAT and SYS copper)
+    for ic, (dx0, dy0, dx1, dy1) in cfg.get('escape_free', {}).items():
+        fp = b.FindFootprintByReference(ic)
+        x, y = fp.GetPosition().x / MM, fp.GetPosition().y / MM
+        R.add_keepout(b, ['In2.Cu', 'B.Cu'], [(x + dx0, y + dy0), (x + dx1, y + dy0), (x + dx1, y + dy1), (x + dx0, y + dy1)],
+                      tracks=True, vias=True, name='_escape')
+    # lanes kept free of load copper for a signal pin hemmed in by it (boxes in the IC's frame, at rotation 0)
+    for ic, boxes in cfg.get('power_keepout', {}).items():
+        fp = b.FindFootprintByReference(ic)
+        x, y = fp.GetPosition().x / MM, fp.GetPosition().y / MM
+        for layer, (dx0, dy0, dx1, dy1) in boxes:
+            R.add_keepout(b, [layer], [(x + dx0, y + dy0), (x + dx1, y + dy0), (x + dx1, y + dy1), (x + dx0, y + dy1)],
+                          tracks=True, vias=True, name='_lane')
+    pp = os.path.join(scratch, 'power.kicad_pcb')
+    pcbnew.SaveBoard(pp, b)
+    # net classes live in the .kicad_pro: write one beside the copy, with the widths of this stage, before reloading
+    write_project(scratch, 'power', dict(cfg, power=2.0 if only else cfg['power_final']))
+    pj = os.path.join(scratch, 'power.kicad_pro'); d = json.load(open(pj))
+    cls = d['net_settings']['classes']
+    c = dict(cls[-1]); c.update(name='PowerNarrow', track_width=0.6, priority=0)
+    for q in cls: q['priority'] = q.get('priority', 0) + 1 if q is not cls[0] else q.get('priority')
+    cls.append(c)
+    d['net_settings']['netclass_patterns'] = [{'netclass': 'PowerNarrow', 'pattern': n} for n in ('/VBUS_OUT', '/XIAO_BAT')] + \
+        [q for q in d['net_settings']['netclass_patterns'] if q['pattern'] not in ('/VBUS_OUT', '/XIAO_BAT')]
+    json.dump(d, open(pj, 'w'), indent=2)
+    b = pcbnew.LoadBoard(pp)
+    dsn = os.path.join(scratch, 'power.dsn'); ses = os.path.join(scratch, 'power.ses')
+    R.export_dsn(b, dsn, cfg['edge'], cfg['clearance'], cfg['power_final'], power_layers=('In1.Cu',),
+                 class_clearance=[(a, c, cfg['clearance']) for a, c in (('HV', 'HV'), ('HV', 'HVSIG'), ('HVSIG', 'HVSIG'))])
+    R.route(dsn, ses, passes=passes, threads=4, timeout=900, log=os.path.join(scratch, 'power.log'),
+            extra=['--router.optimizer.enabled=false', '--router.copper_to_edge_clearance_um=%d' % round(cfg['edge'] * 1000)])
+    if not os.path.exists(ses):
+        return 'no session'
+    b = pcbnew.LoadBoard(path)
+    nw, nv = R.import_ses(b, ses, cfg['via'])
+    # the session may hold the fixed copper too: keep only new items that do not duplicate locked ones
+    def key(t):
+        v = t.Type() == pcbnew.PCB_VIA_T
+        return (t.GetStart().x // 1000, t.GetStart().y // 1000, t.GetEnd().x // 1000, t.GetEnd().y // 1000, -1 if v else t.GetLayer())
+    locked = {key(t) for t in b.GetTracks() if t.IsLocked()}
+    seen = set(); dup = 0
+    for t in list(b.GetTracks()):
+        if t.IsLocked():
+            continue
+        k = key(t)
+        if k in locked or k in seen:
+            b.Delete(t); dup += 1; continue
+        seen.add(k)
+        t.SetLocked(True)
+    pcbnew.SaveBoard(path, b)
+    return dict(wires=nw, vias=nv, duplicates=dup)
 
 
 def q1_copper(b, cfg):

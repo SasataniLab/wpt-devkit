@@ -193,7 +193,9 @@ def import_ses(board, ses, via):
                     t.SetStart(V(*a)); t.SetEnd(V(*b)); t.SetWidth(MM(width)); t.SetLayer(board.GetLayerID(layer)); t.SetNet(ni)
                     board.Add(t); nw += 1
         for v in find(net, 'via'):
-            add_via(board, ni, float(v[2]) * unit, -float(v[3]) * unit, via[0], via[1]); nv += 1
+            m = re.search(r'_(\d+):(\d+)_um', v[1])        # the padstack the router chose, e.g. Via[0-3]_450:200_um
+            dia, drill = (int(m.group(1)) / 1000, int(m.group(2)) / 1000) if m else via
+            add_via(board, ni, float(v[2]) * unit, -float(v[3]) * unit, dia, drill); nv += 1
     return nw, nv
 
 

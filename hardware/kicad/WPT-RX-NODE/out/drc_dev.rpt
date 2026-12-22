@@ -1,14 +1,10 @@
 ** Drc report for WPT-RX-NODE-dev.kicad_pcb **
-** Created on 2026-12-22T06:31:03 **
+** Created on 2026-12-22T12:51:38 **
 ** Report includes: Errors, Warnings, Exclusions **
 
 ** Found 0 DRC violations **
 
-** Found 1 unconnected pads **
-[unconnected_items]: Missing connection between items
-    Local override; error
-    @(9.2500 mm, 35.2300 mm): Pad 1 [/BTST2] of C14 on F.Cu
-    @(10.8625 mm, 31.4000 mm): Pad 19 [/BTST2] of U2 on F.Cu
+** Found 0 unconnected pads **
 
 ** Found 0 Footprint errors **
 

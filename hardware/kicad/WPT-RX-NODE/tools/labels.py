@@ -39,7 +39,7 @@ def boxes(b, side):
 
 def place(b, text, side, cands, size, owner, obstacles, edge):
     """first candidate (x, y, rot) whose text box is free; owner's own courtyard (not its pads) may be covered"""
-    w = 0.62 * size * len(text) + 0.2
+    w = 0.75 * size * len(text) + 0.3          # the stroke font with its line width (0.62 let BAT+ touch J4)
     h = size + 0.2
     for x, y, rot in cands:
         hw, hh = (w / 2, h / 2) if rot in (0, 180) else (h / 2, w / 2)

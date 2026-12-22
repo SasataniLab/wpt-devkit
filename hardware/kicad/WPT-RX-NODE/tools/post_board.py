@@ -44,6 +44,35 @@ def fix_narrow(b, width, clearance_of):
     return fixed, left
 
 
+def remove_flagged(b, d):
+    """delete the vias and track stubs DRC calls dangling, locked ones too (cell vias whose escape the router did
+    not use, pieces of the load copper the router doubled); returns how many"""
+    gone = 0
+    for v in d['violations']:
+        if v['type'] not in ('via_dangling', 'track_dangling'):
+            continue
+        for it in v['items']:
+            net = re.search(r'\[(.*?)\]', it['description']).group(1)
+            m = re.search(r'length ([0-9.]+) mm', it['description'])
+            length = float(m.group(1)) if m else None
+            x, y = R.MM(it['pos']['x']), R.MM(it['pos']['y'])
+            for t in list(b.GetTracks()):
+                if t.GetNetname() != net or (t.Type() == pcbnew.PCB_VIA_T) != (v['type'] == 'via_dangling'):
+                    continue
+                if t.Type() == pcbnew.PCB_VIA_T:
+                    hit = abs(t.GetStart().x - x) < 2000 and abs(t.GetStart().y - y) < 2000
+                else:
+                    a, c = t.GetStart(), t.GetEnd()
+                    if length is not None and abs(t.GetLength() / 1e6 - length) > 0.002:
+                        continue                 # another track of the net that happens to share the point
+                    hit = any(abs(px - x) < 2000 and abs(py - y) < 2000
+                              for px, py in ((a.x, a.y), (c.x, c.y), ((a.x + c.x) // 2, (a.y + c.y) // 2)))
+                if hit:
+                    b.Delete(t); gone += 1
+                    break
+    return gone
+
+
 def main(v, tnet=20.0):
     cfg = variants.CONFIG[v]
     base = 'WPT-RX-NODE-' + v
@@ -64,6 +93,13 @@ def main(v, tnet=20.0):
             for it in v['items'] if '[' in it['description']}
     dang -= {z.GetNetname() for z in b.Zones() if not z.GetIsRuleArea()}   # stubs may end in a pour there
     res['dangling_removed'] = (sorted(dang), R.remove_dangling(b, nets=dang))
+    for _ in range(3):                           # then what is left, locked or not, until DRC finds none
+        pcbnew.SaveBoard(path, b)
+        d = R.drc(path, os.path.join(scratch, 'drc_pre.json'), parity=False)
+        n = remove_flagged(b, d)
+        res['dangling_removed_flagged'] = res.get('dangling_removed_flagged', 0) + n
+        if not n:
+            break
     if R.unrouted(b) > 0 and tnet > 0:
         pcbnew.SaveBoard(path, b)
         fcfg = dict(cfg, via=cfg.get('via_min', cfg['via']))     # smaller vias where the open nets are, at U2's 0.4 mm pitch

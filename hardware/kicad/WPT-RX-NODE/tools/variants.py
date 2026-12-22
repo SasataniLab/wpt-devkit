@@ -34,7 +34,7 @@ CONFIG = {
     'compact': dict(size=(21.0, 58.0), thickness=1.6, track=0.15, clearance=0.15, via=(0.5, 0.25), via_min=(0.45, 0.2), power=0.25, power_final=1.0, edge=0.3, no_plane_vias=('U2',),
                     gap=0.2, corner=1.0,
                     keepout={'F': [], 'B': [_rect(-1, -1, 2.3, 21.0)]}),     # B under the XIAO antenna end
-    'dev': dict(size=(45.0, 68.0), thickness=1.6, track=0.15, clearance=0.15, via=(0.6, 0.3), via_min=(0.45, 0.2), power=0.25, power_final=1.0, edge=0.3, no_plane_vias=('U2',),
+    'dev': dict(power_first=True, trunks='DEV_TRUNKS', escape_free={'U2': (-4.6, -1.3, 5.5, 5.5)}, power_keepout={'U5': [('F.Cu', (-4.2, 0.4, -0.75, 1.1))]}, size=(45.0, 68.0), thickness=1.6, track=0.15, clearance=0.15, via=(0.6, 0.3), via_min=(0.45, 0.2), power=0.25, power_final=1.0, edge=0.3, no_plane_vias=('U2',),
                 gap=0.3, corner=1.0, q1_both_sides=True,
                 keepout={'F': [_rect(21.0, -1, 46, 20.0)], 'B': [_rect(21.0, -1, 46, 20.0), _rect(-1, -1, 2.3, 21.0)]},
                 fp_override={'TP%d' % i: 'TestPoint:TestPoint_Keystone_5000-5004_Miniature' for i in range(1, 15)},
@@ -142,6 +142,128 @@ BOOST_CELL = {
     'C30': {'1': (-2.25, 3.3), '2': (-0.35, 3.3)},
     'C34': {'1': (2.85, -1.45), '2': (2.85, 0.45)},
 }
+
+
+# U2 BQ25798 and its power parts as one cell, in U2's frame (rotation 0, y down), after the data sheet's layout
+# example: L1 straight north of the power pin row (SW1 pin 28 / SW2 pin 26 under its two pads), PMID's capacitors
+# to the north-west and SYS's to the north-east at pins 29 / 25, BAT's beside pins 22 / 23 (east), VRECT's 100 nF at
+# the VBUS pins 2 / 3 (west). The copper between the pins and these pads is CHARGER_COPPER, drawn before routing.
+CHARGER_CELL = {
+    'L1': {'1': (-1.185, -5.0), '2': (1.185, -5.0)},
+    'C19': {'1': (-3.05, -2.55), '2': (-3.05, -3.51)},
+    'C16': {'1': (-4.7, -2.55), '2': (-4.7, -4.45)},
+    'C25': {'1': (3.05, -2.55), '2': (3.05, -3.51)},
+    'C20': {'1': (4.7, -2.55), '2': (4.7, -4.45)},
+    'C26': {'1': (4.45, -0.9), '2': (4.45, 1.0)},   # 1.4 mm from the east pins: a channel for four of their tracks
+    'C29': {'1': (7.3, -1.0), '2': (7.3, -0.04)},
+    'C10': {'1': (-5.1, -1.0), '2': (-5.1, -0.04)},
+    # the parts of the signal pins, each where its pin's escape ends (round 3: the router left 5 to 7 of U2's pins
+    # open in every run)
+    'C13': {'1': (-4.15, -0.15), '2': (-4.15, 0.81)},       # BTST1 - SW1
+    'R27': {'1': (-3.0, 0.6), '2': (-3.0, 1.62)},         # CHG_DP - CHG_DM
+    'C15': {'1': (-3.725, 2.85), '2': (-5.275, 2.85)},    # REGN
+    'C9': {'1': (-2.0, 3.27), '2': (-2.0, 4.23)},         # VRECT at pins 8 and 9
+    'C14': {'1': (2.06, 4.1), '2': (1.1, 4.1)},           # BTST2 - SW2
+    'R18': {'1': (2.97, 0.6), '2': (2.97, -0.42)},        # BATP - BAT
+    'R21': {'1': (2.97, 1.9), '2': (2.97, 2.92)},         # ILIM_HIZ - GND
+    'R20': {'2': (3.99, 2.4), '1': (5.01, 2.4)},          # REGN - ILIM_HIZ   # west end of the VRECT track: pins 4-7 escape west under it
+}
+# (net, points, width) on U2's layer; necks from the 0.4 mm-pitch pins are 0.2 mm and under 1.5 mm long
+CHARGER_COPPER = [
+    ('PMID', [(-0.9, -2.0), (-0.9, -2.3), (-1.15, -2.55)], 0.2), ('PMID', [(-1.15, -2.55), (-2.0, -2.55)], 0.3), ('PMID', [(-2.0, -2.55), (-4.7, -2.55)], 0.6),
+    ('SYS', [(0.9, -2.0), (0.9, -2.3), (1.15, -2.55)], 0.2), ('SYS', [(1.15, -2.55), (2.0, -2.55)], 0.3), ('SYS', [(2.0, -2.55), (4.7, -2.55)], 0.6),
+    ('SW1', [(-0.45, -2.0), (-0.45, -2.7)], 0.2), ('SW1', [(-0.45, -2.7), (-1.1, -3.35)], 0.3),
+    ('SW1', [(-1.1, -3.35), (-1.1, -4.0)], 0.6),
+    ('SW2', [(0.45, -2.0), (0.45, -2.7)], 0.2), ('SW2', [(0.45, -2.7), (1.1, -3.35)], 0.3),
+    ('SW2', [(1.1, -3.35), (1.1, -4.0)], 0.6),
+    ('BAT', [(1.9, -1.0), (7.3, -1.0)], 0.6),
+    ('VRECT', [(-1.9, -1.0), (-5.6, -1.0)], 0.6),
+    ('GND', [(0.0, -1.4), (0.0, -0.5)], 0.2), ('GND', [(-1.0, 1.7), (-0.6, 1.7)], 0.2), ('GND', [(-0.8, 1.7), (-0.8, 0.9)], 0.2),
+    # signal escapes (0.15 mm, 0.15 mm from everything; vias 0.45 / 0.2). West: STAT to a via over the VRECT track,
+    # BTST1 to C13, REGN between C13 and R27 down to C15, DP and DM straight to R27, VRECT 8 + 9 south to C9
+    ('STAT', [(-1.9, -1.6), (-2.05, -1.75), (-2.6, -1.75)], 0.15),
+    ('BTST1', [(-1.9, -0.4), (-3.95, -0.4)], 0.15),
+    ('SW1', [(-4.15, 0.81), (-4.15, 1.6)], 0.25),
+    ('REGN', [(-1.9, 0.0), (-3.57, 0.0), (-3.57, 2.6)], 0.15),
+    ('CHG_DP', [(-1.9, 0.4), (-2.5, 0.4), (-2.75, 0.65)], 0.15),
+    ('CHG_DM', [(-1.9, 0.8), (-2.45, 0.8), (-2.45, 1.4), (-2.7, 1.65)], 0.15),
+    ('VRECT', [(-1.75, 1.2), (-1.4, 1.55), (-1.4, 1.85)], 0.2), ('VRECT', [(-1.4, 1.85), (-1.4, 3.6)], 0.25),
+    ('VRECT', [(-1.4, 3.27), (-1.75, 3.27)], 0.25),
+    # south: QON, CE, SCL, SDA to staggered vias; TS from the corner pin to a via
+    ('QON', [(-0.2, 1.9), (-0.2, 2.4), (-0.6, 2.8)], 0.15),
+    ('CHG_CE', [(0.2, 1.9), (0.2, 2.7), (0.05, 2.85)], 0.15),
+    ('SCL', [(0.6, 1.9), (0.6, 3.3)], 0.15),
+    ('SDA', [(1.0, 1.9), (1.0, 2.3), (1.3, 2.6)], 0.15),
+    ('TS', [(1.85, 1.6), (1.85, 2.2), (2.1, 2.45)], 0.15),
+    # east: INT, PROG, BTST2 to vias under the package; BATP to R18 (whose other end is on the BAT track), ILIM to
+    # the R21 / R20 divider; SDRV along the gap between the BAT and SYS tracks to a via
+    ('CHG_INT', [(1.9, -0.4), (1.35, -0.4), (1.1, -0.65)], 0.15),
+    ('PROG', [(1.9, 0.0), (1.05, 0.0)], 0.15),
+    ('BTST2', [(1.9, 0.4), (1.35, 0.4), (1.0, 0.75)], 0.15),
+    ('BATP', [(1.9, 0.8), (2.45, 0.8), (2.65, 0.6), (2.8, 0.6)], 0.15),
+    ('BAT', [(2.97, -0.42), (2.97, -1.0)], 0.3),
+    ('ILIM_HIZ', [(1.9, 1.2), (2.5, 1.2), (2.97, 1.67)], 0.15),
+    ('ILIM_HIZ', [(2.97, 1.9), (3.47, 2.4), (3.99, 2.4)], 0.15),
+    ('GND', [(2.97, 2.92), (3.6, 2.92), (3.6, 3.15)], 0.2),
+    ('REGN', [(5.01, 2.4), (5.01, 3.15)], 0.15),
+    ('SDRV', [(1.86, -1.6), (2.0, -1.74), (3.4, -1.74)], 0.15),
+]
+CHARGER_VIAS = [('GND', (0.0, -0.5)), ('GND', (-0.8, 0.9)),
+                ('STAT', (-2.6, -1.75)), ('SW1', (-4.15, 1.6)), ('VRECT', (-1.4, 2.8)), ('VRECT', (-1.4, 3.6)),
+                ('QON', (-0.6, 2.8)), ('CHG_CE', (0.05, 2.85)), ('SCL', (0.6, 3.3)), ('SDA', (1.3, 2.6)), ('TS', (2.1, 2.45)),
+                ('CHG_INT', (1.1, -0.65)), ('PROG', (1.05, 0.0)), ('BTST2', (1.0, 0.75)),
+                ('GND', (3.6, 3.15)), ('REGN', (5.01, 3.15)), ('SDRV', (3.4, -1.74))]
+BOOST_COPPER = [
+    ('SW_B', [(-1.2, -0.17), (-2.95, -0.17)], 0.5),
+    ('+5V', [(0.9, -0.97), (0.9, -4.75)], 0.8), ('+5V', [(0.9, -1.45), (2.85, -1.45)], 0.6),
+    ('GND', [(-0.9, -0.87), (-0.9, -2.55)], 0.6),
+    ('SYS', [(-1.15, 0.475), (-1.5, 0.475)], 0.25), ('SYS', [(-1.5, 0.475), (-1.5, 3.3), (-2.25, 3.3)], 0.4),
+]
+BOOST_VIAS = []
+# U5 TPS25821 (WSON-12, rotation 0): pins 1-4 (+5V, west) joined into one landing west of the body; VBUS_OUT pin
+# 12 (north-east) out to the north
+USB_COPPER = [
+    ('+5V', [(-0.95, -1.25), (-0.95, 0.25)], 0.25),
+    ('+5V', [(-0.95, -1.25), (-1.9, -1.25)], 0.25), ('+5V', [(-0.95, -0.75), (-1.9, -0.75)], 0.25),
+    ('+5V', [(-0.95, -0.25), (-1.9, -0.25)], 0.25), ('+5V', [(-0.95, 0.25), (-1.9, 0.25)], 0.25),
+    ('+5V', [(-2.1, -1.4), (-2.1, 0.0)], 0.8),
+    ('VBUS_OUT', [(0.95, -1.25), (1.3, -1.25)], 0.25), ('VBUS_OUT', [(1.3, -1.25), (1.3, -2.4)], 0.5),
+    # FAULT out west under the +5V pins (the load copper keeps off this lane: power_keepout in CONFIG['dev'])
+    ('USB_FAULT', [(-0.95, 0.75), (-2.6, 0.75)], 0.15),
+]
+CELL_COPPER = {'U2': (CHARGER_COPPER, CHARGER_VIAS), 'U4': (BOOST_COPPER, BOOST_VIAS), 'U5': (USB_COPPER, [])}
+
+
+def reserve_cell_copper(L, ic):
+    """no other part over the copper of ic's cell (CELL_COPPER), on ic's side"""
+    x0, y0, _, side = L.placed[ic]
+    copper, vias = CELL_COPPER[ic]
+    for net, pts, w in copper:
+        xs = [x for x, _ in pts]; ys = [y for _, y in pts]
+        L.occ[side].append((x0 + min(xs) - w / 2, y0 + min(ys) - w / 2, x0 + max(xs) + w / 2, y0 + max(ys) + w / 2, ic + ' copper'))
+    for net, (x, y) in vias:                     # through vias: on both sides
+        for sd in ('F', 'B'):
+            L.occ[sd].append((x0 + x - 0.3, y0 + y - 0.3, x0 + x + 0.3, y0 + y + 0.3, ic + ' via'))
+
+
+def fixed_cell(L, ic, cell, side):
+    """the parts of cell at their offsets from ic (placed before, at rotation 0)"""
+    MMn = 1e6
+    x0, y0 = L.placed[ic][0], L.placed[ic][1]
+    bad = []
+    for ref, want in cell.items():
+        fp = L.fps.get(ref) or L.load(ref)
+        for rot in (0, 90, 180, 270):
+            L._orient(fp, rot, side); fp.SetPosition(pcbnew.VECTOR2I(0, 0))
+            got = {p.GetNumber(): (p.GetPosition().x / MMn, p.GetPosition().y / MMn) for p in fp.Pads()}
+            k0 = next(iter(want))
+            ox, oy = want[k0][0] - got[k0][0], want[k0][1] - got[k0][1]
+            if all(abs(got[k][0] + ox - v[0]) < 0.01 and abs(got[k][1] + oy - v[1]) < 0.01 for k, v in want.items()):
+                break
+        else:
+            raise AssertionError(ref)
+        L.commit(ref, x0 + ox, y0 + oy)
+    return bad
 
 
 def boost_core(L, side, region, anchor=None, step=0.25):
@@ -314,8 +436,12 @@ def place_dev(L):
         L.put_pads('J%d' % n, 'F', {'1': (W - 1.8, y), '2': (W - 1.8, y + 2.54)})
     _bridge(L, (W - 18.6, W - 13.6), tuple((y, y + 2.54) for y in ys), side='F')
     L.put('J5', 14.0, H - 3.675, 0, 'F')
-    L.put('U2', 9.0, 31.0, 0, 'F')
-    failed += power_core(L, 'F')
+    L.put('U2', 13.5, 31.0, 0, 'F')            # its cell clear of H1 (west) and of Q1's drain copper (south-east)
+    failed += fixed_cell(L, 'U2', CHARGER_CELL, 'F')
+    reserve_cell_copper(L, 'U2')
+    for ref, pins, d in (('C17', ('29',), 3.0), ('C21', ('25',), 3.0)):
+        if not (near(L, ref, 'U2', pins, 'F', d=d, r=2.2) or near(L, ref, 'U2', pins, 'F', d=d + 1.5, r=3.5)):
+            print('not near U2:', ref, flush=True)
     west = (0, 20.0, 20.0, 50.0)
     south = (0, 48.0, W, H)
     for n, y in zip((1, 2, 3), ys):        # Cp across the terminals, then Cs: one small loop per axis
@@ -328,21 +454,46 @@ def place_dev(L):
     reserve_q1(L)
     failed += switch_core(L, 'F')
     failed += vrect_chain(L, 'F')
-    failed += L.auto_group(['U1'], 'F', (10.0, 20.0, W - 21.0, 50.0))
-    failed += ov_core(L, 'F')
-    mid = (10.0, 20.0, W - 19.5, 52.0)
-    failed += L.auto_group(['Q1', 'R7', 'D5', 'R8', 'Q2', 'C9', 'R4', 'R5', 'R6', 'C5', 'R9', 'D6', 'C6', 'Q3', 'R10', 'R11', 'R12',
-                            'U1', 'R40', 'C40', 'R13', 'R14', 'R42', 'C10', 'R15', 'C11', 'R16', 'R17', 'C12'], 'F', mid)
-    failed += L.auto_group(['L1', 'C20', 'C21', 'C22', 'C23', 'C24', 'C16', 'C17', 'C18', 'C26', 'C27', 'C13', 'C14', 'C15', 'C19', 'C25',
-                            'C28', 'R18', 'R19', 'R20', 'R21', 'R22', 'R23', 'R24', 'R25', 'R26', 'R27', 'R28', 'R29', 'R30', 'R31', 'R43',
-                            'JP1', 'JP2', 'Q4', 'D8', 'U3', 'C29'], 'F', west)
-    failed += L.auto_group(['U7', 'R39', 'R41', 'D9', 'C38', 'C39'], 'F', west)
-    failed += L.auto_group(['J4'], 'F', (20.0, H - 9, W - 7, H), rots=(0, 180))
-    failed += L.auto_group(['U5', 'R38', 'C37', 'R36', 'R37', 'C36'], 'F', south)
-    bad = boost_core(L, 'F', south)
+    # the 100 V divider's two 1.5 M in a line north of the bridge's VB end (D11.1): VB straight up into R4, VB_DIV
+    # (HVSIG, 0.5 mm from everything) a 1.4 mm link to R5; runs 17 to 19 placed them 7 to 8 mm apart, the link open
+    xb = W - 18.6
+    L.put_pads('R4', 'F', {'1': (xb, ys[0] - 1.9), '2': (xb, ys[0] - 3.55)})
+    L.put_pads('R5', 'F', {'1': (xb, ys[0] - 4.86), '2': (xb, ys[0] - 6.51)})
+    # the parts on U2's east and south-east pins (TS, ILIM_HIZ, BATP, PROG, SDRV) beside those pins, as on the EVM,
+    # before the boost and the rest take the room: run 7 had them 10 mm west of U2, across the SYS and BAT copper
+    for ref, pins, d in (('C27', ('22', '23'), 3.0), ('C28', ('24',), 1.6), ('R19', ('20',), 1.6), 
+                         ('R22', ('16',), 1.6), ('R23', ('16',), 2.6), ('JP1', ('16',), 3.5)):
+        if not near(L, ref, 'U2', pins, 'F', d=d, r=2.0):
+            print('not near U2:', ref, flush=True)
+    # the boost as close to the charger as the south allows: SYS carries 3 A from U2 to it (round 2 of the review)
+    bad = boost_core(L, 'F', (0, 40.0, W, H), anchor=(13.0, 46.0))
     if bad:                                      # the cell is about 10 x 10 mm: anywhere in the body, near the south
         bad = boost_core(L, 'F', (0, 20.0, W, H), anchor=(W / 3, H - 8))
     failed += bad
+    if 'U4' in L.placed:
+        reserve_cell_copper(L, 'U4')
+    failed += L.auto_group(['U1'], 'F', (10.0, 20.0, W - 21.0, 50.0))
+    failed += ov_core(L, 'F')
+    mid = (10.0, 20.0, W - 19.5, 52.0)
+    # the gauge and the I2C pull-ups north-east, beside its BAT, +3V3 and ALRT test points (TP4, TP8, TP10): in the
+    # west block they left its BAT and I2C lines no way out (runs 13 to 15)
+    failed += L.auto_group(['U3', 'R30', 'R31'], 'F', (24.0, 20.5, 41.0, 28.5))
+    # the 100 V divider's top resistor R4 and R5 side by side: VB_DIV (HVSIG, 0.5 mm from everything) stays a short
+    # link (run 17 had them 8 mm apart, and the link found no way)
+    failed += L.auto_group(['Q1', 'R7', 'D5', 'R8', 'Q2', 'C9', 'R4', 'R5', 'R6', 'C5', 'R9', 'D6', 'C6', 'Q3', 'R10', 'R11', 'R12',
+                            'U1', 'R40', 'C40', 'R13', 'R14', 'R42', 'C10', 'R15', 'C11', 'R16', 'R17', 'C12'], 'F', mid)
+    failed += L.auto_group(['L1', 'C20', 'C21', 'C22', 'C23', 'C24', 'C16', 'C17', 'C18', 'C26', 'C27', 'C13', 'C14', 'C15', 'C19', 'C25',
+                            'C28', 'R18', 'R19', 'R20', 'R21', 'R22', 'R23', 'R24', 'R25', 'R26', 'R27', 'R28', 'R29', 'R43',
+                            'JP1', 'JP2', 'Q4', 'D8', 'C29'], 'F', west)
+    failed += L.auto_group(['U7', 'R39', 'R41', 'D9', 'C38', 'C39'], 'F', west)
+    failed += L.auto_group(['J4'], 'F', (20.0, H - 9, W - 7, H), rots=(0, 180))
+    cu = [(x, y, w) for _, pts, w in USB_COPPER for x, y in pts]
+    L.extra_box = {'U5': (min(x - w / 2 for x, _, w in cu) - 0.15, min(y - w / 2 for _, y, w in cu) - 0.15,
+                          max(x + w / 2 for x, _, w in cu) + 0.15, max(y + w / 2 for _, y, w in cu) + 0.15)}
+    failed += L.auto_group(['U5'], 'F', south, rots=(0,))
+    if 'U5' in L.placed:
+        reserve_cell_copper(L, 'U5')
+    failed += L.auto_group(['R38', 'C37', 'R36', 'R37', 'C36'], 'F', south)
     failed += L.auto_group(['U4', 'L2', 'C30', 'C32', 'C33', 'C34', 'C35', 'R34', 'Q5', 'R35'], 'F', south)
     body = (0, 20.0, W, H)
     for t in ['TP%d' % i for i in range(1, 15)]:
@@ -358,3 +509,44 @@ def place_dev(L):
 
 def place(variant, L):
     return {'compact': place_compact, 'dev': place_dev}[variant](L)
+
+
+# dev: the SYS trunk from the charger (U2.25 and its capacitors C25/C20) to the boost inductor L2 and C22, drawn
+# before routing on B.Cu (no parts on that side) at 2.5 mm, north and west of U2's escape vias, with via columns at both ends: about 30 mm of outer
+# copper, near 6 mOhm. Board coordinates; they follow the dev placement (U2 at 13.5, 31; L2 at 8.78, 50.59).
+DEV_TRUNKS = [
+    ('SYS', [('B.Cu', [(19.35, 27.6), (7.5, 27.6), (7.5, 45.8), (6.4, 46.9), (6.4, 52.5)], 2.5),
+             ('F.Cu', [(15.7, 26.9), (15.7, 28.45)], 0.6),
+             ('F.Cu', [(18.2, 28.45), (19.35, 28.45)], 0.6),
+             ('F.Cu', [(19.3, 27.7), (19.3, 28.45)], 0.6),
+             ('F.Cu', [(6.4, 48.0), (6.4, 52.5)], 0.8),
+             ('F.Cu', [(5.0, 49.2), (6.4, 49.2)], 1.0),
+             ('F.Cu', [(6.4, 50.6), (7.59, 50.6)], 1.0)],
+     [(15.7, 26.9), (15.7, 27.75), (19.3, 27.7), (19.4, 28.7),
+      (6.4, 48.0), (6.4, 48.9), (6.4, 49.8), (6.4, 50.7), (6.4, 51.6), (6.4, 52.5)]),
+    # BAT from the charger's BAT bar (two vias between C26 and C29) to the battery connector J4.1 on B.Cu: east under
+    # U2's BAT capacitors, south between the VB copper of Q1 / TP1 and the rectifier column (0.5 mm from both), then
+    # 2 mm down to J4. About 35 mm of outer copper.
+    ('BAT', [('B.Cu', [(20.2, 30.65), (26.4, 30.65)], 2.2),
+             ('B.Cu', [(26.65, 30.65), (26.65, 40.4), (24.7, 42.35)], 1.6),
+             ('B.Cu', [(24.7, 42.35), (24.7, 57.0), (22.5, 59.2)], 2.0),
+             ('B.Cu', [(22.5, 59.2), (22.5, 61.25)], 1.2),
+             ('B.Cu', [(19.13, 30.0), (20.2, 30.0)], 0.6)],
+     [(19.13, 30.0), (19.95, 30.0)]),
+    # VRECT from the two vias under U2's west pins (cell vias, inside U2's escape area where the router lays no
+    # load copper) into Q1's drain area on In2 and B
+    # BTST2 from its cell via under U2 to C14 (south of U2, inside the escape area): on B round the TS and SDA vias
+    # (a 0.45 mm via at C14.1's north edge: Q1's drain copper on In2 / B begins 0.4 mm further south)
+    ('BTST2', [('B.Cu', [(14.5, 31.75), (15.6, 31.75), (16.1, 32.25), (16.1, 34.05), (15.75, 34.4)], 0.15),
+               ('F.Cu', [(15.75, 34.4), (15.56, 34.59)], 0.15)], [(15.75, 34.4, 0.45, 0.2)]),
+    # the gauge's BAT pins (U3 at 28.75, 26.75) down through a via to TP4.1 on In2, past the gauge's GND vias
+    ('BAT', [('F.Cu', [(28.75, 27.74), (28.75, 28.55)], 0.25),
+             ('In2.Cu', [(28.75, 28.55), (28.75, 27.65), (30.9, 27.65)], 0.25)], [(28.75, 28.55, 0.45, 0.2)]),
+    # CC2 from U5.11 (U5 at 16.5, 56.75) east to a via, under U5 on B, up beside J5's A8 to B5: the router found
+    # no way between the VBUS_OUT copper and the CC1 / USB data lines (runs 19, 20)
+    ('CC2', [('F.Cu', [(17.45, 56.0), (18.3, 56.0)], 0.15),
+             ('B.Cu', [(18.3, 56.0), (17.2, 56.0), (15.2, 58.0), (15.2, 59.4)], 0.15),
+             ('F.Cu', [(15.2, 59.4), (15.75, 59.95), (15.75, 60.2)], 0.15)], [(18.3, 56.0, 0.45, 0.2), (15.2, 59.4, 0.45, 0.2)]),
+    ('VRECT', [('B.Cu', [(12.1, 33.8), (12.1, 34.6), (13.6, 36.1)], 0.8),
+               ('In2.Cu', [(12.1, 33.8), (12.1, 34.6), (13.6, 36.1)], 0.8)], []),
+]
