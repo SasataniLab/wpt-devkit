@@ -23,28 +23,31 @@ the end), so running `make_board.py` again would not give the same board.
 | Size | 21.0 × 63.0 mm (21.05 × 63.05 over the edge line) | 45.0 × 68.0 mm, 4 × M2 holes |
 | Layers | 6 | 4 |
 | Stack-up | F signal + parts / In1 GND / In2 signal / In3 power / In4 GND / B signal + parts | F signal + parts / In1 GND / In2 power + signal / B signal |
-| Copper | outer 1 oz; inner 0.5 oz (JLCPCB's default) is enough: BAT 14.0 mΩ, SYS 14.4 mΩ (8.2 and 11.7 with 1 oz inner) | outer 1 oz; inner 0.5 oz: BAT 12.6 mΩ, SYS 8.8 mΩ (the same with 1 oz: their current runs on F and B) |
+| Copper | outer 1 oz; inner 0.5 oz (JLCPCB's default) is enough: BAT copper 18.8 mΩ (U2 to J4, plus the 10 mΩ shunt R46), SYS 14.5 mΩ | outer 1 oz; inner 0.5 oz: BAT 12.6 mΩ, SYS 8.8 mΩ (the same with 1 oz: their current runs on F and B) |
 | Temperature rise at 2.5 A | ≤ 14.5 °C on every track of BAT and SYS that is 1 mm or longer (see below) | ≤ 9.4 °C |
 | Thickness | 1.6 mm | 1.6 mm |
 | Min track / space | 0.15 / 0.15 mm | 0.15 / 0.15 mm |
-| Vias (pad / drill) | 0.5 / 0.25 mm (162), 0.45 / 0.2 mm (22), 0.6 / 0.3 mm (2) | 0.6 / 0.3 mm (201), 0.45 / 0.2 mm (28) |
+| Vias (pad / drill) | 0.5 / 0.25 mm (169), 0.45 / 0.2 mm (30), 0.6 / 0.3 mm (2) | 0.6 / 0.3 mm (201), 0.45 / 0.2 mm (28) |
 | Min drill | 0.2 mm (via); annular ring 0.125 mm | 0.2 mm (via); annular ring 0.125 mm |
 | Other holes | J5 shell 0.6 × 1.4 / 0.6 × 1.7 mm slots (plated), J4 and coil pads 0.75 / 1.0 mm, J5 pegs 0.65 mm (NPTH) | the same, plus the test-point holes 1.0 mm and 4 × 2.2 mm NPTH mounting holes |
 | Vias | all tented on both sides, so also the ones under the XIAO (its underside has bare pads). Checked in the mask Gerbers: 0 openings at vias | the same |
-| Assembly | **double-sided**: 25 parts on top, 85 on the bottom, among them the charger U2 (QFN, 0.4 mm pitch), L1 and Q1 | one side: 124 parts on top |
+| Assembly | **double-sided**: 29 parts on top, 86 on the bottom, among them the charger U2 (QFN, 0.4 mm pitch), L1 and Q1 | one side: 124 parts on top |
 | Through-hole parts | J4 (JST PH), the shell legs of J5 (USB-C) | J4, J5 legs, test points TP1–TP14 |
 
 Surface finish: ENIG is suggested, for the flat pads of U2 (QFN, 0.4 mm pitch) and of the XIAO module.
-No impedance control is needed. JLCPCB fills and caps vias by default on 6 layers. The compact board has two vias in a pad: J5's A9/B4 VBUS pad
-(at (7.0, 31.4) and (7.47, 31.4), 0.45 / 0.2 mm), which need that filling and capping. Another fab must be asked for
-filled and capped vias (POFV / VIPPO).
+No impedance control is needed. JLCPCB fills and caps vias by default on 6 layers. The compact board has 16 vias
+inside surface-mount pads, which need that filling and capping: J5's A9/B4 VBUS pad (7.0 / 7.47, 31.4); R45 pad 1
+(12.95 / 13.45, 43.2) and pad 2 (10.25, 42.6); U8's exposed pad, which is also D4's GND pad on B (6.3, 53.1 / 54.1);
+Q1's drain (16.9 / 17.6, 37.15); D7, C8 and C42 on VRECT; D12 on COILX_B; and R1–R3 / D13, D23, D33 on ACX, ACY,
+ACZ (14.25, 45.04 / 51.54 / 58.04). Another fab must be asked for filled and capped vias (POFV / VIPPO).
 
 ### BAT and SYS with 0.5 oz inner copper
 
 Solved by `python3 tools/copper_res.py <board> --inner 0.0175` on a 0.05 mm grid of the copper as drawn, pours
 included. On the compact board the BAT and SYS trunks run on In3, so they got copper pours along them
 (`tools/power_pours.py compact`: a 6 mm band for BAT, 3.2 mm for SYS, which fill only the free room) and wider
-tracks on B at U2's SYS pin. Before that, BAT was 24.2 mΩ and SYS 16.0 mΩ with 0.5 oz inner copper.
+tracks on B at U2's SYS pin. Before that, BAT was 24.2 mΩ and SYS 16.0 mΩ with 0.5 oz inner copper. Since the current monitor (2026-12-23) the
+BAT figure is the copper from U2 to R46 (18.0 mΩ) plus R46 to J4 (0.8 mΩ); R46 itself adds 10 mΩ.
 
 Temperature rise: IPC-2221, I = k · ΔT^0.44 · A^0.725 (A in mil²), with k = 0.048 on every layer, for the current
 the solution puts through each track. IPC-2221's inner-layer k = 0.024 is much more pessimistic. IPC-2152 found that
@@ -79,6 +82,9 @@ unchanged.
 
 - Q3–Q5 are AO3400A now (C20917, Basic), in place of DMN2041L-7 (2 in stock at JLCPCB). Same SOT-23 footprint and
   1 G, 2 S, 3 D pins; 30 V, VGS(th) 1.45 V max, 48 mΩ max at 2.5 V.
+- Current monitor (compact only, 2026-12-23): U8 INA3221AIRGVR (C181255, 2,564 in stock), R45 ERJ-8CWFR020V
+  (C713435, 24,015), R46 ERJ-8CWFR010V (C409086, 18,285), all Extended. R45 and R46 sit on KiCad's standard
+  R_1206 land; it has not been compared with Panasonic's recommended land for ERJ-8CW.
 - Stock on 2026-12-23 (JLCPCB, 5 assembled boards): every part has enough. Thin: Q1 DMP10H400SE (84), D7 SMAJ18A
   (373); L1/L2 74438356010 shows exactly 1,000 with no LCSC record, check on the JLCPCB page.
 - J4 is a 2-pin JST B2B-PH-K-S (C131337) for the 2-wire DTP605068(PHR) pack: pin 1 = + (silk "+"). JP1 is a
@@ -108,7 +114,7 @@ unchanged.
 - Each copper layer is drawn from its Gerber at 10 µm per pixel and compared with the same layer drawn from the
   board (pads, tracks, vias, filled zones). Where they differ, the difference is only pixels along the edges.
   No difference is wider than 40 µm on any layer of either board.
-- Drill: 204 holes in the files and 204 on the compact board, 261 and 261 on dev. Every hole of the board is in the
+- Drill: 215 holes in the files and 215 on the compact board, 261 and 261 on dev. Every hole of the board is in the
   files, at the same place and size.
 - DRC of both boards, all severities, with schematic parity: 0 violations, 0 unconnected, 0 parity issues
   (`out/drc_<v>.rpt`).
@@ -146,6 +152,12 @@ compact (also in `boards/compact/result.json`, `hand_edits`, and `docs/rx-node/l
 - VBUS_OUT (`tools/vbus_out.py`, 2026-12-23): the 0.25 mm run from U5 to J5 replaced by a pour on In2 (at least
   1 mm wide), two vias at U5 (13.25, 36.45 / 37.15) and two in J5's A9/B4 pad; CC1 on In3 0.08 mm east under that
   pad; the In2 SYS branch to (8.10, 35.21) removed (that via is on the F SYS trunk). 72 → 4.7 mΩ (17.5 µm inner).
+- Current monitor (`tools/current_monitor.py`, then `tools/current_monitor_route.py`, 2026-12-23, not yet reviewed):
+  U8 INA3221 on F at (6.3, 53.6) with C43; R45 20 mΩ on F at (11.66, 42.75) between +5V and +5V_USB (U5's
+  supply); R46 10 mΩ on F at (9.65, 46.8) between J4 pin 1 (BAT_PACK) and BAT, fed by a 1 mm F strap from J4 and
+  vias into the In3 BAT trunk; Kelvin lines 0.15 mm from the shunt pads to U8; TP4 is now BAT_PACK and TP5
+  +5V_USB. Three vias in R45's pads and two in U8's exposed pad. SDA and SCL laid by `tools/grid_route.py`:
+  SCL down the west edge on In2, SDA down the east edge on In2 (Freerouting did not finish SDA).
 
 dev (also in `boards/dev/result.json`, `hand_edits`, and `docs/rx-node/layout_dev.md`):
 

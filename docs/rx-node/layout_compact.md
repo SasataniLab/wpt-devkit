@@ -84,6 +84,27 @@ These are recorded in `boards/compact/result.json` (`hand_edits`). A rerun of `m
   on the F SYS trunk too, so the branch only doubled it; SYS from U2 to U7 goes from 42.1 to 47.9 mΩ, 24 mV at
   0.5 A). Room for the pad vias: CC1 on In3 under the pad moved from x 7.84 to 7.92. The old 0.25 mm route from the
   A9/B4 pad round the west of J5 stays: it ties the A4/B9 pad (and TP6) in.
+- Current monitor (`tools/current_monitor.py`, then `tools/current_monitor_route.py`, 2026-12-23, not yet
+  reviewed; the schematic, design_spec §3.9 and bringup §7 describe the circuit):
+  - U8 (INA3221) on F at (6.3, 53.6), west of the J4 housing, over D4 on B; C43 (100 nF on VS) at (3.0, 55.65).
+    Two GND vias in U8's exposed pad, which is also D4's GND pad on B. VS and VPU from the +3V3 via north of U8.
+  - R45 (20 mΩ) on F at (11.66, 42.75), 180°. The +5V feed on In3 now ends in two vias in R45 pad 1
+    (12.95 / 13.45, 43.2); pad 2 is +5V_USB and feeds U5 through the old F loop (U5 pins 1, 2 and EN pin 4).
+  - R46 (10 mΩ) on F at (9.65, 46.8), −90°, just east of the J4 housing. J4 pin 1 (BAT_PACK) reaches pad 1 by a
+    1 mm F strap; pad 2 goes down two vias at (8.35, 49.35 / 49.9) into the In3 BAT trunk, which was re-ended: 1.8 mm
+    from the north to y 42.3, a 0.6 mm neck past the Q1_G via, 1.8 mm again to the R46 vias. TP4 is BAT_PACK, TP5
+    +5V_USB.
+  - Kelvin lines 0.15 mm, each from the far end of its shunt pad. Seen from U8, IN+ lies west of IN− on both
+    channels, so the channel-1 pair splits round the Q1_G via on In2: IN+1 east of it, IN−1 round the west. IN+1
+    taps the via in R45 pad 1, so its barrel (about 0.2 mΩ of the 20 mΩ) is inside the measurement: about 1 % high
+    on channel 1, inside the shunt's own tolerance. The channel-2 lines run on F, IN+2 round the west of R46.
+  - SDA and SCL by `tools/grid_route.py` (A* on a 0.05 mm grid, 0/45/90, the DRC clearances, no pour cut).
+    Freerouting finished SCL but not SDA. SCL: In2 down the west edge (x 0.4) to a via south of U8, 54 mm, 1 via.
+    SDA: from the SDA track at the XIAO along F, In2 down the east edge (x 20.34), F into U8 pin 7, 69 mm, 2 vias.
+    The jog near (16, 4.3) on F is forced by a GND via and VRECT_SENSE. The west edge holds one track; the middle of
+    the board is closed on In2 by the VBUS_OUT pour and the XIAO_BAT / CC / USB_FAULT bundle, on In3 by the BAT
+    and SYS pours. Both lines run on In2 under the In1 GND plane, 0.5 mm from all HV copper. At 100–400 kHz the
+    length (some 10 pF more on SDA, a 0.15 mm line between planes) is harmless with the 4.7 kΩ pull-ups.
 
 ## DC resistance of the load paths
 
@@ -144,3 +165,21 @@ A9/B4 pad (4.7 mΩ) takes most of the current and the A4/B9 pad, reached only th
 west of J5 (42 mΩ), about a tenth (some 0.15 A at 1.5 A). The VRECT run to U2 pins 8/9 is 0.25 mm on In2, but those
 pins are VAC2/VAC1, the charger's input-sense pins, with next to no current; the load current enters at VBUS,
 pins 2/3. The +5V path keeps a 0.3 mm, 1.2 mm long stub on In3 at U4 pin 6 (0.95 A in the solution).
+
+After the current monitor (2026-12-23), `tools/copper_res.py --inner 0.0175`:
+
+| Path | Current | Copper now | Shunt | Copper before | Hottest track of 1 mm or more (IPC-2221, k 0.048) |
+|---|---|---|---|---|---|
+| BAT, U2 pins 22/23 to R46 pad 2 | 2.5 A | 18.0 mΩ | | 15.0 mΩ (to J4) | 14.5 °C, 0.6 mm BAT bar on B; 10.6 °C, 1.8 mm In3 into the R46 vias |
+| BAT_PACK, R46 pad 1 to J4 pin 1 | 2.5 A | 0.8 mΩ | R46 10 mΩ | | 10.0 °C, the 1 mm F strap |
+| +5V, U4 to R45 pad 1 | 1.5 A | 12.5 mΩ | | 19.5 mΩ (to U5) | 28 °C, the same 0.3 mm stub at U4 pin 6 |
+| +5V_USB, R45 pad 2 to U5 pins 1/2 | 1.5 A | 4.6 mΩ | R45 20 mΩ | | 3.4 °C, 1 mm on F |
+| SYS, U2 pin 25 to U4 / L2 | 2.5 A | 14.5 mΩ | | 14.5 mΩ | 12.1 °C, 1.8 mm SYS trunk on In3 |
+| VBUS_OUT, U5 to J5 | 1.5 A | 4.7 mΩ | | 4.7 mΩ | 7.7 °C |
+| VRECT, Q1 drain to U2 pins 2/3 | 2 A | 18.8 mΩ | | 18.8 mΩ | |
+
+BAT from U2 to the cell: 18.8 mΩ of copper (3.8 mΩ more than before, from the 0.6 mm neck of the In3 trunk past the
+Q1_G via) and 10 mΩ in R46: 72 mV at 2.5 A, 29 mV at 1 A. +5V from U4 to U5: 17.1 mΩ of copper (2.4 mΩ less) and
+20 mΩ in R45: 56 mV at 1.5 A, so U5 gets about 5.04 V. The shunts dissipate 63 mW (R46, 2.5 A) and 45 mW (R45,
+1.5 A), rated 1 W.
+

@@ -1,11 +1,11 @@
-F.Cu     gerber   287.1 mm2  board   286.5 mm2  differ 1.68 mm2 (0.59 %, edge pixels), wider than 40 um: 0.000 mm2
-In1.Cu   gerber  1097.3 mm2  board  1094.7 mm2  differ 2.87 mm2 (0.26 %, edge pixels), wider than 40 um: 0.000 mm2
-In2.Cu   gerber   199.3 mm2  board   198.7 mm2  differ 1.67 mm2 (0.84 %, edge pixels), wider than 40 um: 0.000 mm2
-In3.Cu   gerber   439.7 mm2  board   439.1 mm2  differ 1.20 mm2 (0.27 %, edge pixels), wider than 40 um: 0.000 mm2
-In4.Cu   gerber  1097.3 mm2  board  1094.7 mm2  differ 2.87 mm2 (0.26 %, edge pixels), wider than 40 um: 0.000 mm2
-B.Cu     gerber   402.1 mm2  board   401.4 mm2  differ 2.48 mm2 (0.62 %, edge pixels), wider than 40 um: 0.143 mm2
-F.Mask   gerber   153.2 mm2 drawn
+F.Cu     gerber   312.5 mm2  board   311.7 mm2  differ 1.96 mm2 (0.63 %, edge pixels), wider than 40 um: 0.000 mm2
+In1.Cu   gerber  1094.7 mm2  board  1091.9 mm2  differ 3.05 mm2 (0.28 %, edge pixels), wider than 40 um: 0.000 mm2
+In2.Cu   gerber   221.3 mm2  board   220.5 mm2  differ 2.03 mm2 (0.92 %, edge pixels), wider than 40 um: 0.000 mm2
+In3.Cu   gerber   445.5 mm2  board   444.8 mm2  differ 1.27 mm2 (0.29 %, edge pixels), wider than 40 um: 0.000 mm2
+In4.Cu   gerber  1094.7 mm2  board  1091.9 mm2  differ 3.05 mm2 (0.28 %, edge pixels), wider than 40 um: 0.000 mm2
+B.Cu     gerber   404.0 mm2  board   403.3 mm2  differ 2.54 mm2 (0.63 %, edge pixels), wider than 40 um: 0.143 mm2
+F.Mask   gerber   171.9 mm2 drawn
 B.Mask   gerber   231.2 mm2 drawn
 Edge.Cuts gerber     9.5 mm2 drawn
-drill: 204 holes in the files, 204 on the board, 0 of the board not found in the files
+drill: 215 holes in the files, 215 on the board, 0 of the board not found in the files
 largest copper difference wider than 40 um: 0.143 mm2

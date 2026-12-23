@@ -15,8 +15,8 @@ back. On the compact board most test points are bare 1 mm pads without labels; u
 | VB | TP1 | TP1 (B, 7.50, 60.75) | rectified coil output; 39–51 V open circuit at full field [calc], ≤ 93.6 V while D4 clamps [DS] |
 | VRECT | TP2 | TP2 (F, 20.10, 28.00) | charger input; OV cut at 16.07 V typ (15.65–16.51) [calc] |
 | SYS | TP3 | TP3 (B, 1.50, 46.50) | 3.5 V (SYSMIN) with no battery; battery + ~0.1 V with one [DS] |
-| BAT | TP4 | TP4 (B, 3.75, 49.00) | about 2.5 V with no battery and charging off [DS] |
-| +5V | TP5 | TP5 (B, 1.50, 48.75) | 5.1 V (TPS61235P, fixed) [DS] |
+| BAT | TP4 | R46 pin 2 (F, 9.65, 48.26); TP4 (B, 3.75, 49.00) is BAT_PACK, the cell side of R46 | about 2.5 V with no battery and charging off [DS]; BAT_PACK is the cell voltage, 0 V with no battery |
+| +5V | TP5 | R45 pin 1 (F, 13.12, 42.75); TP5 (B, 1.50, 48.75) is +5V_USB, U5's supply after R45 | 5.1 V (TPS61235P, fixed) [DS]; +5V_USB is lower by I × 20 mΩ |
 | VBUS_OUT | TP6 | TP6 (B, 3.75, 51.25) | 0 V with nothing plugged in; 5.1 V into a USB-C sink [DS] |
 | EN_G | TP7 | TP7 (B, 1.25, 51.00) | 5.0–5.5 V while receiving (D6 clamp), 0 V when cut [est] |
 | +3V3 | TP8 | TP8 (B, 3.50, 53.50) | 3.3 V (XIAO's regulator) |
@@ -51,7 +51,8 @@ Supply into TP2 (VRECT) and TP12 (GND), current limit 100 mA, starting at 0 V.
   - +3V3 3.3 V; XIAO powered from SYS through U7.
   - VBUS_OUT 0 V. TPS25821 switches on only when a USB-C sink is attached [DS].
   - The supply current depends on the XIAO's firmware; tens of mA at 12 V [est].
-- With the XIAO running: read the charger over I2C (address 0x6B) and the gauge (0x36). Read VBUS from the
+- With the XIAO running: read the charger over I2C (address 0x6B), the gauge (0x36) and, on the compact board,
+  the current monitor (0x40, §7). Read VBUS from the
   charger's ADC and VRECT_SENSE from the XIAO's ADC. They should agree within a few percent.
 
 ## 2. Overvoltage cut (U1, TPS3701)
@@ -139,3 +140,38 @@ Only after steps 1–5 pass.
 - REJECT with field: D2 high. EN_G goes to 0 V, VRECT falls, and VB rises to the open-circuit voltage. VB must
   stay below the 64.4 V breakdown of D4 at the field level used [DS].
 - OV with field: raise the field until VRECT reaches about 16 V. The cut and the return should match step 3.
+
+## 7. Current monitor (compact board only)
+
+U8 (INA3221, I2C address 0x40) logs two currents and two voltages. The dev board does not have it: its TP4 is BAT
+and its TP5 is +5V.
+
+| Channel | Shunt | IN+ / IN− | Current positive when | Bus voltage (at IN−) | 1 LSB | Offset (max) |
+|---|---|---|---|---|---|---|
+| 1 | R45 20 mΩ | +5V / +5V_USB | current flows to the USB-C output (U5) | +5V_USB, U5's supply | 2 mA | ±4 mA |
+| 2 | R46 10 mΩ | BAT_PACK / BAT | the battery discharges; negative while it charges | BAT, the charger side | 4 mA | ±8 mA |
+| 3 | not used | open / GND | | | | |
+
+- Registers [DS]: configuration 00h (reset 7127h); shunt voltage 01h / 03h / 05h and bus voltage 02h / 04h / 06h for
+  channels 1 / 2 / 3; manufacturer ID FEh = 5449h ("TI"), die ID FFh = 3220h. Read these two IDs first.
+- Write 00h = 6127h: channel 3 off (CH3en = 0), the rest as after reset (average of 1, 1.1 ms conversions,
+  shunt and bus continuous). For a quieter log, raise AVG (bits 11–9) instead of averaging in firmware.
+- Shunt registers: 16-bit two's complement, the value in bits 15–3. Shift right by 3 (keeping the sign), then
+  × 40 µV. Current = that / R: channel 1 = n × 2 mA, channel 2 = n × 4 mA. Bus registers: bits 15–3 as well,
+  n × 8 mV.
+- Accuracy: the offset (±80 µV, ±4 mA / ±8 mA) dominates at small currents; the 1 % of the shunts and the 0.25 %
+  gain error at large ones. Currents under a few mA read as noise, as intended. Zero the offset in firmware if
+  needed: read with no load (USB unplugged; battery with charging off and the XIAO on the bench supply).
+- What is not on U8: the rectified side. VRECT and VB are read by the XIAO's ADC (VRECT_SENSE, VB_SENSE); the
+  input current (IBUS), VBUS, VBAT and VSYS by the BQ25798's own ADC (enable it in its ADC control register; see
+  its data sheet for the register map). The BQ25798 also reports IBAT; it should agree with channel 2 to within
+  their offsets.
+- Check: with a pack on J4 and the bench supply off, an electronic load on the USB-C output at 0.5 A. Channel 1
+  about +0.5 A; channel 2 about +(5.1 V × 0.5 A) / (cell voltage × boost efficiency), roughly +0.8 A at 3.7 V
+  [calc]. Then supply VRECT, enable charging at 250 mA with the USB load off: channel 2 about −250 mA (the charger
+  regulates the battery current itself; the XIAO's draw comes from VRECT through SYS).
+- Voltage between the meter points: R46 pin 1 (BAT_PACK) to pin 2 (BAT) is I × 10 mΩ, 25 mV at 2.5 A; R45 pin 1
+  to pin 2 is I × 20 mΩ, 30 mV at 1.5 A.
+- The charger senses the battery at BAT, not at the cell: while charging at 1 A the cell sits about 11 mV under
+  BAT (R46 and its copper). The error is on the safe side and goes away as the charge current tapers.
+

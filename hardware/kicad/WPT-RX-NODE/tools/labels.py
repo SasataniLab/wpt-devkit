@@ -120,7 +120,7 @@ def main(path):
     put('OUT 5V 1.5A', near(jb.GetCenter().x / MM, jb.GetCenter().y / MM, rmax=9.0), size=0.8, owner=('J5',))
     j4 = b.FindFootprintByReference('J4')
     for pd in j4.Pads():                       # 2-pin battery header: "+" at the BAT pin, "-" at the GND pin
-        t = '+' if pd.GetNetname() == '/BAT' else '-'
+        t = '+' if pd.GetNetname() in ('/BAT', '/BAT_PACK') else '-'
         x, y = pad_xy(j4, pd.GetNumber())
         put(t, near(x, y, rmax=5.0), size=0.8, owner=('J4',), sides='F' if j4.GetSide() == 0 else 'B')
     put(name, near((edge[0] + edge[2]) / 2, (edge[1] + edge[3]) / 2, rmax=30.0), size=0.8, sides='BF')

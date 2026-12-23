@@ -661,6 +661,10 @@
       },
       {
         "netclass": "Power",
+        "pattern": "/BAT_PACK"
+      },
+      {
+        "netclass": "Power",
         "pattern": "/SW1"
       },
       {
@@ -674,6 +678,10 @@
       {
         "netclass": "Power",
         "pattern": "/+5V"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "/+5V_USB"
       },
       {
         "netclass": "Power",

@@ -14,6 +14,9 @@
 | U3 残量計 | MAX17048G+T10 | Analog Devices | TDFN-8、2 × 2、露出パッド / `Package_DFN_QFN:TDFN-8-1EP_2x2mm_P0.5mm_EP0.8x1.2mm` |
 | U7 理想ダイオード | LM66100DCKR | Texas Instruments | SC-70-6 / `Package_TO_SOT_SMD:SOT-363_SC-70-6` |
 | U1 過電圧比較器 | TPS3701DDCR(代替 TLV6710DDCR、そのまま置換可) | Texas Instruments | SOT-23-6 / `Package_TO_SOT_SMD:TSOT-23-6` |
+| U8 電流モニタ(小型版だけ) | INA3221AIRGVR | Texas Instruments | VQFN-16、4 × 4、露出パッド / `Package_DFN_QFN:Texas_RGV0016A_VQFN-16-1EP_4x4mm_P0.65mm_EP2.1x2.1mm` |
+| R45 USB のシャント 20 mΩ(小型版だけ) | ERJ-8CWFR020V | Panasonic | 1206、1 % 1 W / `Resistor_SMD:R_1206_3216Metric` ［未確認: ERJ-8CW のランドは Panasonic の推奨と未照合］ |
+| R46 電池のシャント 10 mΩ(小型版だけ) | ERJ-8CWFR010V | Panasonic | 同上 |
 | U6 無線マイコン | 102010448(XIAO nRF52840) | Seeed Technology | 自作 `WPT_RX:XIAO_nRF52840_SMD` |
 | Q1 受電スイッチ | DMP10H400SE-13 | Diodes Inc. | SOT-223 / `Package_TO_SOT_SMD:SOT-223-3_TabPin2`(§2.3) |
 | Q2 | BSS123 | onsemi | SOT-23 |
@@ -160,6 +163,15 @@
 - 1 µF 25 V 0603(C1608X7R1E105K080AB): 5 V で −7 %(0402 の 1 µF は 5 V で −60 %)。
 - 22 µF 10 V 0805(C2012X5R1A226M125AB): 4–5 V で 60–68 % 減り、7–9 µF しか残らない。
 
+### 2.15 INA3221 とシャント(§3.9、小型版だけ)
+
+- ピン: 1 IN−3、2 IN+3、3 GND、4 VS、5 A0、6 SCL、7 SDA、8 WARNING、9 CRITICAL、10 PV、11 IN−1、12 IN+1、13 TC、14 IN−2、15 IN+2、16 VPU、露出パッド(KiCad のパッド 17)[DS SBOS576]。
+- 入力: 同相 0–26 V(VS と無関係)、シャント電圧 ±163.84 mV。1 LSB はシャント 40 µV、バス 8 mV。オフセット最大 ±80 µV、利得誤差最大 0.25 %。IN− の入力電流は 10 µA ‖ 670 kΩ(バス電圧の測定)、パワーダウン中の漏れは最大 0.5 µA。入力の範囲は VS と無関係で、VS が切れていても入力に電圧があってよい [DS]。
+- A0 = GND で 7 ビットアドレス 0x40。I2C の 0x36(MAX17048)、0x6B(BQ25798)と重ならない。
+- 未使用チャンネル: データシートは PV を使う場合について、未使用の IN− を使用中のチャンネルへつなぎ、IN+ を開放とする。PV を使わないので IN−3 は GND、IN+3 は開放。ファームが設定レジスタ(00h)の CH3en を 0 にする。
+- WARNING、CRITICAL、PV、TC はオープンドレインの出力で、使わないので未接続。VPU は PV 用のプルアップ電源で、PV を使わないので `+3V3` へ。
+- シャント: Panasonic ERJ-8CW(1206、1 W、1 %)の 20 mΩ と 10 mΩ。1.5 A で 45 mW、2.5 A で 63 mW。JLCPCB の在庫(2026-12-23): C713435 が 24,015、C409086 が 18,285、INA3221AIRGVR(C181255)が 2,564。
+
 ## 3. 仕様からの変更と疑問点(レビュー用)
 
 | # | 内容 | 扱い |
@@ -203,6 +215,7 @@
 | 37 | U1 の TLV6710DDCR が在庫 0(`stock.md`) | TPS3701DDCR に替えた(§2.6、ピンと極性は同じ) |
 | 38 | U4 の TPS61022RWUR が在庫 0(`stock.md`) | TPS61235PRWLR(5.1 V 固定)に替えた(§2.9)。帰還の分圧 R32、R33、C31 を削除、INACT を TP14 へ |
 | 39 | USB の表示が 1.5 A 固定だと、小さい電池でも相手が 1.5 A まで取れる | U5 の CHG を XIAO D10 へ、R44 100 kΩ で GND。既定 500 mA、ファームで 1.5 A。TP11 は R44 に置き換え(R44 の 1 番が D10 の測定点) |
+| 40 | 電池の入出力と USB の消費をロガーとして記録したい(小型版) | INA3221(U8)と 20 mΩ(R45、+5V → +5V_USB)、10 mΩ(R46、J4 の + → BAT)を追加。BATP と MAX17048 は BAT(充電 IC 側)のままで、充電中は電池端子の電圧を I·R だけ高く見る(安全側)。VRECT は 26 V を超えうるので INA3221 にはつながない。開発ボードは追加前の回路図で固定 |
 
 ## 4. ピンと接続(回路図から自動生成)
 
@@ -317,10 +330,10 @@
 
 | pin | name | net |
 |---|---|---|
-| 1 | IN | +5V |
-| 2 | IN | +5V |
+| 1 | IN | +5V_USB |
+| 2 | IN | +5V_USB |
 | 3 | CHG | USB_CHG_1A5 |
-| 4 | EN | +5V |
+| 4 | EN | +5V_USB |
 | 5 | /FAULT | USB_FAULT |
 | 6 | /SINK | not connected |
 | 7 | POL | not connected |
@@ -362,5 +375,27 @@
 | 4 | NC | not connected |
 | 5 | ST | GND |
 | 6 | VOUT | XIAO_BAT |
+
+#### U8 INA3221
+
+| pin | name | net |
+|---|---|---|
+| 1 | IN-3 | GND |
+| 2 | IN+3 | not connected |
+| 3 | GND | GND |
+| 4 | VS | +3V3 |
+| 5 | A0 | GND |
+| 6 | SCL | SCL |
+| 7 | SDA | SDA |
+| 8 | WARNING | not connected |
+| 9 | CRITICAL | not connected |
+| 10 | PV | not connected |
+| 11 | IN-1 | +5V_USB |
+| 12 | IN+1 | +5V |
+| 13 | TC | not connected |
+| 14 | IN-2 | BAT |
+| 15 | IN+2 | BAT_PACK |
+| 16 | VPU | +3V3 |
+| 17 | EP | GND |
 
 <!-- /pin tables -->

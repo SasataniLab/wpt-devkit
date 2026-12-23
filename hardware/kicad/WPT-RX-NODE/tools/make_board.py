@@ -56,7 +56,7 @@ HVSIG = ['VB_DIV', 'Q1_G', 'Q2_D']
 # the 0.5 mm of the 100 V nets to every other class, spelled out for Freerouting (run c5: with only the classes'
 # own clearance it kept 0.15 mm between HV pads on B and signal tracks)
 HV_APART = [(a, c, 0.5) for a in ('HV', 'HVSIG') for c in ('kicad_default', 'Power')]
-POWER = ['VRECT', 'PMID', 'SYS', 'BAT', 'SW1', 'SW2', 'SW_B', '+5V', 'VBUS_OUT', 'XIAO_BAT']
+POWER = ['VRECT', 'PMID', 'SYS', 'BAT', 'BAT_PACK', 'SW1', 'SW2', 'SW_B', '+5V', '+5V_USB', 'VBUS_OUT', 'XIAO_BAT']
 
 
 def bare(net):
@@ -460,6 +460,9 @@ def write_project(dirn, base, cfg):
             s['filename'] = base + '.kicad_sch'
     json.dump(d, open(os.path.join(dirn, base + '.kicad_pro'), 'w'), indent=2)
     open(os.path.join(dirn, base + '.kicad_dru'), 'w').write(DRU % {'cl': cfg['clearance']})
+    if cfg.get('sch_frozen'):
+        # this variant keeps the schematic it was laid out from (dev: without the current monitor of 2026-12-23)
+        return
     sch = open(os.path.join(PROJ, 'WPT-RX-NODE.kicad_sch')).read()
     # the variant's own schematic: footprints that this variant replaces (dev: test points as wire loops, which are
     # bought parts and so go into its bill of materials)

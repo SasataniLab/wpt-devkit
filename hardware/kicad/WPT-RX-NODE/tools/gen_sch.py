@@ -140,7 +140,8 @@ two('r10k', 'R29', '+3V3', 'CHG_INT')
 two('r4k7', 'R30', '+3V3', 'SDA')
 two('r4k7', 'R31', '+3V3', 'SCL')
 two('r1m', 'R43', '+3V3', 'GND', note='holds +3V3, I2C and the pull-up nets at 0 V when no XIAO is fitted')
-part('batt_conn', 'J4', {'1': 'BAT', '2': 'GND'})
+part('batt_conn', 'J4', {'1': 'BAT_PACK', '2': 'GND'})
+two('rs10m', 'R46', 'BAT_PACK', 'BAT', note='battery shunt at J4 pin 1: discharge reads positive on channel 2 of U8, charge negative')
 part('max17048', 'U3', P['max17048']['pins'](vdd='BAT', cell='BAT', gnd='GND', sda='SDA', scl='SCL', alrt='GAUGE_ALRT', qstrt='GND', ctg='GND'))
 two('c100n', 'C29', 'BAT', 'GND')
 
@@ -158,7 +159,8 @@ two('c100u_6v3', 'C35', '+5V', 'GND', note='bulk at IN of U5 (TPS25821 data shee
 two('r1m', 'R34', 'SYS', 'BOOST_EN')
 part('q4', 'Q5', P['q4']['pins'](g='BOOST_OFF', s='GND', d='BOOST_EN'))
 two('r100k', 'R35', 'BOOST_OFF', 'GND')
-part('tps25821', 'U5', {'1': '+5V', '2': '+5V', '4': '+5V', '3': 'USB_CHG_1A5', '8': 'USB_REF', '12': 'VBUS_OUT', '9': 'CC1', '11': 'CC2',
+two('rs20m', 'R45', '+5V', '+5V_USB', note='USB output shunt between the boost output and IN of U5: channel 1 of U8')
+part('tps25821', 'U5', {'1': '+5V_USB', '2': '+5V_USB', '4': '+5V_USB', '3': 'USB_CHG_1A5', '8': 'USB_REF', '12': 'VBUS_OUT', '9': 'CC1', '11': 'CC2',
                         '5': 'USB_FAULT', '6': 'NC', '7': 'NC', '10': 'GND', '13': 'GND'})
 two('c100n', 'C36', '+5V', 'GND', note='0.1 uF at IN of U5')
 two('r100k_05', 'R36', 'USB_REF', 'GND')
@@ -169,6 +171,17 @@ part('usbc', 'J5', {'A1': 'GND', 'A12': 'GND', 'B1': 'GND', 'B12': 'GND', 'A4': 
                     'A5': 'CC1', 'B5': 'CC2', 'A6': 'USB_DP', 'B6': 'USB_DP', 'A7': 'USB_DM', 'B7': 'USB_DM', 'A8': 'NC', 'B8': 'NC', 'SH': 'GND'},
      value='OUT 5V 1.5A')
 two('r0_0402', 'R38', 'USB_DP', 'USB_DM', note='D+ shorted to D- at the receptacle: dedicated charging port')
+
+# current monitor (logger), I2C address 0x40 (A0 to GND); compact board only: dev keeps its schematic of 2026-12-23
+# without U8, R45, R46, C43 (variants.CONFIG['dev']['sch_frozen']).
+# Inputs: channel 1 IN+ boost side, IN- U5 side (bus voltage = the supply of U5; USB current positive); channel 2
+# IN+ pack side, IN- charger side (bus voltage = BAT; discharge positive, charge negative). Kelvin tracks from the
+# shunt pads. Not on VRECT: the inputs stop at 26 V.
+# Channel 3 unused (data sheet SBOS576, power-valid alert: unused IN+ floating; IN- here to GND, as the power-valid output is not used); disable it.
+part('ina3221', 'U8', {'12': '+5V', '11': '+5V_USB', '15': 'BAT_PACK', '14': 'BAT', '2': 'NC', '1': 'GND',
+                       '4': '+3V3', '3': 'GND', '17': 'GND', '5': 'GND', '6': 'SCL', '7': 'SDA', '16': '+3V3',
+                       '8': 'NC', '9': 'NC', '10': 'NC', '13': 'NC'}, note='current monitor, I2C 0x40')
+two('c100n', 'C43', '+3V3', 'GND', note='VS of U8')
 
 # ------------------------------------------------------------------ 6 XIAO
 ns.block('6  XIAO nRF52840 and its supply (LM66100 off while the XIAO USB is plugged)', 590, 20, 230)
@@ -184,7 +197,8 @@ two('c1u_25v', 'C39', 'XIAO_BAT', 'GND', note='output capacitor of U7')
 
 # ------------------------------------------------------------------ 7 test points
 ns.block('7  Test points', 590, 240, 230)
-for i, net in enumerate(('VB', 'VRECT', 'SYS', 'BAT', '+5V', 'VBUS_OUT', 'EN_G', '+3V3', 'QON', 'GAUGE_ALRT', None, 'GND', 'GND', 'BOOST_INACT')):
+# TP4: the pack side of R46 (the cell at J4); TP5: the supply of U5 (after R45)
+for i, net in enumerate(('VB', 'VRECT', 'SYS', 'BAT_PACK', '+5V_USB', 'VBUS_OUT', 'EN_G', '+3V3', 'QON', 'GAUGE_ALRT', None, 'GND', 'GND', 'BOOST_INACT')):
     if net is None:       # TP11 (D10) gave way to R44, whose pad 1 is the probe point
         continue
     part('tp', 'TP%d' % (i + 1), {'1': net}, value=net)

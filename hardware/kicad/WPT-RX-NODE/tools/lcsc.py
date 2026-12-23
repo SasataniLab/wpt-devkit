@@ -62,6 +62,9 @@ LCSC = {
     'TPS25821DSSR': ('C2861545', 'TI TPS25821DSSR', 'Extended', ''),
     'LM66100DCKR': ('C2869734', 'TI LM66100DCKR', 'Extended', ''),
     '74438356010': ('C5366194', 'Wurth 74438356010', 'Extended', ''),
+    'INA3221AIRGVR': ('C181255', 'TI INA3221AIRGVR', 'Extended', '2,564 at JLC on 2026-12-23'),
+    'ERJ-8CWFR020V': ('C713435', 'Panasonic ERJ8CWFR020V', 'Extended', '20 mohm 1 % 1 W 1206; 24,015 at JLC on 2026-12-23'),
+    'ERJ-8CWFR010V': ('C409086', 'Panasonic ERJ8CWFR010V', 'Extended', '10 mohm 1 % 1 W 1206; 18,285 at JLC on 2026-12-23'),
     # connectors
     'B2B-PH-K-S(LF)(SN)': ('C131337', 'JST B2B-PH-K-S(LF)(SN)', 'Extended', 'through-hole: JLCPCB through-hole assembly; 414,443 at JLC on 2026-12-23'),
     'USB4105-GF-A-120': ('C5184243', 'GCT USB4105-GF-A-120', 'Extended', '1.20 mm shell stakes (one GCT land pattern for every stake length); 3,464 at JLC on 2026-12-23, the 0.95 mm USB4105-GF-A only 741 and pre-order'),

@@ -140,3 +140,11 @@ P['tvs_vrect'] = dict(sym='Device:D_Zener', fp='Diode_SMD:D_SMA', value='SMAJ18A
 P['l_chg'] = dict(sym='Device:L', fp='Inductor_SMD:L_Wuerth_MAPI-4020', value='1uH', mfr='Wurth Elektronik', mpn='74438356010',
                   ds='https://www.we-online.com/components/products/datasheet/74438356010.pdf', descr='1 uH, Isat 5.3 A (-10 %), 4.1 x 4.1 x 2.1')
 P['l_boost'] = dict(P['l_chg'])
+
+# ---- current monitor (logger): INA3221, channel 1 the USB output, channel 2 the battery (docs/rx-node/parts.md, section 2.11)
+P['ina3221'] = dict(sym='Power_Management:INA3221', fp='Package_DFN_QFN:Texas_RGV0016A_VQFN-16-1EP_4x4mm_P0.65mm_EP2.1x2.1mm', value='INA3221',
+                    mfr='Texas Instruments', mpn='INA3221AIRGVR', ds='https://www.ti.com/lit/ds/symlink/ina3221.pdf')
+P['rs20m'] = dict(sym='Device:R', fp=R1206, value='20m 1%', mfr='Panasonic', mpn='ERJ-8CWFR020V',
+                  descr='current shunt 20 mohm 1 % 1 W 1206 (75 ppm/K): USB output, channel 1 of U8')
+P['rs10m'] = dict(sym='Device:R', fp=R1206, value='10m 1%', mfr='Panasonic', mpn='ERJ-8CWFR010V',
+                  descr='current shunt 10 mohm 1 % 1 W 1206 (75 ppm/K): battery, channel 2 of U8')

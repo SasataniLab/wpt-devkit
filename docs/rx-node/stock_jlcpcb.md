@@ -10,6 +10,9 @@ for 5 assembled boards (JLCPCB parts API): all have enough; Q1 84, D7 373.
 | U5 | TPS25821DSSR | C2861545 | Extended | 1,061 | |
 | U3 | MAX17048G+T10 | C2682616 | Extended | 34,934 | |
 | U7 | LM66100DCKR | C2869734 | Extended | 27,375 | |
+| U8 | INA3221AIRGVR | C181255 | Extended | 2,564 | compact only; read 2026-12-23 |
+| R45 | ERJ-8CWFR020V (20 mΩ) | C713435 | Extended | 24,015 | compact only; read 2026-12-23 |
+| R46 | ERJ-8CWFR010V (10 mΩ) | C409086 | Extended | 18,285 | compact only; read 2026-12-23 |
 | U1 | TPS3701DDCR | C132788 | Extended | 19,407 | TLV6710DDCR (C2863066) also has 4,771 |
 | Q1 | DMP10H400SE-13 | C156277 | Extended | 84 | Enough for prototypes only. SI7113ADN: 0 |
 | D11-D34 | PMEG10020ELRX | C456130 | Extended | 14,149 | |
