@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/home/t-sasatani/GitHub/wpt-devkit-rx-node/hardware/kicad/WPT-RX-NODE/WPT-RX-NODE.kicad_sch")
-		(date "2026-12-22T23:12:45")
+		(date "2026-12-23T15:16:34")
 		(tool "Eeschema 10.0.9-10.0.9~ubuntu26.04.1")
 		(sheet
 			(number "1")
@@ -2013,7 +2013,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "1b3b3f67-5ac5-476e-b12e-a1c9c141972d")
+			(tstamps "152e9f0e-6d2e-4a4f-9b51-6babcfb5feb7")
 			(units
 				(unit
 					(name "A")
@@ -2085,7 +2085,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "e251c91c-de65-4b07-aa27-8df49d0e6258")
+			(tstamps "b24baff0-1c7b-4f4c-a705-95d60b568bd2")
 			(units
 				(unit
 					(name "A")
@@ -2151,7 +2151,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "b6f94455-d757-438e-b760-5b65a6d1cc8c")
+			(tstamps "4ba5abf0-440f-42fc-9b89-ae8fcd4de58e")
 			(units
 				(unit
 					(name "A")
@@ -2217,7 +2217,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "2f2ebddd-3f18-46f3-a993-7d2c2a9b6f04")
+			(tstamps "d06b115c-eda6-40ac-a05d-fb04c974c7fa")
 			(units
 				(unit
 					(name "A")
@@ -2283,7 +2283,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "3be7b5a9-3c3f-463c-9877-e01faca52924")
+			(tstamps "3ee1a46d-6a0a-4efe-8b11-83d27b60f92d")
 			(units
 				(unit
 					(name "A")
@@ -2355,7 +2355,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "ce653ac1-22d5-4c07-8f16-1e90cc921bfd")
+			(tstamps "c48b7f96-3229-47bb-beca-7ad821d13bba")
 			(units
 				(unit
 					(name "A")
@@ -2427,7 +2427,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "a5edb581-2224-451a-b5ef-13d4263e6139")
+			(tstamps "04896a87-3877-483e-94e3-219bd48307fc")
 			(units
 				(unit
 					(name "A")
@@ -2493,7 +2493,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "c5716100-3c79-49d9-b577-3bcb152c3ab2")
+			(tstamps "109e8a45-e70b-427c-a388-d8288f1c46db")
 			(units
 				(unit
 					(name "A")
@@ -2565,7 +2565,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "6aa3279b-8a59-43c4-899f-0293111d34bb")
+			(tstamps "64358acf-14a0-4171-9251-065fe4095f3b")
 			(units
 				(unit
 					(name "A")
@@ -2637,7 +2637,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "812fd1f8-41ee-4c94-b89d-dec94f5b9be5")
+			(tstamps "35fad646-6fdf-49f6-b400-825499f5c3c4")
 			(units
 				(unit
 					(name "A")
@@ -3242,7 +3242,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "2515caab-4f8f-48d2-95c7-719fde1fc260")
+			(tstamps "16d2c911-3023-4c2d-a8f2-89c3eb568dbf")
 			(units
 				(unit
 					(name "A")
@@ -4264,26 +4264,26 @@
 		)
 		(comp
 			(ref "J4")
-			(value "BATT +/NTC/-")
-			(footprint "Connector_JST:JST_PH_B3B-PH-K_1x03_P2.00mm_Vertical")
+			(value "BATT +/-")
+			(footprint "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical")
 			(datasheet "~")
-			(description "Battery: 1 = BAT+, 2 = NTC (10 k), 3 = BAT-")
+			(description "Battery, 2-wire pack with a PHR-2 plug (DATA POWER DTP605068(PHR)): 1 = BAT+ (red), 2 = BAT- (black); check the pack with a meter")
 			(fields
 				(field
 					(name "Manufacturer") "JST")
 				(field
-					(name "Manufacturer Part Number") "B3B-PH-K-S(LF)(SN)")
+					(name "Manufacturer Part Number") "B2B-PH-K-S(LF)(SN)")
 				(field
-					(name "Footprint") "Connector_JST:JST_PH_B3B-PH-K_1x03_P2.00mm_Vertical")
+					(name "Footprint") "Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical")
 				(field
 					(name "Datasheet") "~")
 				(field
-					(name "Description") "Battery: 1 = BAT+, 2 = NTC (10 k), 3 = BAT-")
+					(name "Description") "Battery, 2-wire pack with a PHR-2 plug (DATA POWER DTP605068(PHR)): 1 = BAT+ (red), 2 = BAT- (black); check the pack with a meter")
 			)
 			(libsource
 				(lib "Connector_Generic")
-				(part "Conn_01x03")
-				(description "Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)")
+				(part "Conn_01x02")
+				(description "Generic connector, single row, 01x02, script generated (kicad-library-utils/schlib/autogen/connector/)")
 			)
 			(property
 				(name "Manufacturer")
@@ -4291,7 +4291,7 @@
 			)
 			(property
 				(name "Manufacturer Part Number")
-				(value "B3B-PH-K-S(LF)(SN)")
+				(value "B2B-PH-K-S(LF)(SN)")
 			)
 			(property
 				(name "Sheetname")
@@ -4324,9 +4324,6 @@
 						(pin
 							(num "2")
 						)
-						(pin
-							(num "3")
-						)
 					)
 				)
 			)
@@ -4341,7 +4338,7 @@
 				(field
 					(name "Manufacturer") "GCT")
 				(field
-					(name "Manufacturer Part Number") "USB4105-GF-A")
+					(name "Manufacturer Part Number") "USB4105-GF-A-120")
 				(field
 					(name "Footprint") "Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal")
 				(field
@@ -4360,7 +4357,7 @@
 			)
 			(property
 				(name "Manufacturer Part Number")
-				(value "USB4105-GF-A")
+				(value "USB4105-GF-A-120")
 			)
 			(property
 				(name "Sheetname")
@@ -4382,7 +4379,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "b1e16153-e237-444c-938a-a8d27a2e1623")
+			(tstamps "c324abb8-9888-47a3-8f2b-90e16c3d0cf0")
 			(units
 				(unit
 					(name "A")
@@ -4445,9 +4442,9 @@
 		(comp
 			(ref "JP1")
 			(value "TS 10k")
-			(footprint "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm")
+			(footprint "Jumper:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm")
 			(datasheet "~")
-			(description "Solder Jumper, 2-pole, open")
+			(description "Solder jumper closed by a copper strip; cut it to open")
 			(fields
 				(field
 					(name "Manufacturer")
@@ -4456,18 +4453,18 @@
 					(name "Manufacturer Part Number")
 				)
 				(field
-					(name "Assembly Note") "close for a battery without thermistor")
+					(name "Assembly Note") "closed: the fixed 10 k stands in for the thermistor (TS 58.9 % of REGN). For a pack with a 10 k NTC: cut JP1, NTC from pad 1 (TS) to BAT-")
 				(field
-					(name "Footprint") "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm")
+					(name "Footprint") "Jumper:SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm")
 				(field
 					(name "Datasheet") "~")
 				(field
-					(name "Description") "Solder Jumper, 2-pole, open")
+					(name "Description") "Solder jumper closed by a copper strip; cut it to open")
 			)
 			(libsource
 				(lib "Jumper")
-				(part "SolderJumper_2_Open")
-				(description "Solder Jumper, 2-pole, open")
+				(part "SolderJumper_2_Bridged")
+				(description "Solder Jumper, 2-pole, closed/bridged")
 			)
 			(property
 				(name "Manufacturer")
@@ -4479,7 +4476,7 @@
 			)
 			(property
 				(name "Assembly Note")
-				(value "close for a battery without thermistor")
+				(value "closed: the fixed 10 k stands in for the thermistor (TS 58.9 % of REGN). For a pack with a 10 k NTC: cut JP1, NTC from pad 1 (TS) to BAT-")
 			)
 			(property
 				(name "Sheetname")
@@ -4498,7 +4495,7 @@
 			)
 			(property
 				(name "ki_fp_filters")
-				(value "SolderJumper*Open*")
+				(value "SolderJumper*Bridged*")
 			)
 			(sheetpath
 				(names "/")
@@ -4713,7 +4710,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "3025ce74-18a0-4a35-9194-8abf13f838a0")
+			(tstamps "9c4ba9b7-99ae-4174-ac2d-148b099e4288")
 			(units
 				(unit
 					(name "A")
@@ -5031,7 +5028,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "91403d2d-329d-43c5-96c6-fecb695d1336")
+			(tstamps "96c3be4d-2636-4d9e-8315-b7b19d2706a6")
 			(units
 				(unit
 					(name "A")
@@ -7185,7 +7182,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "6d57892f-ee90-4d2b-b636-96ac4a79069e")
+			(tstamps "379e9fd5-fec0-417a-9704-beefc491a900")
 			(units
 				(unit
 					(name "A")
@@ -7251,7 +7248,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "ec24caa4-bdf1-498d-af0f-e232b2aa35ad")
+			(tstamps "533076e1-f2be-4412-a00a-ca68b55cd528")
 			(units
 				(unit
 					(name "A")
@@ -7317,7 +7314,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "341628b6-f3c1-4899-b45b-1707f5a050b9")
+			(tstamps "76a8be61-e582-49a7-9f76-eeae39d7c73b")
 			(units
 				(unit
 					(name "A")
@@ -7383,7 +7380,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "bc899f73-d80a-444b-852a-0ff240561450")
+			(tstamps "c1a71278-2f16-4fa2-97f4-96571139d6cd")
 			(units
 				(unit
 					(name "A")
@@ -7455,7 +7452,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "44cb5752-843e-41e1-abf7-7d357378fa32")
+			(tstamps "d7a90bad-54a3-4186-bf3c-3ee06c6b2260")
 			(units
 				(unit
 					(name "A")
@@ -7527,7 +7524,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "ca0e2c6b-c926-4bd1-b576-301ef67ad2a1")
+			(tstamps "e810598b-4d33-4528-8911-03dd3421960a")
 			(units
 				(unit
 					(name "A")
@@ -7671,7 +7668,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7d882416-5948-4e96-9545-323caa26e23b")
+			(tstamps "090bcc09-979c-4b1d-9b37-8e6d4d4a2da9")
 			(units
 				(unit
 					(name "A")
@@ -7886,7 +7883,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "fd3c9bce-8466-4d64-9009-7661dd239ad7")
+			(tstamps "a997fa7f-19f6-4bf9-9cfd-73a2501668a2")
 			(units
 				(unit
 					(name "A")
@@ -7954,7 +7951,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "68f7adcf-a42c-4056-9c60-013b6d83ce76")
+			(tstamps "7988e16c-5f56-473b-a676-da7355b87a71")
 			(units
 				(unit
 					(name "A")
@@ -8022,7 +8019,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "c286be4f-bde5-4926-8256-d26b333f2295")
+			(tstamps "e1567e4d-7dfb-47e9-a0b3-39dd4abbdb16")
 			(units
 				(unit
 					(name "A")
@@ -8090,7 +8087,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "06b1cb1d-c25c-4cf4-88a8-e86d9c58ecd3")
+			(tstamps "c89b77a4-1f83-473f-b624-ae38975dd172")
 			(units
 				(unit
 					(name "A")
@@ -8158,7 +8155,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "d978bef2-7b9c-492b-b694-7be270c0265c")
+			(tstamps "19995528-ecc9-46ac-a13a-fbab3a7dc90f")
 			(units
 				(unit
 					(name "A")
@@ -8226,7 +8223,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "d5db3ad4-0c62-45b2-b0b0-c18f1e780307")
+			(tstamps "9b2e90bc-ee61-40f3-b084-bdf80a500b54")
 			(units
 				(unit
 					(name "A")
@@ -8294,7 +8291,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "de902bcd-38d7-4d89-bea7-e4c912d528bf")
+			(tstamps "6774b6bd-d2fa-4301-b30f-75576e15e801")
 			(units
 				(unit
 					(name "A")
@@ -8362,7 +8359,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "8a76ffca-ec36-4c45-9ff1-348b697af4f3")
+			(tstamps "21bad1f8-c6a5-49c2-9245-f1a755d08b3c")
 			(units
 				(unit
 					(name "A")
@@ -8430,7 +8427,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "3e554703-fd5f-4be9-9099-c593961a0024")
+			(tstamps "58fcfeb3-27ce-48fd-8335-510b080020d1")
 			(units
 				(unit
 					(name "A")
@@ -8498,7 +8495,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "0e1f971b-86e6-4445-9c05-b05ed871675c")
+			(tstamps "21164cf0-d4ec-4a3c-b71a-096068f575c5")
 			(units
 				(unit
 					(name "A")
@@ -8566,7 +8563,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "84833738-349e-4708-b7ce-55e59dcaa24c")
+			(tstamps "7f7de939-4a33-451a-b1ac-c2d42f56139d")
 			(units
 				(unit
 					(name "A")
@@ -8634,7 +8631,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "bc61932c-5f32-446d-b8a9-9e60b0314cb2")
+			(tstamps "2e32ebe0-c51a-4577-8736-ce956af2af1a")
 			(units
 				(unit
 					(name "A")
@@ -8702,7 +8699,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "1009fdfc-b36a-433a-b9fe-3acb3eada01e")
+			(tstamps "df36cec7-71c9-4d14-8a6a-031a2a7a2ccf")
 			(units
 				(unit
 					(name "A")
@@ -8770,7 +8767,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "adffb25d-0f3f-475c-8aa4-1e779b02fbf8")
+			(tstamps "df988414-5400-45cc-9f59-eab317a98840")
 			(units
 				(unit
 					(name "A")
@@ -9034,7 +9031,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "85795ded-1e3a-481d-9817-422ce5a3933d")
+			(tstamps "1285e15a-9bf5-41be-86ce-83e7b3a0cb63")
 			(units
 				(unit
 					(name "A")
@@ -9113,7 +9110,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "1804c01b-8e3e-4eb5-94a0-e6c6280fdf82")
+			(tstamps "cb49b1e7-b172-4121-9ba8-b72d7f4cd63a")
 			(units
 				(unit
 					(name "A")
@@ -9192,7 +9189,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "8e86b9da-e4f2-4095-ac7a-447ec3afd5d1")
+			(tstamps "bbb5298e-c82d-4110-9b2f-3b598aeb140a")
 			(units
 				(unit
 					(name "A")
@@ -9283,7 +9280,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "fa3c0acc-7c1e-4d7a-9598-03f266379ccb")
+			(tstamps "09c2f61b-1747-45ff-8f86-ddcc88936607")
 			(units
 				(unit
 					(name "A")
@@ -9383,7 +9380,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "6e28a93b-6281-4dce-acc0-4f98853add00")
+			(tstamps "a2c54eff-c551-4102-8c68-253df08af9f5")
 			(units
 				(unit
 					(name "A")
@@ -9583,45 +9580,6 @@
 				(pin
 					(num "2")
 					(name "Pin_2")
-					(type "passive")
-				)
-			)
-		)
-		(libpart
-			(lib "Connector_Generic")
-			(part "Conn_01x03")
-			(description "Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)")
-			(footprints
-				(fp "Connector*:*_1x??_*")
-			)
-			(fields
-				(field
-					(name "Reference") "J")
-				(field
-					(name "Value") "Conn_01x03")
-				(field
-					(name "Footprint")
-				)
-				(field
-					(name "Datasheet")
-				)
-				(field
-					(name "Description") "Generic connector, single row, 01x03, script generated (kicad-library-utils/schlib/autogen/connector/)")
-			)
-			(pins
-				(pin
-					(num "1")
-					(name "Pin_1")
-					(type "passive")
-				)
-				(pin
-					(num "2")
-					(name "Pin_2")
-					(type "passive")
-				)
-				(pin
-					(num "3")
-					(name "Pin_3")
 					(type "passive")
 				)
 			)
@@ -9839,6 +9797,40 @@
 				(pin
 					(num "2")
 					(name "")
+					(type "passive")
+				)
+			)
+		)
+		(libpart
+			(lib "Jumper")
+			(part "SolderJumper_2_Bridged")
+			(description "Solder Jumper, 2-pole, closed/bridged")
+			(footprints
+				(fp "SolderJumper*Bridged*")
+			)
+			(fields
+				(field
+					(name "Reference") "JP")
+				(field
+					(name "Value") "SolderJumper_2_Bridged")
+				(field
+					(name "Footprint")
+				)
+				(field
+					(name "Datasheet")
+				)
+				(field
+					(name "Description") "Solder Jumper, 2-pole, closed/bridged")
+			)
+			(pins
+				(pin
+					(num "1")
+					(name "A")
+					(type "passive")
+				)
+				(pin
+					(num "2")
+					(name "B")
 					(type "passive")
 				)
 			)
@@ -11791,12 +11783,6 @@
 			(name "/TS")
 			(class "Default")
 			(node
-				(ref "J4")
-				(pin "2")
-				(pinfunction "Pin_2_2")
-				(pintype "passive")
-			)
-			(node
 				(ref "JP1")
 				(pin "1")
 				(pinfunction "A_1")
@@ -12532,8 +12518,8 @@
 			)
 			(node
 				(ref "J4")
-				(pin "3")
-				(pinfunction "Pin_3_3")
+				(pin "2")
+				(pinfunction "Pin_2_2")
 				(pintype "passive")
 			)
 			(node

@@ -1,6 +1,7 @@
 # RX node: JLCPCB parts library check
 
-Read from the JLCPCB parts search on 2026-12-22 about 22:45 JST. Stock moves quickly; check again on the day of ordering.
+Read from the JLCPCB parts search on 2026-12-22 about 22:45 JST. Stock moves quickly; check again on the day of ordering. On 2026-12-23 every part of the JLC BOM was checked again
+for 5 assembled boards (JLCPCB parts API): all have enough; Q1 84, D7 373.
 
 | Ref | Part | JLC # | Class | Stock | Note |
 |---|---|---|---|---|---|
@@ -20,8 +21,8 @@ Read from the JLCPCB parts search on 2026-12-22 about 22:45 JST. Stock moves qui
 | D5 | MM3Z12VT1G | C236177 | Extended | 6,848 | Corrected: C891576 is MM3Z12VB (200 mW, ±2 %) |
 | D6 | MM3Z5V6T1G | C82071 | Extended | 29,231 | |
 | D8 | APTD1608LSURCK | C5342734 | Extended | 6,318 | |
-| J4 | B3B-PH-K-S | C131339 | Extended | 170,455 | Through-hole assembly |
-| J5 | USB4105-GF-A | C3020560 | Extended | **5** | USB4105-GF-A-060 (C3025063) has 2,838: same family with shorter shell stakes; footprint compatibility not yet verified against the GCT drawing |
+| J4 | B2B-PH-K-S | C131337 | Extended | 414,443 (2026-12-23) | Through-hole assembly; 2-pin since 2026-12-23 (was B3B, C131339) |
+| J5 | USB4105-GF-A-120 | C5184243 | Extended | 3,464 (2026-12-23) | Since 2026-12-23. Same GCT land pattern; 1.20 mm shell stakes. USB4105-GF-A (C3020560) had 741 that day and is pre-order |
 | U6 | XIAO nRF52840 | - | - | - | Not checked at JLCPCB; plan to solder by hand (Digi-Key 623) |
 
 TPS61022RWUR is available at JLCPCB (C915088, 452 pcs, 6.67 USD), but the design now uses TPS61235P.

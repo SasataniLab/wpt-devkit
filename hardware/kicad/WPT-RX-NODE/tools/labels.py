@@ -78,7 +78,7 @@ def pad_xy(fp, n):
 def main(path):
     b = pcbnew.LoadBoard(path)
     name = 'WPT-RX-NODE ' + ('compact' if 'compact' in path else 'dev')
-    texts = {'X', 'Y', 'Z', 'OUT 5V 1.5A', 'BAT+', 'NTC', 'BAT-', name}
+    texts = {'X', 'Y', 'Z', 'OUT 5V 1.5A', 'BAT+', 'NTC', 'BAT-', '+', '-', name}
     pts = [p for d in b.GetDrawings() if d.GetLayer() == pcbnew.Edge_Cuts
            for p in (d.GetStart(), d.GetEnd())]     # the edge box, without BOX2I (its proxy type varies)
     edge = (min(p.x for p in pts) / MM, min(p.y for p in pts) / MM,
@@ -119,8 +119,9 @@ def main(path):
     jb = j5.GetCourtyard(pcbnew.F_CrtYd).BBox()
     put('OUT 5V 1.5A', near(jb.GetCenter().x / MM, jb.GetCenter().y / MM, rmax=9.0), size=0.8, owner=('J5',))
     j4 = b.FindFootprintByReference('J4')
-    for n, t in (('1', 'BAT+'), ('3', 'BAT-')):
-        x, y = pad_xy(j4, n)
+    for pd in j4.Pads():                       # 2-pin battery header: "+" at the BAT pin, "-" at the GND pin
+        t = '+' if pd.GetNetname() == '/BAT' else '-'
+        x, y = pad_xy(j4, pd.GetNumber())
         put(t, near(x, y, rmax=5.0), size=0.8, owner=('J4',), sides='F' if j4.GetSide() == 0 else 'B')
     put(name, near((edge[0] + edge[2]) / 2, (edge[1] + edge[3]) / 2, rmax=30.0), size=0.8, sides='BF')
     pcbnew.SaveBoard(path, b)

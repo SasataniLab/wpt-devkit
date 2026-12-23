@@ -63,8 +63,8 @@ LCSC = {
     'LM66100DCKR': ('C2869734', 'TI LM66100DCKR', 'Extended', ''),
     '74438356010': ('C5366194', 'Wurth 74438356010', 'Extended', ''),
     # connectors
-    'B3B-PH-K-S(LF)(SN)': ('C131339', 'JST B3B-PH-K-S(LF)(SN)', 'Extended', 'through-hole: JLCPCB through-hole assembly'),
-    'USB4105-GF-A': ('C3020560', 'GCT USB4105-GF-A', 'Extended', 'only 5 in stock; the -060 (0.6 mm stakes) is for thin boards'),
+    'B2B-PH-K-S(LF)(SN)': ('C131337', 'JST B2B-PH-K-S(LF)(SN)', 'Extended', 'through-hole: JLCPCB through-hole assembly; 414,443 at JLC on 2026-12-23'),
+    'USB4105-GF-A-120': ('C5184243', 'GCT USB4105-GF-A-120', 'Extended', '1.20 mm shell stakes (one GCT land pattern for every stake length); 3,464 at JLC on 2026-12-23, the 0.95 mm USB4105-GF-A only 741 and pre-order'),
 }
 
 # not placed by JLCPCB

@@ -21,8 +21,8 @@ D7,SMAJ18A,Vishay,SMAJ18A-E3/61,Diode_SMD:D_SMA,1,yes,C118306,Brightking SMAJ18A
 D8,STAT,Kingbright,APTD1608LSURCK,LED_SMD:LED_0603_1608Metric,1,yes,C5342734,Kingbright APTD1608LSURCK,Extended,
 D9,DNP,,,Diode_SMD:D_SOD-123F,1,no,,,,
 D11 D12 D13 D14 D21 D22 D23 D24 D31 D32 D33 D34,PMEG10020ELR,Nexperia,PMEG10020ELRX,Diode_SMD:Nexperia_CFP3_SOD-123W,12,yes,C456130,Nexperia PMEG10020ELRX,Extended,
-J4,BATT +/NTC/-,JST,B3B-PH-K-S(LF)(SN),Connector_JST:JST_PH_B3B-PH-K_1x03_P2.00mm_Vertical,1,yes,C131339,JST B3B-PH-K-S(LF)(SN),Extended,through-hole: JLCPCB through-hole assembly
-J5,OUT 5V 1.5A,GCT,USB4105-GF-A,Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal,1,yes,C3020560,GCT USB4105-GF-A,Extended,only 5 in stock; the -060 (0.6 mm stakes) is for thin boards
+J4,BATT +/-,JST,B2B-PH-K-S(LF)(SN),Connector_JST:JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical,1,yes,C131337,JST B2B-PH-K-S(LF)(SN),Extended,"through-hole: JLCPCB through-hole assembly; 414,443 at JLC on 2026-12-23"
+J5,OUT 5V 1.5A,GCT,USB4105-GF-A-120,Connector_USB:USB_C_Receptacle_GCT_USB4105-xx-A_16P_TopMnt_Horizontal,1,yes,C5184243,GCT USB4105-GF-A-120,Extended,"1.20 mm shell stakes (one GCT land pattern for every stake length); 3,464 at JLC on 2026-12-23, the 0.95 mm USB4105-GF-A only 741 and pre-order"
 L1 L2,1uH,Wurth Elektronik,74438356010,Inductor_SMD:L_Wuerth_MAPI-4020,2,yes,C5366194,Wurth 74438356010,Extended,
 Q1,DMP10H400SE,Diodes Incorporated,DMP10H400SE-13,Package_TO_SOT_SMD:SOT-223-3_TabPin2,1,yes,C156277,Diodes DMP10H400SE-13,Extended,84 in stock
 Q2,BSS123,onsemi,BSS123,Package_TO_SOT_SMD:SOT-23,1,yes,C8491,LRC LBSS123LT1G,Extended,other maker

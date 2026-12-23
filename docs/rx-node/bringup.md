@@ -33,7 +33,8 @@ Dividers into the XIAO's ADC: VB_SENSE = VB / 31 (D1), VRECT_SENSE = VRECT / 11 
 1. Look at the polarity of D4 and D7 (SMA, band = cathode at VB and VRECT), of the twelve rectifier diodes
    (CFP3: band = cathode; D11/D21/D31 and D12/D22/D32 have their cathode on VB), of D5/D6 (band at VB and EN_G),
    and of the LED D8 (cathode at STAT).
-2. JP1 and JP2 open. No battery, no coils, no USB on either connector.
+2. JP1 as delivered (closed by its copper strip: 10 kΩ on TS), JP2 open. No battery, no coils, no USB on either
+   connector.
 3. With an ohmmeter to GND: VB, VRECT, SYS, BAT, +5V, VBUS_OUT and +3V3 must not read as a short. VB to GND
    reads about 3.1 MΩ (R4 + R5 + R6) once the meter's own voltage has charged the capacitors [calc].
 
@@ -44,7 +45,8 @@ Supply into TP2 (VRECT) and TP12 (GND), current limit 100 mA, starting at 0 V.
 - VB follows VRECT through Q1's body diode, about 0.5 V lower, until Q1 turns on; then VB ≈ VRECT.
 - Ramp to 6 V, then to 12 V. Expected:
   - EN_G 5.0–5.5 V, rising with VB until D6 clamps [est]. Q1 is on; VB within about 0.1 V of VRECT.
-  - SYS 3.5 V, BAT about 2.5 V. Charging is off (CE held high by R25, and TS reads "cold" with no NTC) [DS].
+  - SYS 3.5 V, BAT about 2.5 V. Charging is off (CE held high by R25) [DS]. TS reads about 59 % of REGN
+    (R22, R23 and R24 through JP1: "normal", 25 °C) [calc].
   - +5V 5.1 V (the boost runs by default: R34 pulls EN up to SYS) [DS].
   - +3V3 3.3 V; XIAO powered from SYS through U7.
   - VBUS_OUT 0 V. TPS25821 switches on only when a USB-C sink is attached [DS].
@@ -80,20 +82,37 @@ bridge.
 
 ## 4. Battery and charging
 
-- Connect a 1-cell Li-ion pack with a 10 kΩ NTC: J4 pin 1 = BAT+, pin 2 = NTC, pin 3 = BAT− (silk "BAT+",
-  "BAT−"). The pinout of 3-wire packs is not standardised, so check it with a meter first. With a pack that has
-  no NTC, close JP1, which puts 10 kΩ on TS.
+- The pack: DATA POWER DTP605068(PHR), 3.7 V 2000 mAh, two wires with a JST PHR-2 plug, protection board
+  (DW01 + 8205), no thermistor. Its data sheet (E-SPE-0307-04 ver 2.0): charge to 4.20 V, standard 0.2C
+  (400 mA), at most 0.5C (1000 mA) continuous; discharge at most 1C (2 A); charge only at 0–45 °C.
+- J4 is a JST B2B-PH-K: pin 1 = BAT+ (silk "+"), pin 2 = BAT− (silk "−"). The pack's drawing shows red (+) and
+  black (−) but no pin numbers, and 2-pin PH packs are made both ways round. Before plugging the first pack in,
+  measure the plug with a meter: + must meet the pin marked "+". If it is the other way round, swap the two
+  contacts in the PHR-2 housing (lift each latch and pull the wire out), never the board.
+- With the fixed 10 kΩ (JP1 closed) the charger sees 25 °C at all times and does no temperature checks. For a
+  pack with a 10 kΩ NTC (103AT): cut the strip of JP1 and solder the thermistor wire to JP1 pad 1 (TS); the
+  thermistor goes from TS to BAT−.
 - BAT reads the cell voltage, and SYS reads the cell voltage plus about 0.1 V (at least 3.5 V) [DS].
 - Enable charging: XIAO D9 (CHG_EN) high, or close JP2. With VRECT 12 V from the bench (current limit 1.5 A),
   the charge current is at most 1 A (the default ICHG), and the input current is at most 2 A (ILIM_HIZ,
-  1.73–2.12 A) [calc]. STAT (D8) lights while charging [DS].
-- Never enable charging with JP1 closed and no battery: SYS and BAT oscillate [DS].
+  1.73–2.12 A) [calc]. 1 A is the DTP605068's maximum (0.5C) and 2C for a 500 mAh pack.
+- Firmware, before it sets CHG_EN high: write ICHG = 250 mA (the default for any pack; raise it only for a
+  larger one, at most 0.5C of the pack), then either set WATCHDOG = 0 (off) or set STOP_WD_CHG = 1 and write
+  WD_RST well within 40 s. If the watchdog expires, every register returns to its default, ICHG back to 1 A (the
+  1-cell default of the 3.0 kΩ PROG, data sheet table 7-2), while EN_CHG stays as it was [DS].
+- Before the firmware runs, nothing charges: R25 holds CE at REGN, and the BQ25798 charges only with CE low and
+  EN_CHG = 1 [DS]. R26 holds CHG_EN low while the XIAO is in reset or not fitted. STAT (D8) lights while charging [DS].
+- Never enable charging with no battery (JP1 is closed by default, so TS does not stop it): SYS and BAT
+  oscillate [DS].
 
 ## 5. USB-C output (J5)
 
 - Connect a USB-C sink, for example an electronic load behind a USB-C trigger or a phone. VBUS_OUT is 5.1 V. The
-  sink sees 1.5 A advertised on CC; the current limit is 1.84 A typical [DS].
-- Stop the boost with XIAO D8 (BOOST_OFF) high. +5V falls to 0 V, because the TPS61235P disconnects its output in
+  sink sees 1.5 A advertised on CC (CHG of U5 is tied to +5V on rev A, so this is fixed); the current limit is
+  1.6–1.84 A, 1.72 A typical [DS]. The advertisement is an upper bound: a USB 2.0 device draws only what it needs.
+- The output stays on from the battery alone, with or without the field: the boost runs by default (R34) and
+  nothing in hardware ties it to the received power. Check this with the bench supply off and a charged pack on J4.
+- Optional firmware control: stop the boost with XIAO D8 (BOOST_OFF) high, for example at low battery. +5V falls to 0 V, because the TPS61235P disconnects its output in
   shutdown [DS]. TPS25821 then switches VBUS_OUT off.
 
 ## 6. Low field

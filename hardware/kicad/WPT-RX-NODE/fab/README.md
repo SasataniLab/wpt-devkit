@@ -68,24 +68,26 @@ figures are on the safe side. Pin escapes shorter than 1 mm (U2 pin 25: 0.2 mm w
 
 ### J5 (USB-C) and its stock
 
-GCT's drawing (Rev B4, gct.co/files/drawings/usb4105.pdf) covers USB4105-GF-A and -GF-A-060 with one recommended
-PCB layout: the footprint fits both. They differ only in the shell stake length: 0.95 mm for -GF-A, 0.60 mm for
--060 (and 1.20 mm for -120). The drawing gives no board thickness. On a 1.6 mm board the 0.6 mm stakes reach only
-about a third of the way into the plated slots. I take the -060 to be meant for thin boards and do not suggest it
-here. JLCPCB had only 5 of the -GF-A (C3020560) on 2026-12-22. They could be bought elsewhere and consigned, or
-J5 soldered by hand.
+GCT's drawing (Rev B4, gct.co/files/drawings/usb4105.pdf) has one recommended PCB layout for every USB4105-GF-A
+variant; they differ only in the shell stake length: 0.95 mm for -GF-A, 0.60 mm for -060, 1.20 mm for -120. The BOM
+now takes USB4105-GF-A-120 (C5184243, 3,464 at JLCPCB on 2026-12-23; the -GF-A had 741 and is pre-order). On the
+1.6 mm board the 1.20 mm stake fills more of the plated slot and still does not come out of the bottom. Footprint
+unchanged.
 
 ## Parts to look at before ordering
 
 - Q3–Q5 are AO3400A now (C20917, Basic), in place of DMN2041L-7 (2 in stock at JLCPCB). Same SOT-23 footprint and
   1 G, 2 S, 3 D pins; 30 V, VGS(th) 1.45 V max, 48 mΩ max at 2.5 V.
-- Low stock on 2026-12-22: J5 (5), Q1 DMP10H400SE (84), D7 SMAJ18A (387).
+- Stock on 2026-12-23 (JLCPCB, 5 assembled boards): every part has enough. Thin: Q1 DMP10H400SE (84), D7 SMAJ18A
+  (373); L1/L2 74438356010 shows exactly 1,000 with no LCSC record, check on the JLCPCB page.
+- J4 is a 2-pin JST B2B-PH-K-S (C131337) for the 2-wire DTP605068(PHR) pack: pin 1 = + (silk "+"). JP1 is a
+  bridged jumper (copper strip), so TS has the fixed 10 k by default; no part to place.
 - R1–R3 are 0 Ω 1206 jumpers in the coil current (2 A). The jumper current rating of the Uniroyal part (C17888) is
   not checked: its datasheet did not download; Uniroyal's general table gives 2 A rated, 10 A overload for 1206.
 - D5, D6 (onsemi MM3Z, case 477 = SOD-323 with bent leads) are on `Diode_SMD:D_SOD-323` now, not SOD-323F
   (`docs/rx-node/preorder_audit.md`).
-- U3 MAX17048G+T10 (8-TDFN 2 × 2, T822+3): KiCad's land (`TDFN-8-1EP_2x2mm_P0.5mm_EP0.8x1.2mm`, made for Maxim
-  21-0168) is not checked against the drawing, which did not download.
+- U3 MAX17048G+T10 (8-TDFN 2 × 2, T822+3): KiCad's land checked against Maxim 21-0168 / 90-0065: fits, no change
+  (`docs/rx-node/preorder_audit.md`).
 - C16–C18: the Basic part (Murata GRM21BR61H106KE43L, 50 V) is 1.25 mm high, the BOM part 0.85 mm.
 - C7, C8, C41, C42: Samsung CL31B106KBHNNNE (10 µF 50 V X7R 1206); the TDK part of the BOM is not stocked.
 - 1% resistors without a Basic part are Extended (feeder fee each): R4/R5 (Preferred), R11–R14, R19, R20, R22,
@@ -130,6 +132,11 @@ compact (also in `boards/compact/result.json`, `hand_edits`, and `docs/rx-node/l
 - Pre-order audit (`tools/preorder_fixes.py compact`, can be run again): D5/D6 on D_SOD-323; silkscreen labels at
   the test points that have room (TP1, TP6, TP10, TP13, TP14) and "rev A 2026-12". The others are in
   `docs/rx-node/img/compact_testpoints.png` and `docs/rx-node/bringup.md`.
+- Battery (`tools/battery_2pin.py compact`, 2026-12-23): J4 now a 2-pin JST B2B-PH-K on the old pins 1 and 2
+  (1 = BAT+, 2 = BAT−), the TS track to the old pin 2 removed, JP1 a bridged solder jumper (TS on the fixed 10 k),
+  silk "+" / "−" at the pins.
+  `gerber_check` now reports 0.143 mm² of copper in the Gerbers that its board model lacks: the copper strip of JP1
+  (drawn as footprint copper, not a pad). Same on dev.
 
 dev (also in `boards/dev/result.json`, `hand_edits`, and `docs/rx-node/layout_dev.md`):
 
@@ -138,3 +145,4 @@ dev (also in `boards/dev/result.json`, `hand_edits`, and `docs/rx-node/layout_de
 - Pre-order audit (`tools/preorder_fixes.py dev`, can be run again): D5/D6 on D_SOD-323; a silkscreen label at
   every test point (TP2–TP9 and TP13 on the back, beside the loop's pad, where the front had no room),
   "rev A 2026-12" and "VB<100V VRECT<24V".
+- Battery (`tools/battery_2pin.py dev`, 2026-12-23): as on compact; the TS via left with In2 tracks only removed.
