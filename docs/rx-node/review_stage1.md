@@ -59,3 +59,19 @@ VRECT limits are unchanged (cold start peak 24.5 V at EMF 25 V, 27.2 V at 40 V).
 higher on-resistance and gate charge: 0.07 W at the design point (EMF 9 V, 6 W), 0.35 W at EMF 15 V,
 1.1 W at 25 V, 2.2 W at 40 V. SOT-223 on a drain pour handles about 1 W continuously, so the firmware
 rule "continuous cycling on EN_G means assert REJECT" is required, not optional.
+
+## Addendum 2 (2026-12-23): final values, extra cases
+
+`sim/gate/gate_var.py` (final values: R7 4.7k, R8 1k, R13 866k, 20 uF, SMAJ18A, DMP10H400SE model), EMF 9 V, 6 W unless noted.
+
+| Case | Result |
+|---|---|
+| Nominal | VRECT 12.95 V steady, Q1 0.07 W |
+| Two idle axes on the same VB | no change |
+| 20 nH in series with the bridge output | no change (13.03 V) |
+| Diode Cj 42 pF instead of 75 pF | no change |
+| Cs 270 pF (orderable value) | 13.5 V steady |
+| Load step 6 W to 0.05 W | VRECT peaks 16.15 V, switch opens, no TVS conduction |
+| EMF 25 V, three axes, 20 nH | VRECT 10.5 to 20.0 V, Q1 1.0 W |
+| Cold start EMF 25 V, three axes, 20 nH | VRECT peak 24.4 V, single 7.9 mJ pulse in the TVS |
+| Cp and Cs both -5 %, or L +/-10 % | constant-power 6 W load cannot be met; VRECT collapses to about 1 V in this model with Q1 partly on (1.4 to 2.2 W). The real load is the BQ25798, which holds VRECT at VINDPM instead; firmware must set VINDPM to 8 V or more so that Q1 stays fully on. Tuning Cs/Cp on the bench is required. |
