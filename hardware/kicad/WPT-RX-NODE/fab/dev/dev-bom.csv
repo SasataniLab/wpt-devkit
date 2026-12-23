@@ -29,7 +29,7 @@ Q2,BSS123,onsemi,BSS123,Package_TO_SOT_SMD:SOT-23,1,yes,C8491,LRC LBSS123LT1G,Ex
 Q3 Q4 Q5,AO3400A,Alpha & Omega Semiconductor,AO3400A,Package_TO_SOT_SMD:SOT-23,3,yes,C20917,AOS AO3400A,Basic,
 R1 R2 R3,0R,Yageo,RC1206JR-070RL,Resistor_SMD:R_1206_3216Metric,3,yes,C17888,Uniroyal 1206W4F0000T5E,Basic,0 ohm 1206 jumper
 R4 R5,1.5M 1%,Yageo,RC0603FR-071M5L,Resistor_SMD:R_0603_1608Metric,2,yes,C4172,Uniroyal 0603WAF1504T5E,Extended,Preferred Extended (no feeder fee); 1%
-R6 R10 R17 R26 R35 R37 R39,100k,Yageo,RC0402FR-07100KL,Resistor_SMD:R_0402_1005Metric,7,yes,C25741,Uniroyal 0402WGF1003TCE,Basic,1%
+R6 R10 R17 R26 R35 R37 R39 R44,100k,Yageo,RC0402FR-07100KL,Resistor_SMD:R_0402_1005Metric,8,yes,C25741,Uniroyal 0402WGF1003TCE,Basic,1%
 R7,4.7k,Yageo,RC0603FR-074K7L,Resistor_SMD:R_0603_1608Metric,1,yes,C23162,Uniroyal 0603WAF4701T5E,Basic,1%
 R8,1k,Yageo,RC0603FR-071KL,Resistor_SMD:R_0603_1608Metric,1,yes,C21190,Uniroyal 0603WAF1001T5E,Basic,1%
 R9,470k,Yageo,RC0603FR-07470KL,Resistor_SMD:R_0603_1608Metric,1,yes,C23178,Uniroyal 0603WAF4703T5E,Basic,1%
@@ -62,7 +62,6 @@ TP7,EN_G,Keystone Electronics,5000,TestPoint:TestPoint_Keystone_5000-5004_Miniat
 TP8,+3V3,Keystone Electronics,5000,TestPoint:TestPoint_Keystone_5000-5004_Miniature,1,yes,,,,test point: by hand
 TP9,QON,Keystone Electronics,5000,TestPoint:TestPoint_Keystone_5000-5004_Miniature,1,yes,,,,test point: by hand
 TP10,GAUGE_ALRT,Keystone Electronics,5000,TestPoint:TestPoint_Keystone_5000-5004_Miniature,1,yes,,,,test point: by hand
-TP11,SPARE_D10,Keystone Electronics,5000,TestPoint:TestPoint_Keystone_5000-5004_Miniature,1,yes,,,,test point: by hand
 TP12 TP13,GND,Keystone Electronics,5001,TestPoint:TestPoint_Keystone_5000-5004_Miniature,2,yes,,,,test point: by hand
 TP14,BOOST_INACT,Keystone Electronics,5000,TestPoint:TestPoint_Keystone_5000-5004_Miniature,1,yes,,,,test point: by hand
 U1,TPS3701,Texas Instruments,TPS3701DDCR,Package_TO_SOT_SMD:TSOT-23-6,1,yes,C132788,TI TPS3701DDCR,Extended,

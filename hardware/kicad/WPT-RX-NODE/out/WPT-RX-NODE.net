@@ -2,7 +2,7 @@
 	(version "E")
 	(design
 		(source "/home/t-sasatani/GitHub/wpt-devkit-rx-node/hardware/kicad/WPT-RX-NODE/WPT-RX-NODE.kicad_sch")
-		(date "2026-12-23T15:16:34")
+		(date "2026-12-23T16:06:27")
 		(tool "Eeschema 10.0.9-10.0.9~ubuntu26.04.1")
 		(sheet
 			(number "1")
@@ -2565,7 +2565,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "64358acf-14a0-4171-9251-065fe4095f3b")
+			(tstamps "35fad646-6fdf-49f6-b400-825499f5c3c4")
 			(units
 				(unit
 					(name "A")
@@ -2637,7 +2637,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "35fad646-6fdf-49f6-b400-825499f5c3c4")
+			(tstamps "7cfa4a13-715c-4af1-8e64-b07271ba3f3c")
 			(units
 				(unit
 					(name "A")
@@ -3242,7 +3242,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "16d2c911-3023-4c2d-a8f2-89c3eb568dbf")
+			(tstamps "b93d43ca-709f-452d-b919-6cd2d7c08960")
 			(units
 				(unit
 					(name "A")
@@ -4379,7 +4379,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "c324abb8-9888-47a3-8f2b-90e16c3d0cf0")
+			(tstamps "1bc86a38-2e4a-4e16-88dd-75116bd3990c")
 			(units
 				(unit
 					(name "A")
@@ -7452,7 +7452,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "d7a90bad-54a3-4186-bf3c-3ee06c6b2260")
+			(tstamps "09c2f61b-1747-45ff-8f86-ddcc88936607")
 			(units
 				(unit
 					(name "A")
@@ -7524,7 +7524,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "e810598b-4d33-4528-8911-03dd3421960a")
+			(tstamps "16d2c911-3023-4c2d-a8f2-89c3eb568dbf")
 			(units
 				(unit
 					(name "A")
@@ -7668,7 +7668,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "090bcc09-979c-4b1d-9b37-8e6d4d4a2da9")
+			(tstamps "1dc6f01d-ffa4-48d2-aaac-f55e2bedbff4")
 			(units
 				(unit
 					(name "A")
@@ -7828,6 +7828,78 @@
 			)
 		)
 		(comp
+			(ref "R44")
+			(value "100k")
+			(footprint "Resistor_SMD:R_0402_1005Metric")
+			(datasheet "~")
+			(description "Resistor")
+			(fields
+				(field
+					(name "Manufacturer") "Yageo")
+				(field
+					(name "Manufacturer Part Number") "RC0402FR-07100KL")
+				(field
+					(name "Assembly Note") "CHG of U5: low (default) = USB default 500 mA advertised, XIAO D10 high = 1.5 A")
+				(field
+					(name "Footprint") "Resistor_SMD:R_0402_1005Metric")
+				(field
+					(name "Datasheet") "~")
+				(field
+					(name "Description") "Resistor")
+			)
+			(libsource
+				(lib "Device")
+				(part "R")
+				(description "Resistor")
+			)
+			(property
+				(name "Manufacturer")
+				(value "Yageo")
+			)
+			(property
+				(name "Manufacturer Part Number")
+				(value "RC0402FR-07100KL")
+			)
+			(property
+				(name "Assembly Note")
+				(value "CHG of U5: low (default) = USB default 500 mA advertised, XIAO D10 high = 1.5 A")
+			)
+			(property
+				(name "Sheetname")
+				(value "WPT-RX-NODE")
+			)
+			(property
+				(name "Sheetfile")
+				(value "WPT-RX-NODE.kicad_sch")
+			)
+			(property
+				(name "ki_keywords")
+				(value "R res resistor")
+			)
+			(property
+				(name "ki_fp_filters")
+				(value "R_*")
+			)
+			(sheetpath
+				(names "/")
+				(tstamps "/")
+			)
+			(tstamps "c324abb8-9888-47a3-8f2b-90e16c3d0cf0")
+			(units
+				(unit
+					(name "A")
+					(pins
+						(pin
+							(num "1")
+						)
+						(pin
+							(num "2")
+						)
+					)
+				)
+			)
+		)
+		(comp
 			(ref "TP1")
 			(value "VB")
 			(footprint "TestPoint:TestPoint_Pad_D1.0mm")
@@ -7883,7 +7955,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "a997fa7f-19f6-4bf9-9cfd-73a2501668a2")
+			(tstamps "e1567e4d-7dfb-47e9-a0b3-39dd4abbdb16")
 			(units
 				(unit
 					(name "A")
@@ -7951,7 +8023,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "7988e16c-5f56-473b-a676-da7355b87a71")
+			(tstamps "c89b77a4-1f83-473f-b624-ae38975dd172")
 			(units
 				(unit
 					(name "A")
@@ -8019,7 +8091,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "e1567e4d-7dfb-47e9-a0b3-39dd4abbdb16")
+			(tstamps "19995528-ecc9-46ac-a13a-fbab3a7dc90f")
 			(units
 				(unit
 					(name "A")
@@ -8087,7 +8159,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "c89b77a4-1f83-473f-b624-ae38975dd172")
+			(tstamps "9b2e90bc-ee61-40f3-b084-bdf80a500b54")
 			(units
 				(unit
 					(name "A")
@@ -8155,7 +8227,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "19995528-ecc9-46ac-a13a-fbab3a7dc90f")
+			(tstamps "6774b6bd-d2fa-4301-b30f-75576e15e801")
 			(units
 				(unit
 					(name "A")
@@ -8223,7 +8295,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "9b2e90bc-ee61-40f3-b084-bdf80a500b54")
+			(tstamps "21bad1f8-c6a5-49c2-9245-f1a755d08b3c")
 			(units
 				(unit
 					(name "A")
@@ -8291,7 +8363,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "6774b6bd-d2fa-4301-b30f-75576e15e801")
+			(tstamps "58fcfeb3-27ce-48fd-8335-510b080020d1")
 			(units
 				(unit
 					(name "A")
@@ -8359,7 +8431,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "21bad1f8-c6a5-49c2-9245-f1a755d08b3c")
+			(tstamps "21164cf0-d4ec-4a3c-b71a-096068f575c5")
 			(units
 				(unit
 					(name "A")
@@ -8427,7 +8499,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "58fcfeb3-27ce-48fd-8335-510b080020d1")
+			(tstamps "7f7de939-4a33-451a-b1ac-c2d42f56139d")
 			(units
 				(unit
 					(name "A")
@@ -8495,75 +8567,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "21164cf0-d4ec-4a3c-b71a-096068f575c5")
-			(units
-				(unit
-					(name "A")
-					(pins
-						(pin
-							(num "1")
-						)
-					)
-				)
-			)
-		)
-		(comp
-			(ref "TP11")
-			(value "SPARE_D10")
-			(footprint "TestPoint:TestPoint_Pad_D1.0mm")
-			(datasheet "~")
-			(description "test point")
-			(fields
-				(field
-					(name "Manufacturer")
-				)
-				(field
-					(name "Manufacturer Part Number")
-				)
-				(field
-					(name "Footprint") "TestPoint:TestPoint_Pad_D1.0mm")
-				(field
-					(name "Datasheet") "~")
-				(field
-					(name "Description") "test point")
-			)
-			(libsource
-				(lib "Connector")
-				(part "TestPoint")
-				(description "test point")
-			)
-			(property
-				(name "Manufacturer")
-				(value "")
-			)
-			(property
-				(name "Manufacturer Part Number")
-				(value "")
-			)
-			(property
-				(name "Sheetname")
-				(value "WPT-RX-NODE")
-			)
-			(property
-				(name "Sheetfile")
-				(value "WPT-RX-NODE.kicad_sch")
-			)
-			(property
-				(name "exclude_from_bom")
-			)
-			(property
-				(name "ki_keywords")
-				(value "test point tp")
-			)
-			(property
-				(name "ki_fp_filters")
-				(value "Pin* Test*")
-			)
-			(sheetpath
-				(names "/")
-				(tstamps "/")
-			)
-			(tstamps "7f7de939-4a33-451a-b1ac-c2d42f56139d")
+			(tstamps "2e32ebe0-c51a-4577-8736-ce956af2af1a")
 			(units
 				(unit
 					(name "A")
@@ -8631,7 +8635,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "2e32ebe0-c51a-4577-8736-ce956af2af1a")
+			(tstamps "aad7a34e-28bf-43ca-a991-48389fdea69e")
 			(units
 				(unit
 					(name "A")
@@ -8699,7 +8703,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "df36cec7-71c9-4d14-8a6a-031a2a7a2ccf")
+			(tstamps "53724d1e-d121-443b-a655-18e4be75fcaf")
 			(units
 				(unit
 					(name "A")
@@ -8767,7 +8771,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "df988414-5400-45cc-9f59-eab317a98840")
+			(tstamps "7caa58bc-6b05-4877-9187-d5689383c282")
 			(units
 				(unit
 					(name "A")
@@ -9280,7 +9284,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "09c2f61b-1747-45ff-8f86-ddcc88936607")
+			(tstamps "e6b23f65-e8bd-4385-9a44-285138d8fd2c")
 			(units
 				(unit
 					(name "A")
@@ -9380,7 +9384,7 @@
 				(names "/")
 				(tstamps "/")
 			)
-			(tstamps "a2c54eff-c551-4102-8c68-253df08af9f5")
+			(tstamps "40fd067c-1754-4d87-ab1b-9302d97ecfc2")
 			(units
 				(unit
 					(name "A")
@@ -10651,12 +10655,6 @@
 			)
 			(node
 				(ref "U5")
-				(pin "3")
-				(pinfunction "CHG_3")
-				(pintype "input")
-			)
-			(node
-				(ref "U5")
 				(pin "4")
 				(pinfunction "EN_4")
 				(pintype "input")
@@ -11583,23 +11581,6 @@
 		)
 		(net
 			(code "42")
-			(name "/SPARE_D10")
-			(class "Default")
-			(node
-				(ref "TP11")
-				(pin "1")
-				(pinfunction "1_1")
-				(pintype "passive")
-			)
-			(node
-				(ref "U6")
-				(pin "11")
-				(pinfunction "D10/MOSI/P1.15_11")
-				(pintype "bidirectional")
-			)
-		)
-		(net
-			(code "43")
 			(name "/STAT")
 			(class "Default")
 			(node
@@ -11616,7 +11597,7 @@
 			)
 		)
 		(net
-			(code "44")
+			(code "43")
 			(name "/STAT_LED")
 			(class "Default")
 			(node
@@ -11632,7 +11613,7 @@
 			)
 		)
 		(net
-			(code "45")
+			(code "44")
 			(name "/SW1")
 			(class "Default")
 			(node
@@ -11654,7 +11635,7 @@
 			)
 		)
 		(net
-			(code "46")
+			(code "45")
 			(name "/SW2")
 			(class "Default")
 			(node
@@ -11676,7 +11657,7 @@
 			)
 		)
 		(net
-			(code "47")
+			(code "46")
 			(name "/SW_B")
 			(class "Default")
 			(node
@@ -11693,7 +11674,7 @@
 			)
 		)
 		(net
-			(code "48")
+			(code "47")
 			(name "/SYS")
 			(class "Default")
 			(node
@@ -11779,7 +11760,7 @@
 			)
 		)
 		(net
-			(code "49")
+			(code "48")
 			(name "/TS")
 			(class "Default")
 			(node
@@ -11806,7 +11787,7 @@
 			)
 		)
 		(net
-			(code "50")
+			(code "49")
 			(name "/TS_FIX")
 			(class "Default")
 			(node
@@ -11819,6 +11800,28 @@
 				(ref "R24")
 				(pin "1")
 				(pintype "passive")
+			)
+		)
+		(net
+			(code "50")
+			(name "/USB_CHG_1A5")
+			(class "Default")
+			(node
+				(ref "R44")
+				(pin "1")
+				(pintype "passive")
+			)
+			(node
+				(ref "U5")
+				(pin "3")
+				(pinfunction "CHG_3")
+				(pintype "input")
+			)
+			(node
+				(ref "U6")
+				(pin "11")
+				(pinfunction "D10/MOSI/P1.15_11")
+				(pintype "bidirectional")
 			)
 		)
 		(net
@@ -12644,6 +12647,11 @@
 			)
 			(node
 				(ref "R43")
+				(pin "2")
+				(pintype "passive")
+			)
+			(node
+				(ref "R44")
 				(pin "2")
 				(pintype "passive")
 			)

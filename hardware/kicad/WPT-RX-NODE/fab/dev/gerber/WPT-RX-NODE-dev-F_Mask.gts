@@ -1,12 +1,12 @@
 %TF.GenerationSoftware,KiCad,Pcbnew,10.0.9-10.0.9~ubuntu26.04.1*%
-%TF.CreationDate,2026-12-23T15:17:23+09:00*%
+%TF.CreationDate,2026-12-23T16:11:31+09:00*%
 %TF.ProjectId,WPT-RX-NODE-dev,5750542d-5258-42d4-9e4f-44452d646576,rev?*%
 %TF.SameCoordinates,Original*%
 %TF.FileFunction,Soldermask,Top*%
 %TF.FilePolarity,Negative*%
 %FSLAX46Y46*%
 G04 Gerber Fmt 4.6, Leading zero omitted, Abs format (unit mm)*
-G04 Created by KiCad (PCBNEW 10.0.9-10.0.9~ubuntu26.04.1) date 2026-12-23 15:17:23*
+G04 Created by KiCad (PCBNEW 10.0.9-10.0.9~ubuntu26.04.1) date 2026-12-23 16:11:31*
 %MOMM*%
 %LPD*%
 G01*
@@ -231,6 +231,10 @@ X16250000Y-23010000D03*
 X16250000Y-21990000D03*
 %TD*%
 D13*
+%TO.C,R44*%
+X35000000Y-53250000D03*
+X36020000Y-53250000D03*
+%TD*%
 %TO.C,R24*%
 X5490000Y-33500000D03*
 X6510000Y-33500000D03*
@@ -730,10 +734,6 @@ D15*
 %TO.C,C34*%
 X15760000Y-49305000D03*
 X15760000Y-51205000D03*
-%TD*%
-D23*
-%TO.C,TP11*%
-X35000000Y-53250000D03*
 %TD*%
 D59*
 %TO.C,U3*%

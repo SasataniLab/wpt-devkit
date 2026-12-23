@@ -125,7 +125,7 @@
 ### 2.10 TPS25821(§3.5)
 
 - 量産品(NRND でない)。ピン: 1–2 IN、3 CHG、4 EN、5 FAULT、6 SINK、7 POL、8 REF、9 CC1、10 GND、11 CC2、12 OUT、露出パッド GND [DS]。
-- **1.5 A の表示は CHG を High(IN へ)**。電流制限は 1.6 / 1.72 / 1.84 A で固定。REF に 100 kΩ 0.5 % を GND へ [DS]。
+- **CHG: Low で USB 標準の 500 mA、High で 1.5 A を表示** [DS]。VIH 2 V、VIL 0.8 V で、XIAO の 3.3 V で駆動できる。D10 へつなぎ、R44 100 kΩ で GND(既定 500 mA)。電流制限は 1.6 / 1.72 / 1.84 A で、CHG によらず同じ。REF に 100 kΩ 0.5 % を GND へ [DS]。
 - EN: High で動作、既定値なし、開放にしない [DS]。IN へ直結した(マイコンでの停止は TPS61235P の EN で行う)。
 - **相手がつながるまで VBUS を出さない**:「only applies power to VBUS when it detects a sink is attached」[DS 8.1]。
 - FAULT: オープンドレイン、Low で異常、8 ms の不感時間。プルアップは 0–5.5 V の任意の電圧でよい [DS]。100 kΩ で +3V3 へ。過熱停止(155 °C)では開放(異常なしと読める)。IN がないときの状態は ［未確認］。
@@ -202,6 +202,7 @@
 | 36 | Q1 の Si7113ADN が在庫 0(`stock.md`) | DMP10H400SE-13(SOT-223)に替えた(§2.3)。オン抵抗が増え、損失は 1.5 A で 0.68–1 W |
 | 37 | U1 の TLV6710DDCR が在庫 0(`stock.md`) | TPS3701DDCR に替えた(§2.6、ピンと極性は同じ) |
 | 38 | U4 の TPS61022RWUR が在庫 0(`stock.md`) | TPS61235PRWLR(5.1 V 固定)に替えた(§2.9)。帰還の分圧 R32、R33、C31 を削除、INACT を TP14 へ |
+| 39 | USB の表示が 1.5 A 固定だと、小さい電池でも相手が 1.5 A まで取れる | U5 の CHG を XIAO D10 へ、R44 100 kΩ で GND。既定 500 mA、ファームで 1.5 A。TP11 は R44 に置き換え(R44 の 1 番が D10 の測定点) |
 
 ## 4. ピンと接続(回路図から自動生成)
 
@@ -318,7 +319,7 @@
 |---|---|---|
 | 1 | IN | +5V |
 | 2 | IN | +5V |
-| 3 | CHG | +5V |
+| 3 | CHG | USB_CHG_1A5 |
 | 4 | EN | +5V |
 | 5 | /FAULT | USB_FAULT |
 | 6 | /SINK | not connected |
@@ -344,7 +345,7 @@
 | 8 | D7/RX/P1.12 | USB_FAULT |
 | 9 | D8/SCK/P1.13 | BOOST_OFF |
 | 10 | D9/MISO/P1.14 | CHG_EN |
-| 11 | D10/MOSI/P1.15 | SPARE_D10 |
+| 11 | D10/MOSI/P1.15 | USB_CHG_1A5 |
 | 12 | 3V3 | +3V3 |
 | 13 | GND | GND |
 | 14 | 5V(VBUS) | XIAO_5V |

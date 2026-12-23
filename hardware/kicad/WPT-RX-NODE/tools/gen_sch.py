@@ -158,12 +158,13 @@ two('c100u_6v3', 'C35', '+5V', 'GND', note='bulk at IN of U5 (TPS25821 data shee
 two('r1m', 'R34', 'SYS', 'BOOST_EN')
 part('q4', 'Q5', P['q4']['pins'](g='BOOST_OFF', s='GND', d='BOOST_EN'))
 two('r100k', 'R35', 'BOOST_OFF', 'GND')
-part('tps25821', 'U5', {'1': '+5V', '2': '+5V', '4': '+5V', '3': '+5V', '8': 'USB_REF', '12': 'VBUS_OUT', '9': 'CC1', '11': 'CC2',
+part('tps25821', 'U5', {'1': '+5V', '2': '+5V', '4': '+5V', '3': 'USB_CHG_1A5', '8': 'USB_REF', '12': 'VBUS_OUT', '9': 'CC1', '11': 'CC2',
                         '5': 'USB_FAULT', '6': 'NC', '7': 'NC', '10': 'GND', '13': 'GND'})
 two('c100n', 'C36', '+5V', 'GND', note='0.1 uF at IN of U5')
 two('r100k_05', 'R36', 'USB_REF', 'GND')
 two('c1u_25v', 'C37', 'VBUS_OUT', 'GND')
 two('r100k', 'R37', '+3V3', 'USB_FAULT')
+two('r100k', 'R44', 'USB_CHG_1A5', 'GND', note='CHG of U5: low (default) = USB default 500 mA advertised, XIAO D10 high = 1.5 A')
 part('usbc', 'J5', {'A1': 'GND', 'A12': 'GND', 'B1': 'GND', 'B12': 'GND', 'A4': 'VBUS_OUT', 'A9': 'VBUS_OUT', 'B4': 'VBUS_OUT', 'B9': 'VBUS_OUT',
                     'A5': 'CC1', 'B5': 'CC2', 'A6': 'USB_DP', 'B6': 'USB_DP', 'A7': 'USB_DM', 'B7': 'USB_DM', 'A8': 'NC', 'B8': 'NC', 'SH': 'GND'},
      value='OUT 5V 1.5A')
@@ -172,7 +173,7 @@ two('r0_0402', 'R38', 'USB_DP', 'USB_DM', note='D+ shorted to D- at the receptac
 # ------------------------------------------------------------------ 6 XIAO
 ns.block('6  XIAO nRF52840 and its supply (LM66100 off while the XIAO USB is plugged)', 590, 20, 230)
 part('xiao', 'U6', {'1': 'VRECT_SENSE', '2': 'VB_SENSE', '3': 'REJECT', '4': 'EN_G_MON', '5': 'SDA', '6': 'SCL', '7': 'CHG_INT',
-                    '8': 'USB_FAULT', '9': 'BOOST_OFF', '10': 'CHG_EN', '11': 'SPARE_D10', '12': '+3V3', '13': 'GND',
+                    '8': 'USB_FAULT', '9': 'BOOST_OFF', '10': 'CHG_EN', '11': 'USB_CHG_1A5', '12': '+3V3', '13': 'GND',
                     '14': 'XIAO_5V', '15': 'XIAO_BAT', '16': 'GND'})
 part('lm66100', 'U7', {'1': 'SYS', '2': 'GND', '3': 'XIAO_CE', '4': 'NC', '5': 'GND', '6': 'XIAO_BAT'})
 two('r1k', 'R41', 'XIAO_5V', 'XIAO_CE', note='limits current into CE of U7 (abs. max. 6 V) on a USB overshoot')
@@ -183,7 +184,9 @@ two('c1u_25v', 'C39', 'XIAO_BAT', 'GND', note='output capacitor of U7')
 
 # ------------------------------------------------------------------ 7 test points
 ns.block('7  Test points', 590, 240, 230)
-for i, net in enumerate(('VB', 'VRECT', 'SYS', 'BAT', '+5V', 'VBUS_OUT', 'EN_G', '+3V3', 'QON', 'GAUGE_ALRT', 'SPARE_D10', 'GND', 'GND', 'BOOST_INACT')):
+for i, net in enumerate(('VB', 'VRECT', 'SYS', 'BAT', '+5V', 'VBUS_OUT', 'EN_G', '+3V3', 'QON', 'GAUGE_ALRT', None, 'GND', 'GND', 'BOOST_INACT')):
+    if net is None:       # TP11 (D10) gave way to R44, whose pad 1 is the probe point
+        continue
     part('tp', 'TP%d' % (i + 1), {'1': net}, value=net)
 
 need = ns.flags(600, 360)

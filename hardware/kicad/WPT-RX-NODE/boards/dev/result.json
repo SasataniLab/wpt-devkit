@@ -114,6 +114,7 @@
   "J5: one VBUS_OUT In2 track 1.0 -> 0.98 mm (0.19 mm from the NPTH peg)",
   "Q3-Q5: AO3400A in place of DMN2041L-7 (fields only, same SOT-23 footprint)",
   "pre-order audit (tools/preorder_fixes.py dev): D5/D6 on Diode_SMD:D_SOD-323 (MM3Z is SOD-323, case 477); silkscreen labels at every test point (TP2-TP9 and TP13 on the back, beside the loop's pad), 'rev A 2026-12' and 'VB<100V VRECT<24V'; zones filled again",
-  "battery (tools/battery_2pin.py dev, 2026-12-23): J4 B3B-PH-K -> B2B-PH-K on the old pins 1 and 2 (1 = BAT+, 2 = GND), the TS track to the old pin 2 removed (12 pieces) and the via left with In2 tracks only, JP1 on the bridged solder jumper, silk '+' / '-' in place of 'BAT+' / 'BAT-'; fields of J4, J5 (USB4105-GF-A-120), JP1 from the schematic; zones filled again"
+  "battery (tools/battery_2pin.py dev, 2026-12-23): J4 B3B-PH-K -> B2B-PH-K on the old pins 1 and 2 (1 = BAT+, 2 = GND), the TS track to the old pin 2 removed (12 pieces) and the via left with In2 tracks only, JP1 on the bridged solder jumper, silk '+' / '-' in place of 'BAT+' / 'BAT-'; fields of J4, J5 (USB4105-GF-A-120), JP1 from the schematic; zones filled again",
+  "dev USB current (tools/usb_chg.py dev, 2026-12-23): U5 pin 3 (CHG) to XIAO D10 (net USB_CHG_1A5) with R44 100 k to GND; U5 +5V strap removed, EN round the new via (14.85, 56.5); route to the D10 track on In2 and F from Freerouting with all other wires held; TP11 replaced by R44 on F"
  ]
 }

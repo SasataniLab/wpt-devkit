@@ -15,7 +15,7 @@ PATH = f'boards/{V}/WPT-RX-NODE-{V}.kicad_pcb'
 REV = 'rev A 2026-12'
 LIMIT = 'VB<100V VRECT<24V'      # the voltage limits that design_spec.md asks for on the silkscreen
 LABEL = {'/VB': 'VB', '/VRECT': 'VRECT', '/SYS': 'SYS', '/BAT': 'BAT', '/+5V': '5V', '/VBUS_OUT': 'VBUS',
-         '/EN_G': 'EN_G', '/+3V3': '3V3', '/QON': 'QON', '/GAUGE_ALRT': 'ALRT', '/SPARE_D10': 'D10', 'GND': 'GND',
+         '/EN_G': 'EN_G', '/+3V3': '3V3', '/QON': 'QON', '/GAUGE_ALRT': 'ALRT', '/USB_CHG_1A5': 'D10', 'GND': 'GND',
          '/BOOST_INACT': 'INACT'}
 RSTEPS = 5       # a label at most 0.6 mm beyond its test point's ring, so that it cannot be read as another's
 H, TH = 0.8, 0.15            # text height and stroke, as the board's other silk texts

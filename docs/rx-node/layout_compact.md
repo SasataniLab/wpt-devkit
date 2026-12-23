@@ -54,7 +54,8 @@ These are recorded in `boards/compact/result.json` (`hand_edits`). A rerun of `m
 
 - U4 pin 6 (+5V): a short F stub to a via at (15.41, 33.95), then In3 to the +5V trunk at x 14.19. The router had
   left pin 6 apart from pin 9. A GND via of Q3 was there before. The router then reconnected Q3 pin 2.
-- TP2 (VRECT) moved to F (20.1, 28.0), beside the VRECT trunk. TP11 (SPARE_D10) moved to B (7.75, 26.1).
+- TP2 (VRECT) moved to F (20.1, 28.0), beside the VRECT trunk. TP11 (SPARE_D10) moved to B (7.75, 26.1); later
+  replaced by R44 (see the USB current item below).
 - SYS into the boost inductor L2: R38 (the USB_DP–USB_DM short of the USB-C output) moved to F (9.0, 28.5), turned
   90°, with straight DP/DM leads from J5. The SYS trunk now runs 0.9 mm on F from the via at (9.84, 26.64) into
   L2 pin 1. Before this, SYS reached L2 by a 0.25 mm In2 line, 39 mΩ.
@@ -66,6 +67,15 @@ These are recorded in `boards/compact/result.json` (`hand_edits`). A rerun of `m
   west of U2 pin 25 widened from 0.3 to 0.4 mm and from 0.6 to 1.0 mm.
 - The CHG_EN via at (3.21, 23.80) moved 0.06 mm along its 45° line, to be 0.3 mm from J5's shell slot (JLCPCB's
   rule for component holes on inner layers).
+- USB current advertisement (`tools/usb_chg.py compact`, 2026-12-23, not yet reviewed): CHG of U5 (pin 3) to XIAO D10,
+  net USB_CHG_1A5, with R44 100 k to GND. Pin 3 was closed in on F by +5V (pins 2 and 4 and the feed round the west of
+  U5), and B under that region held VB and Q1. Q1 moved 0.9 mm east to (14.65, 38.75), so a via fits at
+  (9.725, 40.79): 0.5 mm from VB on B, 0.5 mm from Q1's gate pad, between CC2 and USB_FAULT on In2, and between +3V3
+  and the BAT trunk on In3, where CHG runs north to the D10 via at (8.93, 27.28). The strap over U5 pins 1–4 and the
+  pin-3 stub went; pins 1 and 2 keep the bus, EN (pin 4) is fed from the south by a 0.25 mm track. The USB_FAULT via
+  moved to (13.27, 41.43) and the +5V feed on In3 turns at y 41.99 instead of 41.50, to keep 0.5 mm from the gate
+  pad. TP11 gave way to R44 on B at (7.5, 26.5); R44 pin 1 is the D10 probe point, pin 2 goes to the GND via at
+  (7.355, 25.13).
 
 ## DC resistance of the load paths
 
@@ -99,3 +109,28 @@ tracks on B at U2 pin 25 are wider. Solved again on a 0.05 mm grid with the pour
 
 Weaker than on the dev board (7.2 and 24.6 mΩ there): VBUS_OUT, 67 mV at 1.5 A, and XIAO_BAT, 40 mV at 0.3 A.
 Both are within what the USB-C output and the XIAO need, but they are the first places to widen.
+
+Solved again on 2026-12-23 after the USB current change (Q1 moved), `tools/copper_res.py --inner 0.0175`, pours
+included. The second column is the board before the change (d084e77).
+
+| Path | Current | R now, inner 17.5 µm | R before | Hottest track of 1 mm or more (IPC-2221, k 0.048) |
+|---|---|---|---|---|
+| BAT, U2 pins 22/23 to J4.1 | 2.5 A | 15.0 mΩ | 14.0 mΩ | 14.5 °C, 0.6 mm BAT bar on B |
+| SYS, U2 pin 25 to U4 / L2 | 2.5 A | 14.4 mΩ | 14.4 mΩ | 12.1 °C, 1.8 mm SYS trunk on In3 |
+| VRECT, Q1 drain to U2 pins 2/3 | 2 A | 18.8 mΩ | 18.8 mΩ | 12.9 °C, 0.6 mm on B |
+| VRECT, Q1 drain to U2 pins 8/9 (VAC sense) | — | 35.1 mΩ | 35.1 mΩ | sense line, no load current (see below) |
+| VB, D11/D12 to Q1 source | 2 A | 6.6 mΩ | 6.4 mΩ | 12.9 °C, 0.6 mm VB on B |
+| VB, D21/D22 to Q1 source | 2 A | 9.7 mΩ | 9.5 mΩ | 15.9 °C, 0.6 mm VB on B |
+| VB, D31/D32 to Q1 source | 2 A | 12.6 mΩ | 12.3 mΩ | 15.9 °C, 0.6 mm VB on B |
+| +5V, U4 to U5 pins 1/2 | 1.5 A | 19.5 mΩ | 19.4 mΩ | 28 °C, 0.3 mm stub on In3 at U4 pin 6 (1.2 mm) |
+| VBUS_OUT, U5 to J5 | 1.5 A | 72.1 mΩ | 72.1 mΩ | 0.25 mm on In2 (see below) |
+
+The change moved these by 0.3 mΩ or less, except BAT (+1.0 mΩ; the In3 BAT pour gave up a little room). Q1's
+drain copper: B 40.8 mm² (41.7 before), In3 39.7 mm², 12 vias, unchanged otherwise; VB copper on B 20.8 mm².
+
+Not changed here, but to note before an order: with each path solved alone, the formula puts the VBUS_OUT path's
+0.25 mm In2 tracks near J5 (e.g. (3.87, 30.13)–(4.72, 30.98)) and the VRECT run to U2 pins 8/9 (0.25 mm on In2,
+(15.03, 16.0)–(13.74, 14.72)) far above any acceptable rise. For VRECT this does not matter: pins 8/9 are VAC2/VAC1, the
+charger's input-sense pins, which carry next to no current; the load current enters at VBUS, pins 2/3. For VBUS_OUT at 1.5 A the 0.25 mm In2
+piece is a real weak point; the pieces are short (about 1.2 mm), so the IPC long-track figure overstates their rise,
+but they are the first copper to widen.

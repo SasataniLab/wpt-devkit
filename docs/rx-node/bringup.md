@@ -22,7 +22,7 @@ back. On the compact board most test points are bare 1 mm pads without labels; u
 | +3V3 | TP8 | TP8 (B, 3.50, 53.50) | 3.3 V (XIAO's regulator) |
 | QON | TP9 | TP9 (F, 3.00, 22.25) | charger's ship-mode exit pin; leave alone |
 | GAUGE_ALRT | TP10 | TP10 (F, 11.75, 26.50) | open drain; needs a pull-up to read |
-| SPARE_D10 | TP11 | TP11 (B, 7.75, 26.10) | XIAO D10, unused |
+| USB_CHG_1A5 | R44 pin 1 (no TP11) | R44 pin 1 (B, 7.50, 27.01) | XIAO D10 = CHG of U5; 0 V by default (R44 100 kΩ), 3.3 V when the firmware asks for 1.5 A |
 | GND | TP12, TP13 | TP12 (B, 1.25, 53.25), TP13 (B, 3.50, 55.75) | |
 | BOOST_INACT | TP14 | TP14 (F, 19.50, 36.75) | open drain; needs a 1 MΩ pull-up to read [DS] |
 
@@ -108,8 +108,11 @@ bridge.
 ## 5. USB-C output (J5)
 
 - Connect a USB-C sink, for example an electronic load behind a USB-C trigger or a phone. VBUS_OUT is 5.1 V. The
-  sink sees 1.5 A advertised on CC (CHG of U5 is tied to +5V on rev A, so this is fixed); the current limit is
-  1.6–1.84 A, 1.72 A typical [DS]. The advertisement is an upper bound: a USB 2.0 device draws only what it needs.
+  sink sees the USB default current (500 mA) advertised on CC: CHG of U5 is held low by R44 while XIAO D10 is not
+  driven, also with no XIAO fitted. D10 high advertises 1.5 A; check both with the sink's CC readout or a USB-C
+  meter. The current limit is 1.6–1.84 A either way, 1.72 A typical [DS]. The advertisement is an upper bound: a
+  USB 2.0 device draws only what it needs. Advertise 1.5 A only with a pack that can give it (about 2.4 A from the
+  battery at 3.5 V); with a 500 mAh pack keep D10 low.
 - The output stays on from the battery alone, with or without the field: the boost runs by default (R34) and
   nothing in hardware ties it to the received power. Check this with the bench supply off and a charged pack on J4.
 - Optional firmware control: stop the boost with XIAO D8 (BOOST_OFF) high, for example at low battery. +5V falls to 0 V, because the TPS61235P disconnects its output in

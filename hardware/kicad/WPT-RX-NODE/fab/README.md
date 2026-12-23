@@ -107,7 +107,7 @@ unchanged.
 - Each copper layer is drawn from its Gerber at 10 µm per pixel and compared with the same layer drawn from the
   board (pads, tracks, vias, filled zones). Where they differ, the difference is only pixels along the edges.
   No difference is wider than 40 µm on any layer of either board.
-- Drill: 201 holes in the files and 201 on the compact board, 262 and 262 on dev. Every hole of the board is in the
+- Drill: 201 holes in the files and 201 on the compact board, 261 and 261 on dev. Every hole of the board is in the
   files, at the same place and size.
 - DRC of both boards, all severities, with schematic parity: 0 violations, 0 unconnected, 0 parity issues
   (`out/drc_<v>.rpt`).
@@ -137,6 +137,11 @@ compact (also in `boards/compact/result.json`, `hand_edits`, and `docs/rx-node/l
   silk "+" / "−" at the pins.
   `gerber_check` now reports 0.143 mm² of copper in the Gerbers that its board model lacks: the copper strip of JP1
   (drawn as footprint copper, not a pad). Same on dev.
+- USB current advertisement (`tools/usb_chg.py compact`, 2026-12-23): CHG of U5 (pin 3) from +5V to XIAO D10, net
+  USB_CHG_1A5, R44 100 k to GND (default 500 mA, D10 high = 1.5 A). Q1 moved 0.9 mm east, to (14.65, 38.75) on B,
+  so that a via fits west of U5; the USB_FAULT via moved to (13.27, 41.43) and the +5V feed on In3 turns 0.5 mm
+  lower; the strap over U5 pins 1–4 removed, EN (pin 4) fed from the south; CHG by a via at (9.725, 40.79) and
+  In3 to the D10 via. TP11 removed: R44 on B at (7.5, 26.5), its pad 1 is the D10 probe point.
 
 dev (also in `boards/dev/result.json`, `hand_edits`, and `docs/rx-node/layout_dev.md`):
 
@@ -146,3 +151,6 @@ dev (also in `boards/dev/result.json`, `hand_edits`, and `docs/rx-node/layout_de
   every test point (TP2–TP9 and TP13 on the back, beside the loop's pad, where the front had no room),
   "rev A 2026-12" and "VB<100V VRECT<24V".
 - Battery (`tools/battery_2pin.py dev`, 2026-12-23): as on compact; the TS via left with In2 tracks only removed.
+- USB current advertisement (`tools/usb_chg.py dev`, 2026-12-23): CHG of U5 to D10 as on compact. Pin 3 leaves by a
+  via at (14.85, 56.5); the route to the D10 track (In2, then F) came from Freerouting with every other wire held.
+  TP11 removed: R44 on F, pad 1 where TP11 was (35.0, 53.25).
