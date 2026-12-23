@@ -35,8 +35,9 @@ the end), so running `make_board.py` again would not give the same board.
 | Through-hole parts | J4 (JST PH), the shell legs of J5 (USB-C) | J4, J5 legs, test points TP1–TP14 |
 
 Surface finish: ENIG is suggested, for the flat pads of U2 (QFN, 0.4 mm pitch) and of the XIAO module.
-No impedance control is needed. JLCPCB fills and caps vias by default on 6 layers; the compact board needs no
-via-in-pad, so that changes nothing.
+No impedance control is needed. JLCPCB fills and caps vias by default on 6 layers. The compact board has two vias in a pad: J5's A9/B4 VBUS pad
+(at (7.0, 31.4) and (7.47, 31.4), 0.45 / 0.2 mm), which need that filling and capping. Another fab must be asked for
+filled and capped vias (POFV / VIPPO).
 
 ### BAT and SYS with 0.5 oz inner copper
 
@@ -107,7 +108,7 @@ unchanged.
 - Each copper layer is drawn from its Gerber at 10 µm per pixel and compared with the same layer drawn from the
   board (pads, tracks, vias, filled zones). Where they differ, the difference is only pixels along the edges.
   No difference is wider than 40 µm on any layer of either board.
-- Drill: 201 holes in the files and 201 on the compact board, 261 and 261 on dev. Every hole of the board is in the
+- Drill: 204 holes in the files and 204 on the compact board, 261 and 261 on dev. Every hole of the board is in the
   files, at the same place and size.
 - DRC of both boards, all severities, with schematic parity: 0 violations, 0 unconnected, 0 parity issues
   (`out/drc_<v>.rpt`).
@@ -142,6 +143,9 @@ compact (also in `boards/compact/result.json`, `hand_edits`, and `docs/rx-node/l
   so that a via fits west of U5; the USB_FAULT via moved to (13.27, 41.43) and the +5V feed on In3 turns 0.5 mm
   lower; the strap over U5 pins 1–4 removed, EN (pin 4) fed from the south; CHG by a via at (9.725, 40.79) and
   In3 to the D10 via. TP11 removed: R44 on B at (7.5, 26.5), its pad 1 is the D10 probe point.
+- VBUS_OUT (`tools/vbus_out.py`, 2026-12-23): the 0.25 mm run from U5 to J5 replaced by a pour on In2 (at least
+  1 mm wide), two vias at U5 (13.25, 36.45 / 37.15) and two in J5's A9/B4 pad; CC1 on In3 0.08 mm east under that
+  pad; the In2 SYS branch to (8.10, 35.21) removed (that via is on the F SYS trunk). 72 → 4.7 mΩ (17.5 µm inner).
 
 dev (also in `boards/dev/result.json`, `hand_edits`, and `docs/rx-node/layout_dev.md`):
 

@@ -76,6 +76,14 @@ These are recorded in `boards/compact/result.json` (`hand_edits`). A rerun of `m
   moved to (13.27, 41.43) and the +5V feed on In3 turns at y 41.99 instead of 41.50, to keep 0.5 mm from the gate
   pad. TP11 gave way to R44 on B at (7.5, 26.5); R44 pin 1 is the D10 probe point, pin 2 goes to the GND via at
   (7.355, 25.13).
+- VBUS_OUT (`tools/vbus_out.py`, 2026-12-23, not yet reviewed): the whole path from U5 to J5 was 0.25 mm (In2, then
+  F), 72 mΩ with 17.5 µm inner copper. Now: from U5's OUT bar 0.5 mm on F to two vias at (13.25, 36.45) and
+  (13.25, 37.15); a VBUS_OUT pour on In2 between there and J5, at least 1 mm wide everywhere (it stays one piece when
+  shrunk by 0.5 mm on each side); two vias (0.45 / 0.2) in J5's A9/B4 pad, at (7.0, 31.4) and (7.47, 31.4), which
+  need filling and capping. Room for the pour: the In2 SYS branch to the via at (8.10, 35.21) removed (the via sits
+  on the F SYS trunk too, so the branch only doubled it; SYS from U2 to U7 goes from 42.1 to 47.9 mΩ, 24 mV at
+  0.5 A). Room for the pad vias: CC1 on In3 under the pad moved from x 7.84 to 7.92. The old 0.25 mm route from the
+  A9/B4 pad round the west of J5 stays: it ties the A4/B9 pad (and TP6) in.
 
 ## DC resistance of the load paths
 
@@ -108,29 +116,31 @@ tracks on B at U2 pin 25 are wider. Solved again on a 0.05 mm grid with the pour
 | SYS, U2 pin 25 to U4 / L2 | 14.4 mΩ | 11.7 mΩ | 12.1 °C, the 1.8 mm SYS trunk on In3 |
 
 Weaker than on the dev board (7.2 and 24.6 mΩ there): VBUS_OUT, 67 mV at 1.5 A, and XIAO_BAT, 40 mV at 0.3 A.
-Both are within what the USB-C output and the XIAO need, but they are the first places to widen.
+VBUS_OUT was widened on 2026-12-23 (4.7 mΩ, table below); XIAO_BAT is unchanged.
 
-Solved again on 2026-12-23 after the USB current change (Q1 moved), `tools/copper_res.py --inner 0.0175`, pours
-included. The second column is the board before the change (d084e77).
+Solved again on 2026-12-23 after the USB current change (Q1 moved) and the VBUS_OUT pour, `tools/copper_res.py --inner 0.0175`, pours
+included. The "before" column is the board before the changes of 2026-12-23 (d084e77).
 
 | Path | Current | R now, inner 17.5 µm | R before | Hottest track of 1 mm or more (IPC-2221, k 0.048) |
 |---|---|---|---|---|
 | BAT, U2 pins 22/23 to J4.1 | 2.5 A | 15.0 mΩ | 14.0 mΩ | 14.5 °C, 0.6 mm BAT bar on B |
-| SYS, U2 pin 25 to U4 / L2 | 2.5 A | 14.4 mΩ | 14.4 mΩ | 12.1 °C, 1.8 mm SYS trunk on In3 |
+| SYS, U2 pin 25 to U4 / L2 | 2.5 A | 14.5 mΩ | 14.4 mΩ | 12.1 °C, 1.8 mm SYS trunk on In3 |
 | VRECT, Q1 drain to U2 pins 2/3 | 2 A | 18.8 mΩ | 18.8 mΩ | 12.9 °C, 0.6 mm on B |
 | VRECT, Q1 drain to U2 pins 8/9 (VAC sense) | — | 35.1 mΩ | 35.1 mΩ | sense line, no load current (see below) |
 | VB, D11/D12 to Q1 source | 2 A | 6.6 mΩ | 6.4 mΩ | 12.9 °C, 0.6 mm VB on B |
 | VB, D21/D22 to Q1 source | 2 A | 9.7 mΩ | 9.5 mΩ | 15.9 °C, 0.6 mm VB on B |
 | VB, D31/D32 to Q1 source | 2 A | 12.6 mΩ | 12.3 mΩ | 15.9 °C, 0.6 mm VB on B |
 | +5V, U4 to U5 pins 1/2 | 1.5 A | 19.5 mΩ | 19.4 mΩ | 28 °C, 0.3 mm stub on In3 at U4 pin 6 (1.2 mm) |
-| VBUS_OUT, U5 to J5 | 1.5 A | 72.1 mΩ | 72.1 mΩ | 0.25 mm on In2 (see below) |
+| VBUS_OUT, U5 to J5 (after `vbus_out.py`) | 1.5 A | 4.7 mΩ | 72.1 mΩ | 7.7 °C, the 0.5 mm F bar to the U5 vias |
+| VBUS_OUT, U5 to the A4/B9 pad alone | — | 42.0 mΩ | 96.7 mΩ | through the 0.25 mm tie round the west (see below) |
+| SYS, U2 pin 25 to U7 | 0.5 A | 47.9 mΩ | 42.1 mΩ | 8.0 °C, 0.25 mm on In2 |
 
-The change moved these by 0.3 mΩ or less, except BAT (+1.0 mΩ; the In3 BAT pour gave up a little room). Q1's
+Apart from VBUS_OUT and SYS to U7, the changes moved these by 0.3 mΩ or less, except BAT (+1.0 mΩ; the In3 BAT pour
+gave up a little room). Q1's
 drain copper: B 40.8 mm² (41.7 before), In3 39.7 mm², 12 vias, unchanged otherwise; VB copper on B 20.8 mm².
 
-Not changed here, but to note before an order: with each path solved alone, the formula puts the VBUS_OUT path's
-0.25 mm In2 tracks near J5 (e.g. (3.87, 30.13)–(4.72, 30.98)) and the VRECT run to U2 pins 8/9 (0.25 mm on In2,
-(15.03, 16.0)–(13.74, 14.72)) far above any acceptable rise. For VRECT this does not matter: pins 8/9 are VAC2/VAC1, the
-charger's input-sense pins, which carry next to no current; the load current enters at VBUS, pins 2/3. For VBUS_OUT at 1.5 A the 0.25 mm In2
-piece is a real weak point; the pieces are short (about 1.2 mm), so the IPC long-track figure overstates their rise,
-but they are the first copper to widen.
+The VBUS_OUT figure is from U5 to all four VBUS pins of J5. A USB-C plug joins its four VBUS contacts, so the
+A9/B4 pad (4.7 mΩ) takes most of the current and the A4/B9 pad, reached only through the 0.25 mm tie round the
+west of J5 (42 mΩ), about a tenth (some 0.15 A at 1.5 A). The VRECT run to U2 pins 8/9 is 0.25 mm on In2, but those
+pins are VAC2/VAC1, the charger's input-sense pins, with next to no current; the load current enters at VBUS,
+pins 2/3. The +5V path keeps a 0.3 mm, 1.2 mm long stub on In3 at U4 pin 6 (0.95 A in the solution).

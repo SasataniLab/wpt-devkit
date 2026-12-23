@@ -1,127 +1,128 @@
 {
- "variant": "compact",
- "size": [
-  21.0,
-  63.0
- ],
- "placed": 135,
- "failed": [],
- "missing": [],
- "cell_copper": 67,
- "q1_vias": "10 drain, 0 source",
- "power_first": [
-  {
-   "wires": 84,
-   "vias": 16,
-   "duplicates": 0
-  }
- ],
- "joined_pads": 8,
- "gnd_vias": 41,
- "gnd_pads_left": 44,
- "widened": [
-  104,
-  274
- ],
- "twin_vias": [
-  3,
-  24
- ],
- "tented_under_xiao": 83,
- "unrouted_after_route": 6,
- "unrouted": 0,
- "off_angle": "0/1032",
- "vias": 186,
- "drc": {},
- "narrow_load_tracks": {
-  "/+5V": {
-   "0.25": 24.3,
-   "0.60": 2.0,
-   "0.80": 5.2,
-   "0.30": 1.2
+  "variant": "compact",
+  "size": [
+    21.0,
+    63.0
+  ],
+  "placed": 135,
+  "failed": [],
+  "missing": [],
+  "cell_copper": 67,
+  "q1_vias": "10 drain, 0 source",
+  "power_first": [
+    {
+      "wires": 84,
+      "vias": 16,
+      "duplicates": 0
+    }
+  ],
+  "joined_pads": 8,
+  "gnd_vias": 41,
+  "gnd_pads_left": 44,
+  "widened": [
+    104,
+    274
+  ],
+  "twin_vias": [
+    3,
+    24
+  ],
+  "tented_under_xiao": 83,
+  "unrouted_after_route": 6,
+  "unrouted": 0,
+  "off_angle": "0/1032",
+  "vias": 186,
+  "drc": {},
+  "narrow_load_tracks": {
+    "/+5V": {
+      "0.25": 24.3,
+      "0.60": 2.0,
+      "0.80": 5.2,
+      "0.30": 1.2
+    },
+    "/XIAO_BAT": {
+      "0.25": 70.9
+    },
+    "/SYS": {
+      "0.25": 100.4,
+      "0.40": 3.5,
+      "0.90": 5.2,
+      "0.60": 7.9,
+      "0.20": 0.7,
+      "0.30": 0.8
+    },
+    "/SW_B": {
+      "0.25": 1.2,
+      "0.50": 1.8
+    },
+    "/VBUS_OUT": {
+      "0.25": 56.4,
+      "0.15": 0.4,
+      "0.50": 1.1
+    },
+    "/VRECT": {
+      "0.25": 24.2,
+      "0.20": 0.8,
+      "0.60": 4.4
+    },
+    "/BAT": {
+      "0.25": 18.0,
+      "0.30": 0.6,
+      "0.60": 4.3
+    },
+    "/VB": {
+      "0.25": 15.2,
+      "0.60": 10.9
+    },
+    "/SW2": {
+      "0.25": 10.6,
+      "0.30": 0.9,
+      "0.60": 0.7,
+      "0.20": 0.7
+    },
+    "/SW1": {
+      "0.25": 10.4,
+      "0.60": 0.7,
+      "0.20": 0.7,
+      "0.30": 0.9
+    },
+    "/PMID": {
+      "0.30": 0.8,
+      "0.20": 0.7,
+      "0.25": 12.6,
+      "0.60": 2.7
+    }
   },
-  "/XIAO_BAT": {
-   "0.25": 70.9
-  },
-  "/SYS": {
-   "0.25": 100.4,
-   "0.40": 3.5,
-   "0.90": 5.2,
-   "0.60": 7.9,
-   "0.20": 0.7,
-   "0.30": 0.8
-  },
-  "/SW_B": {
-   "0.25": 1.2,
-   "0.50": 1.8
-  },
-  "/VBUS_OUT": {
-   "0.25": 56.4,
-   "0.15": 0.4,
-   "0.50": 1.1
-  },
-  "/VRECT": {
-   "0.25": 24.2,
-   "0.20": 0.8,
-   "0.60": 4.4
-  },
-  "/BAT": {
-   "0.25": 18.0,
-   "0.30": 0.6,
-   "0.60": 4.3
-  },
-  "/VB": {
-   "0.25": 15.2,
-   "0.60": 10.9
-  },
-  "/SW2": {
-   "0.25": 10.6,
-   "0.30": 0.9,
-   "0.60": 0.7,
-   "0.20": 0.7
-  },
-  "/SW1": {
-   "0.25": 10.4,
-   "0.60": 0.7,
-   "0.20": 0.7,
-   "0.30": 0.9
-  },
-  "/PMID": {
-   "0.30": 0.8,
-   "0.20": 0.7,
-   "0.25": 12.6,
-   "0.60": 2.7
-  }
- },
- "bom_without_part_number": [],
- "covered_removed": 71,
- "dangling_removed": [
-  [],
-  0
- ],
- "dangling_removed_flagged": 11,
- "narrow_fixed": [
-  2,
-  0
- ],
- "narrow_fixed_to_min": [
-  0,
-  0
- ],
- "hand_edits": [
-  "U4 pin 6 (+5V): F stub to a locked via at (15.41, 33.95) and an In3 stub to the +5V trunk at x 14.19; the GND via that sat there removed (Q3 pin 2 reconnected by the router)",
-  "TP2 (VRECT) moved to F (20.1, 28.0) next to the VRECT trunk; TP11 (SPARE_D10) moved to B (7.75, 26.1)",
-  "SPARE_D10, the stray VRECT stub at (14.3, 42.5) and the open nets then routed again with tools/add_route.py (all other copper held)",
-  "trunk ends that overshot their last via trimmed: BAT on B ends at (7.5, 8.0); USB_FAULT on F ends at (11.69, 40.25); stray vias at VRECT (19.3, 7.3), (14.4, 11.8) and SDRV (9.6, 7.26) removed",
-  "SYS into L2: R38 (USB_DP-USB_DM short of the USB-C output) moved to F (9.0, 28.5) at 90 deg with straight DP/DM leads from J5, and the SYS trunk on F runs 0.9 mm from the via at (9.84, 26.64) to L2 pin 1 at x 10.0 (it was a 0.25 mm In2 line, 39 mOhm)",
-  "TS from R23 pin 1 drawn again on B at 0.15 mm (the router had necked it to 0.11 mm)",
-  "board title on B.Silkscreen moved 1.3 mm north, off C24",
-  "for 0.5 oz inner copper: pours of BAT (6 mm band) and SYS (3.2 mm band) on In3 along their trunks, by tools/power_pours.py compact",
-  "SYS on B from U2 pin 25 west: 0.3 -> 0.4 mm (11.85..11.0, y 6.45; 0.15 mm from U2 pin 24) and 0.6 -> 1.0 mm (11.0..8.3)",
-  "CHG_EN via at (3.21, 23.80) moved 0.06 mm along its 45-degree line to (3.15, 23.74): 0.3 mm from J5's shell slot, as JLCPCB asks of component holes",
-  "Q3-Q5: AO3400A in place of DMN2041L-7 (fields only, same SOT-23 footprint)",
-  "pre-order audit (tools/preorder_fixes.py compact): D5/D6 on Diode_SMD:D_SOD-323 (MM3Z is SOD-323, case 477); silkscreen labels at TP1, TP6, TP10, TP13, TP14 and 'rev A 2026-12'; zones filled again",
-  "battery (tools/battery_2pin.py compact, 2026-12-23): J4 B3B-PH-K -> B2B-PH-K on the old pins 1 and 2 (1 = BAT+, 2 = GND), the TS track to the old pin 2 removed (5 pieces), JP1 on the bridged solder jumper, silk '+' / '-' in place of 'BAT+' / 'BAT-'; fields of J4, J5 (USB4105-GF-A-120), JP1 from the schematic; zones filled again",
-  "compact USB current (tools/usb_chg.py compact, 2026-12-23): U5 pin 3 (CHG) to XIAO D10 (net USB_CHG_1A5) with R44 100 k to GND; Q1 0.9 mm east to (14.65, 38.75); USB_FAULT via to (13.27, 41.43); +5V In3 feed turned lower; U5 +5V strap removed, EN fed from the south; CHG via (9.725, 40.79), In3 to the D10 via; TP11 replaced by R44 on B (7.5, 26.5)"
- ]
+  "bom_without_part_number": [],
+  "covered_removed": 71,
+  "dangling_removed": [
+    [],
+    0
+  ],
+  "dangling_removed_flagged": 11,
+  "narrow_fixed": [
+    2,
+    0
+  ],
+  "narrow_fixed_to_min": [
+    0,
+    0
+  ],
+  "hand_edits": [
+    "U4 pin 6 (+5V): F stub to a locked via at (15.41, 33.95) and an In3 stub to the +5V trunk at x 14.19; the GND via that sat there removed (Q3 pin 2 reconnected by the router)",
+    "TP2 (VRECT) moved to F (20.1, 28.0) next to the VRECT trunk; TP11 (SPARE_D10) moved to B (7.75, 26.1)",
+    "SPARE_D10, the stray VRECT stub at (14.3, 42.5) and the open nets then routed again with tools/add_route.py (all other copper held)",
+    "trunk ends that overshot their last via trimmed: BAT on B ends at (7.5, 8.0); USB_FAULT on F ends at (11.69, 40.25); stray vias at VRECT (19.3, 7.3), (14.4, 11.8) and SDRV (9.6, 7.26) removed",
+    "SYS into L2: R38 (USB_DP-USB_DM short of the USB-C output) moved to F (9.0, 28.5) at 90 deg with straight DP/DM leads from J5, and the SYS trunk on F runs 0.9 mm from the via at (9.84, 26.64) to L2 pin 1 at x 10.0 (it was a 0.25 mm In2 line, 39 mOhm)",
+    "TS from R23 pin 1 drawn again on B at 0.15 mm (the router had necked it to 0.11 mm)",
+    "board title on B.Silkscreen moved 1.3 mm north, off C24",
+    "for 0.5 oz inner copper: pours of BAT (6 mm band) and SYS (3.2 mm band) on In3 along their trunks, by tools/power_pours.py compact",
+    "SYS on B from U2 pin 25 west: 0.3 -> 0.4 mm (11.85..11.0, y 6.45; 0.15 mm from U2 pin 24) and 0.6 -> 1.0 mm (11.0..8.3)",
+    "CHG_EN via at (3.21, 23.80) moved 0.06 mm along its 45-degree line to (3.15, 23.74): 0.3 mm from J5's shell slot, as JLCPCB asks of component holes",
+    "Q3-Q5: AO3400A in place of DMN2041L-7 (fields only, same SOT-23 footprint)",
+    "pre-order audit (tools/preorder_fixes.py compact): D5/D6 on Diode_SMD:D_SOD-323 (MM3Z is SOD-323, case 477); silkscreen labels at TP1, TP6, TP10, TP13, TP14 and 'rev A 2026-12'; zones filled again",
+    "battery (tools/battery_2pin.py compact, 2026-12-23): J4 B3B-PH-K -> B2B-PH-K on the old pins 1 and 2 (1 = BAT+, 2 = GND), the TS track to the old pin 2 removed (5 pieces), JP1 on the bridged solder jumper, silk '+' / '-' in place of 'BAT+' / 'BAT-'; fields of J4, J5 (USB4105-GF-A-120), JP1 from the schematic; zones filled again",
+    "compact USB current (tools/usb_chg.py compact, 2026-12-23): U5 pin 3 (CHG) to XIAO D10 (net USB_CHG_1A5) with R44 100 k to GND; Q1 0.9 mm east to (14.65, 38.75); USB_FAULT via to (13.27, 41.43); +5V In3 feed turned lower; U5 +5V strap removed, EN fed from the south; CHG via (9.725, 40.79), In3 to the D10 via; TP11 replaced by R44 on B (7.5, 26.5)",
+    "VBUS_OUT (tools/vbus_out.py, 2026-12-23): 0.25 mm U5-J5 run on In2 replaced by an In2 pour (>= 1 mm), 2 vias at U5 (13.25, 36.45 / 37.15), 2 vias in J5's A9/B4 pad (7.0 / 7.47, 31.4; filled and capped); CC1 In3 to x 7.92 under the pad; In2 SYS branch to (8.10, 35.21) removed (redundant with the F trunk); 72 -> 4.7 mohm at 17.5 um inner"
+  ]
 }
