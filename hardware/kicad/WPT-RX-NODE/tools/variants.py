@@ -39,7 +39,10 @@ CONFIG = {
                     # rows, no pour under its whole end, no part on B there
                     copper_keepout=[(('F.Cu', 'In1.Cu', 'In2.Cu', 'In3.Cu', 'In4.Cu', 'B.Cu'), (-1, 3.2, 5.0, 17.8), True),
                                     (('F.Cu', 'In1.Cu', 'In2.Cu', 'In3.Cu', 'In4.Cu', 'B.Cu'), (-1, -1, 5.0, 21.0), False)],
-                    keepout={'F': [], 'B': [_rect(-1, -1, 5.0, 21.0)]}),
+                    keepout={'F': [], 'B': [_rect(-1, -1, 5.0, 21.0)]},
+                    # the XIAO's battery + pad through a plated hole, soldered from the back (layout_compact.md)
+                    fp_override={'U6': 'WPT_RX:XIAO_nRF52840_SMD_BATHOLE'},
+                    override_parts={'U6': ('Seeed Technology', '102010448')}),
     'dev': dict(sch_frozen=True, power_first=True, trunks='DEV_TRUNKS', escape_free={'U2': (-4.6, -1.3, 5.5, 5.5)}, power_keepout={'U5': [('F.Cu', (-4.2, 0.4, -0.75, 1.1))]}, size=(45.0, 68.0), thickness=1.6, track=0.15, clearance=0.15, via=(0.6, 0.3), via_min=(0.45, 0.2), power=0.25, power_final=1.0, edge=0.3, no_plane_vias=('U2',),
                 gap=0.3, corner=1.0, q1_both_sides=True,
                 # the XIAO's antenna end (west edge, x = 0): no copper within 5 mm of it on any layer between its

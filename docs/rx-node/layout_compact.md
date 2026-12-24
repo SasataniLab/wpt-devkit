@@ -7,14 +7,14 @@
 | Check | Result |
 |---|---|
 | DRC, all severities, with schematic parity | 0 violations, 0 unconnected, 0 parity issues (`out/drc_compact.rpt`) |
-| Track angles | 0 of 1032 tracks off 0/45/90° (186 vias) |
+| Track angles | 0 of 1105 tracks off 0/45/90° (204 vias) |
 | 100 V nets (HV, HVSIG) | 0.5 mm to every other net, as a DRC rule (`.kicad_dru`) and as Specctra `class_class` rules in the DSN |
 | XIAO antenna | 5 mm copper keep-out on all 6 layers (in the XIAO footprint) |
-| Vias under the XIAO | tented (83) |
+| Vias under the XIAO | tented (71); none under its pads |
 | GND planes | In1 and In4: one piece each, no tracks on them |
 | BOM | `out/bom_compact.csv`, a manufacturer part number on every fitted part |
 | Fabrication | `hardware/kicad/WPT-RX-NODE/fab/compact/` and `fab/README.md` |
-| Pictures | `img/compact_placement.png`, `img/compact_F.png`, `compact_In1.png` … `compact_In4.png`, `compact_B.png`, `compact_top.png`, `compact_bottom.png` |
+| Pictures | `img/compact_placement.png`, `img/compact_F.png`, `compact_In1.png` … `compact_In4.png`, `compact_B.png`, `compact_top.png`, `compact_bottom.png`, `compact_bat_hole.png` (B round the XIAO battery + hole) |
 
 ## Stack-up
 
@@ -39,14 +39,45 @@ stays free for the signals.
 
 ## Charger and antenna
 
-- U2 (x 10.5 to 15.9, y 6.5 to 11.5) and L1 (y 1.7 to 6.3) sit on B under the XIAO, east of the antenna keep-out
-  (x −1 to 5). Neither is under the antenna end.
+- U2 (x 10.5 to 15.9, y 11.75 to 16.75) and L1 (y 6.95 to 11.55) sit on B under the XIAO, east of the antenna
+  keep-out (x −1 to 5). Neither is under the antenna end. North of them is the XIAO's battery + hole (next section).
 - The switch-node current path, U2 pins 26/28 to L1, is on B only (2.0 mΩ each).
-- The bootstrap legs of SW1 and SW2 (0.25 mm, to C13 and C14) do not run on B only: SW1 goes 5.6 mm on In2 and SW2
-  goes 4.3 mm on In3. The BTST pins are on U2's east and west sides and the SW pins on its north side, so a B-only
+- The bootstrap legs of SW1 and SW2 (0.25 mm, to C13 and C14) do not run on B only: SW1 goes 4.5 mm on In2 and SW2
+  goes 4.6 mm on In3. The BTST pins are on U2's east and west sides and the SW pins on its north side, so a B-only
   route would have to go round the pad ring. Both runs lie between GND planes (In1 above In2, In4 below In3). They
   carry only gate-charge pulses.
 - In1 and In4 under U2 and L1: 90 % copper. The rest is the clearance round 14 vias.
+
+## XIAO battery + hole (2026-12-24, not yet reviewed)
+
+The XIAO's battery + pad (BAT0) is on the back of the module, so once the module lies flat on the board it cannot be
+reached with an iron. Its land on this board is a plated hole, soldered from the back of this board (bringup.md §1).
+Picture: `img/compact_bat_hole.png`.
+
+- Footprint `WPT_RX:XIAO_nRF52840_SMD_BATHOLE` (`tools/make_footprint_xiao.py`; on the compact board only, by
+  `fp_override` in `tools/variants.py`; dev keeps `XIAO_nRF52840_SMD`). Pad 15: 0.9 mm plated hole at (10.82, 5.65),
+  0.405 mm north of the centre of BAT0, so the F land (1.2 × 2.0 mm under BAT0) keeps a ring of 0.15 mm or more round
+  the hole; on B a bare round land of 1.7 mm (0.4 mm ring); 1.2 mm on the inner layers, which carry XIAO_BAT on In2.
+  BAT− (GND0) stays a land without a hole: two bare B rings would be 0.2 mm apart under the iron.
+- Round the hole on B, from its centre: part bodies (B.Fab) 1.51 mm (L1) and 1.77 mm (C18); bare copper of other
+  nets 1.59 mm (C18's PMID pad); SW1 / SW2 / BTST copper 1.89 mm (L1's SW2 pad), 1.04 mm from the edge of the ring;
+  masked tracks (REGN, TS) 0.7 mm from the ring. A B rule area (`iron_15`, 2.5 × 2.5 mm) keeps tracks and vias off.
+  The courtyards of L1 and C18 reach to 1.31 and 1.19 mm.
+- To make the room, the charger block (U2, L1 and their parts) moved 5.25 mm south as one piece, so the loop
+  distances of U2's capacitors are unchanged. Parts that sat in the way went to the freed north of B (R22, R23 of the
+  TS divider, C38, C41, C42, R16, R25, JP1, JP2, Q4) or off the block: R30, R31 (SDA / SCL pull-ups) and R43 to F on the
+  west edge (x 2.51, y 37.9–40.3), U3 (the fuel gauge) to F (11.0, 55.0) with TP10 at (10.0, 52.6), TP9 (QON)
+  to B (11.75, 20.05). PROG (R19), TS_FIX (R24), the ILIM divider (R20, R21) and the STAT LED (D8, R28) stayed with
+  the block.
+- The charger's slow signals were routed again by hand and with `tools/grid_route.py`: In2, F under the module (no
+  parts there, and no vias under its pads), and short hops on In3 outside the BAT and SYS pours. SDA and SCL run on F
+  under the module. SW1 to C13 is 4.5 mm on In2. CHG_INT reaches R29 by In2 east of U2 and one via (14.6 mm); on In2
+  it runs 0.4 mm beside the SW1 bootstrap leg for about 2.5 mm (an open-drain interrupt with a 10 k pull-up).
+  EN_G_MON goes round the east of the board on In2 (41 mm), the only free way from its pin to XIAO pin 4.
+- DC resistance with 17.5 µm inner copper (`tools/copper_res.py --inner 0.0175`): BAT U2 to R46 16.0 mΩ, SYS U2 to
+  U4 / L2 13.6 mΩ, VRECT Q1 to U2 pins 2/3 15.8 mΩ, +5V U4 to R45 12.5 mΩ, SYS U2 to U7 47.0 mΩ, XIAO_BAT U7 to the
+  XIAO 96.3 mΩ (29 mV at 0.3 A).
+- The GND planes In1 and In4 carry no tracks; 204 vias in all.
 
 ## Hand edits after the router
 

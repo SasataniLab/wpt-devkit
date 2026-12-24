@@ -20,8 +20,8 @@ back. On the compact board most test points are bare 1 mm pads without labels; u
 | VBUS_OUT | TP6 | TP6 (B, 3.75, 51.25) | 0 V with nothing plugged in; 5.1 V into a USB-C sink [DS] |
 | EN_G | TP7 | TP7 (B, 1.25, 51.00) | 5.0–5.5 V while receiving (D6 clamp), 0 V when cut [est] |
 | +3V3 | TP8 | TP8 (B, 3.50, 53.50) | 3.3 V (XIAO's regulator) |
-| QON | TP9 | TP9 (F, 3.00, 22.25) | charger's ship-mode exit pin; leave alone |
-| GAUGE_ALRT | TP10 | TP10 (F, 11.75, 26.50) | open drain; needs a pull-up to read |
+| QON | TP9 | TP9 (B, 11.75, 20.05) | charger's ship-mode exit pin; leave alone |
+| GAUGE_ALRT | TP10 | TP10 (F, 10.00, 52.60) | open drain; needs a pull-up to read |
 | USB_CHG_1A5 | R44 pin 1 (no TP11) | R44 pin 1 (B, 7.50, 27.01) | XIAO D10 = CHG of U5; 0 V by default (R44 100 kΩ), 3.3 V when the firmware asks for 1.5 A |
 | GND | TP12, TP13 | TP12 (B, 1.25, 53.25), TP13 (B, 3.50, 55.75) | |
 | BOOST_INACT | TP14 | TP14 (F, 19.50, 36.75) | open drain; needs a 1 MΩ pull-up to read [DS] |
@@ -37,6 +37,12 @@ Dividers into the XIAO's ADC: VB_SENSE = VB / 31 (D1), VRECT_SENSE = VRECT / 11 
    connector.
 3. With an ohmmeter to GND: VB, VRECT, SYS, BAT, +5V, VBUS_OUT and +3V3 must not read as a short. VB to GND
    reads about 3.1 MΩ (R4 + R5 + R6) once the meter's own voltage has charged the capacitors [calc].
+4. Compact board, the XIAO (U6, fitted by hand): lay it flat on its footprint and solder the 14 castellations
+   first. Then turn the board over and feed solder into the plated hole of the XIAO's battery + pad (the bare ring
+   on B north of U2, `img/compact_bat_hole.png`) until it wets the module's pad through the hole. The module's
+   battery − pad has no hole and stays unsoldered; nothing needs it (the XIAO's GND comes in by castellation 13).
+   Before any power, with an ohmmeter: XIAO_BAT (the ring) to GND must not read as a short (a solder bridge to
+   GND would short U7's output); it rises as the meter charges the capacitors on that net.
 
 ## 1. Bench supply into VRECT, no field
 

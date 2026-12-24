@@ -23,19 +23,19 @@ the end), so running `make_board.py` again would not give the same board.
 | Size | 21.0 × 63.0 mm (21.05 × 63.05 over the edge line) | 45.0 × 68.0 mm, 4 × M2 holes |
 | Layers | 6 | 4 |
 | Stack-up | F signal + parts / In1 GND / In2 signal / In3 power / In4 GND / B signal + parts | F signal + parts / In1 GND / In2 power + signal / B signal |
-| Copper | outer 1 oz; inner 0.5 oz (JLCPCB's default) is enough: BAT copper 18.8 mΩ (U2 to J4, plus the 10 mΩ shunt R46), SYS 14.5 mΩ | outer 1 oz; inner 0.5 oz: BAT 12.6 mΩ, SYS 8.8 mΩ (the same with 1 oz: their current runs on F and B) |
+| Copper | outer 1 oz; inner 0.5 oz (JLCPCB's default) is enough: BAT copper 16.8 mΩ (U2 to J4, plus the 10 mΩ shunt R46), SYS 13.6 mΩ | outer 1 oz; inner 0.5 oz: BAT 12.6 mΩ, SYS 8.8 mΩ (the same with 1 oz: their current runs on F and B) |
 | Temperature rise at 2.5 A | ≤ 14.5 °C on every track of BAT and SYS that is 1 mm or longer (see below) | ≤ 9.4 °C |
 | Thickness | 1.6 mm | 1.6 mm |
 | Min track / space | 0.15 / 0.15 mm | 0.15 / 0.15 mm |
-| Vias (pad / drill) | 0.5 / 0.25 mm (169), 0.45 / 0.2 mm (30), 0.6 / 0.3 mm (2) | 0.6 / 0.3 mm (201), 0.45 / 0.2 mm (28) |
+| Vias (pad / drill) | 0.5 / 0.25 mm (146), 0.45 / 0.2 mm (54), 0.6 / 0.3 mm (4) | 0.6 / 0.3 mm (201), 0.45 / 0.2 mm (28) |
 | Min drill | 0.2 mm (via); annular ring 0.125 mm | 0.2 mm (via); annular ring 0.125 mm |
-| Other holes | J5 shell 0.6 × 1.4 / 0.6 × 1.7 mm slots (plated), J4 and coil pads 0.75 / 1.0 mm, J5 pegs 0.65 mm (NPTH), one M2 mounting hole H1 2.2 mm (NPTH) at (2.5, 60.5) | the same, plus the test-point holes 1.0 mm and 4 × 2.2 mm NPTH mounting holes |
+| Other holes | J5 shell 0.6 × 1.4 / 0.6 × 1.7 mm slots (plated), J4 and coil pads 0.75 / 1.0 mm, J5 pegs 0.65 mm (NPTH), one M2 mounting hole H1 2.2 mm (NPTH) at (2.5, 60.5), the XIAO's battery + hole 0.9 mm (plated, a component hole: **keep it open, never filled or capped**) at (10.82, 5.65) | the same, plus the test-point holes 1.0 mm and 4 × 2.2 mm NPTH mounting holes |
 | Vias | all tented on both sides, so also the ones under the XIAO (its underside has bare pads). Checked in the mask Gerbers: 0 openings at vias | the same |
-| Assembly | **double-sided**: 29 parts on top, 86 on the bottom, among them the charger U2 (QFN, 0.4 mm pitch), L1 and Q1 | one side: 124 parts on top |
-| Through-hole parts | J4 (JST PH), the shell legs of J5 (USB-C) | J4, J5 legs, test points TP1–TP14 |
+| Assembly | **double-sided**: 31 parts on top, 84 on the bottom, among them the charger U2 (QFN, 0.4 mm pitch), L1 and Q1 | one side: 124 parts on top |
+| Through-hole parts | J4 (JST PH), the shell legs of J5 (USB-C); the XIAO (U6) by hand, its battery + pad through the 0.9 mm hole from the back | J4, J5 legs, test points TP1–TP14 |
 
 Surface finish: ENIG is suggested, for the flat pads of U2 (QFN, 0.4 mm pitch) and of the XIAO module.
-No impedance control is needed. JLCPCB fills and caps vias by default on 6 layers. The compact board has 16 vias
+No impedance control is needed. JLCPCB fills and caps vias by default on 6 layers. The 0.9 mm hole of the XIAO's battery + pad is a plated component hole in the drill file, not a via: it must come back open (say so in the order notes if the fab asks). The compact board has 16 vias
 inside surface-mount pads, which need that filling and capping: J5's A9/B4 VBUS pad (7.0 / 7.47, 31.4); R45 pad 1
 (12.95 / 13.45, 43.2) and pad 2 (10.25, 42.6); U8's exposed pad, which is also D4's GND pad on B (6.3, 53.1 / 54.1);
 Q1's drain (16.9 / 17.6, 37.15); D7, C8 and C42 on VRECT; D12 on COILX_B; and R1–R3 / D13, D23, D33 on ACX, ACY,
@@ -113,8 +113,9 @@ unchanged.
 
 - Each copper layer is drawn from its Gerber at 10 µm per pixel and compared with the same layer drawn from the
   board (pads, tracks, vias, filled zones). Where they differ, the difference is only pixels along the edges.
-  No difference is wider than 40 µm on any layer of either board.
-- Drill: 216 holes in the files and 216 on the compact board, 261 and 261 on dev. Every hole of the board is in the
+  No difference is wider than 40 µm on any layer of either board, except 0.14 mm² on B of the compact board at
+  JP1: its copper strip is a footprint graphic, which the board side of the check does not draw.
+- Drill: 220 holes in the files and 220 on the compact board, 261 and 261 on dev. Every hole of the board is in the
   files, at the same place and size.
 - DRC of both boards, all severities, with schematic parity: 0 violations, 0 unconnected, 0 parity issues
   (`out/drc_<v>.rpt`).
@@ -160,6 +161,10 @@ compact (also in `boards/compact/result.json`, `hand_edits`, and `docs/rx-node/l
   SCL down the west edge on In2, SDA down the east edge on In2 (Freerouting did not finish SDA).
 - M2 mounting hole (`tools/mount_hole.py`, 2026-12-24, not yet reviewed): H1, 2.2 mm NPTH, at (2.5, 60.5) in the
   bottom-left corner. Nothing moved. It is a board-only footprint (not in the schematic, the BOM or the placement file).
+- XIAO battery + hole (2026-12-24, not yet reviewed): U6 on `WPT_RX:XIAO_nRF52840_SMD_BATHOLE`, pad 15 a 0.9 mm
+  plated hole with a bare 1.7 mm land on B, soldered from the back after the module. The hole must stay open: not
+  filled, not capped, not tented. The charger block moved 5.25 mm south to make the room, some of its parts moved
+  north or to F, and its signals were routed again by hand (`docs/rx-node/layout_compact.md`, "XIAO battery + hole").
 
 dev (also in `boards/dev/result.json`, `hand_edits`, and `docs/rx-node/layout_dev.md`):
 

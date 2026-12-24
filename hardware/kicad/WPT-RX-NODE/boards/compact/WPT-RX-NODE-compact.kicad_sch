@@ -30684,7 +30684,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "WPT_RX:XIAO_nRF52840_SMD"
+		(property "Footprint" "WPT_RX:XIAO_nRF52840_SMD_BATHOLE"
 			(at 619.76 53.34 0)
 			(hide yes)
 			(show_name no)

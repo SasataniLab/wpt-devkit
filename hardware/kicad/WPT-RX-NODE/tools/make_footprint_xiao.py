@@ -77,42 +77,59 @@ def keepout(pts, name, layers='"F.Cu" "In1.Cu" "In2.Cu" "In3.Cu" "In4.Cu" "B.Cu"
                % (layers, name, poly))
 
 
-out.append('(footprint "%s"\n\t(version 20260206)\n\t(generator "pcbnew")\n\t(generator_version "10.0")\n\t(layer "F.Cu")' % NAME)
-out.append('\t(descr "Seeed Studio XIAO nRF52840 / nRF52840 Sense soldered flat on the board (castellated contacts and the battery pads on its back). '
-           'Dimensions from Seeed\'s KiCad project V1.1 (CC BY-SA 4.0). Origin: centre of the module; USB at +x, antenna at -x. '
-           'Let the antenna end overhang the board edge")')
-out.append('\t(tags "XIAO nRF52840 Seeed castellated")')
-prop('Reference', 'REF**', (0, -W / 2 - 2.0), 'F.SilkS')
-prop('Value', NAME, (0, 0), 'F.Fab')
-prop('Datasheet', 'https://wiki.seeedstudio.com/XIAO_BLE/', (0, 0), 'F.Fab', hide=True, size=1.27)
-prop('Description', 'Seeed XIAO nRF52840, surface mount', (0, 0), 'F.Fab', hide=True, size=1.27)
-out.append('\t(attr smd)\n\t(duplicate_pad_numbers_are_jumpers no)')
+def build(name, bathole):
+    out.clear()
+    out.append('(footprint "%s"\n\t(version 20260206)\n\t(generator "pcbnew")\n\t(generator_version "10.0")\n\t(layer "F.Cu")' % name)
+    out.append('\t(descr "Seeed Studio XIAO nRF52840 / nRF52840 Sense soldered flat on the board (castellated contacts and the battery pads on its back). '
+               'Dimensions from Seeed\'s KiCad project V1.1 (CC BY-SA 4.0). Origin: centre of the module; USB at +x, antenna at -x. '
+               'Let the antenna end overhang the board edge")')
+    out.append('\t(tags "XIAO nRF52840 Seeed castellated")')
+    prop('Reference', 'REF**', (0, -W / 2 - 2.0), 'F.SilkS')
+    prop('Value', name, (0, 0), 'F.Fab')
+    prop('Datasheet', 'https://wiki.seeedstudio.com/XIAO_BLE/', (0, 0), 'F.Fab', hide=True, size=1.27)
+    prop('Description', 'Seeed XIAO nRF52840, surface mount', (0, 0), 'F.Fab', hide=True, size=1.27)
+    out.append('\t(attr smd)\n\t(duplicate_pad_numbers_are_jumpers no)')
 
-rect((-L / 2, -W / 2), (L / 2, W / 2), 'F.Fab', 0.1)
-text('USB', (L / 2 - 2.0, 0), 'F.Fab', 0.8, 0.12)
-text('ANT', (-L / 2 + 1.5, 0), 'F.Fab', 0.8, 0.12)
-text('${REFERENCE}', (0, 1.5), 'F.Fab')
-# silkscreen: the two short ends of the module (the long sides carry the lands), and pin 1
-for x in (-L / 2 - 0.15, L / 2 + 0.15):
-    line((x, -W / 2 + 2.0), (x, W / 2 - 2.0), 'F.SilkS', 0.12)
-text('USB', (L / 2 - 1.6, 0), 'F.SilkS', 0.8, 0.12)
-text('1', (X[0] + 1.9, -W / 2 - 0.2), 'F.SilkS', 0.8, 0.12)
-rect((-L / 2 - 0.5, -W / 2 - 1.5), (L / 2 + 0.5, W / 2 + 1.5), 'F.CrtYd', 0.05)
+    rect((-L / 2, -W / 2), (L / 2, W / 2), 'F.Fab', 0.1)
+    text('USB', (L / 2 - 2.0, 0), 'F.Fab', 0.8, 0.12)
+    text('ANT', (-L / 2 + 1.5, 0), 'F.Fab', 0.8, 0.12)
+    text('${REFERENCE}', (0, 1.5), 'F.Fab')
+    # silkscreen: the two short ends of the module (the long sides carry the lands), and pin 1
+    for x in (-L / 2 - 0.15, L / 2 + 0.15):
+        line((x, -W / 2 + 2.0), (x, W / 2 - 2.0), 'F.SilkS', 0.12)
+    text('USB', (L / 2 - 1.6, 0), 'F.SilkS', 0.8, 0.12)
+    text('1', (X[0] + 1.9, -W / 2 - 0.2), 'F.SilkS', 0.8, 0.12)
+    rect((-L / 2 - 0.5, -W / 2 - 1.5), (L / 2 + 0.5, W / 2 + 1.5), 'F.CrtYd', 0.05)
 
-for k, x in enumerate(X):
-    pad(str(k + 1), (x, -PAD_Y), (PAD_W, PAD_L))
-for k, x in enumerate(reversed(X)):
-    pad(str(k + 8), (x, PAD_Y), (PAD_W, PAD_L))
-pad('15', (0.3175, -4.445), (1.0, 2.0))                   # BAT0: battery +
-pad('16', (2.2225, -4.445), (1.0, 2.0))                   # GND0: battery -
+    for k, x in enumerate(X):
+        pad(str(k + 1), (x, -PAD_Y), (PAD_W, PAD_L))
+    for k, x in enumerate(reversed(X)):
+        pad(str(k + 8), (x, PAD_Y), (PAD_W, PAD_L))
+    if bathole:
+        # BAT0 as a plated hole (0.9 mm, 0.405 mm north of the land centre so that the F ring stays >= 0.1 mm): the
+        # module's battery pad is soldered from the back of this board through the hole. F land 1.2 x 2.0 under BAT0;
+        # B: a bare 1.7 mm ring round the hole (0.4 mm wide) for the iron
+        out.append('\t(pad "15" thru_hole roundrect\n\t\t(at 0.3175 -4.85)\n\t\t(size 1.2 2)\n\t\t(drill 0.9\n\t\t\t(offset 0 0.405)\n\t\t)\n'
+                   '\t\t(layers "*.Cu" "*.Mask")\n\t\t(remove_unused_layers yes)\n\t\t(keep_end_layers yes)\n\t\t(zone_layer_connections)\n'
+                   '\t\t(roundrect_rratio 0.15)\n\t\t(padstack\n\t\t\t(mode front_inner_back)\n\t\t\t(layer "Inner"\n\t\t\t\t(shape circle)\n'
+                   '\t\t\t\t(size 1.2 1.2)\n\t\t\t)\n\t\t\t(layer "B.Cu"\n\t\t\t\t(shape circle)\n\t\t\t\t(size 1.7 1.7)\n\t\t\t)\n\t\t)\n\t)')
+    else:
+        pad('15', (0.3175, -4.445), (1.0, 2.0))               # BAT0: battery +
+    pad('16', (2.2225, -4.445), (1.0, 2.0))                   # GND0: battery -
 
-# rule areas: the antenna end (all layers), the SWD / reset pads (F.Cu only: they touch only the top copper; parts
-# on B and the inner planes may lie under them); the NFC pads are inside the antenna area
-keepout([(ANT_X, -W / 2 - 1.2), (-L / 2 - 1.0, -W / 2 - 1.2), (-L / 2 - 1.0, W / 2 + 1.2), (ANT_X, W / 2 + 1.2)], 'XIAO antenna')
-keepout([(5.3, -2.0), (9.3, -2.0), (9.3, 2.0), (5.3, 2.0)], 'XIAO SWD pads', layers='"F.Cu"')
-out.append('\t(embedded_fonts no)\n)\n')
+    # rule areas: the antenna end (all layers), the SWD / reset pads (F.Cu only: they touch only the top copper; parts
+    # on B and the inner planes may lie under them); the NFC pads are inside the antenna area
+    keepout([(ANT_X, -W / 2 - 1.2), (-L / 2 - 1.0, -W / 2 - 1.2), (-L / 2 - 1.0, W / 2 + 1.2), (ANT_X, W / 2 + 1.2)], 'XIAO antenna')
+    keepout([(5.3, -2.0), (9.3, -2.0), (9.3, 2.0), (5.3, 2.0)], 'XIAO SWD pads', layers='"F.Cu"')
+    out.append('\t(embedded_fonts no)\n)\n')
 
-path = os.path.join('lib', 'footprints', 'WPT_RX.pretty', NAME + '.kicad_mod')
-with open(path, 'w', encoding='utf-8') as fh:
-    fh.write('\n'.join(out))
-print('written', path)
+    path = os.path.join('lib', 'footprints', 'WPT_RX.pretty', name + '.kicad_mod')
+    with open(path, 'w', encoding='utf-8') as fh:
+        fh.write('\n'.join(out))
+    print('written', path)
+
+
+build(NAME, False)
+# compact: BAT0 through a plated hole (soldered from the back)
+build(NAME + '_BATHOLE', True)
+
