@@ -105,6 +105,19 @@ These are recorded in `boards/compact/result.json` (`hand_edits`). A rerun of `m
     the board is closed on In2 by the VBUS_OUT pour and the XIAO_BAT / CC / USB_FAULT bundle, on In3 by the BAT
     and SYS pours. Both lines run on In2 under the In1 GND plane, 0.5 mm from all HV copper. At 100–400 kHz the
     length (some 10 pF more on SDA, a 0.15 mm line between planes) is harmless with the 4.7 kΩ pull-ups.
+- M2 mounting hole (`tools/mount_hole.py`, 2026-12-24, not yet reviewed): one, H1 (2.2 mm NPTH) at (2.5, 60.5),
+  2.5 mm from the west and south edges. Nothing moved, no copper touched. From the hole edge: nearest copper 2.5 mm
+  (D4's VB pad on B), nearest courtyard 2.85 mm on F and 1.6 mm on B (D4), so a 4 mm screw head and an M2 nut or a
+  4 mm spacer clear on both sides (a 5 mm spacer leaves 0.2 mm to D4's courtyard on B). Mechanically it holds
+  one corner only. Two other places were checked and do not fit without a larger change:
+  - West edge below J5 (x about 2, y 37–41): a 2.2 mm hole needs a 2.8 mm disc of no copper on every layer (radius
+    1.4 mm); there the largest is 0.7 mm in radius. In that strip are D6 (B) with the EN_G pads and track, R9, J5's GND
+    stitch vias, SCL on In2 at x 0.4, IN−1 on In2 at x 2.8 and the VBUS_OUT trunk on In3 at x 3.1. A hole would
+    mean moving D6 and the VBUS_OUT trunk.
+  - Beside the "USB" silk (x about 17, y 10.5): that is under the XIAO module, which is soldered flat across the
+    whole width of the board from y 0 to 21 (the 3D render does not show the module). Just outside the module
+    (y 21–26, east side) the largest free disc is 0.6 mm in radius.
+  The hole is not on a 5 mm grid: the nearest grid point, (5, 60), is 0.1 mm from D4's copper on B.
 
 ## DC resistance of the load paths
 

@@ -29,7 +29,7 @@ the end), so running `make_board.py` again would not give the same board.
 | Min track / space | 0.15 / 0.15 mm | 0.15 / 0.15 mm |
 | Vias (pad / drill) | 0.5 / 0.25 mm (169), 0.45 / 0.2 mm (30), 0.6 / 0.3 mm (2) | 0.6 / 0.3 mm (201), 0.45 / 0.2 mm (28) |
 | Min drill | 0.2 mm (via); annular ring 0.125 mm | 0.2 mm (via); annular ring 0.125 mm |
-| Other holes | J5 shell 0.6 × 1.4 / 0.6 × 1.7 mm slots (plated), J4 and coil pads 0.75 / 1.0 mm, J5 pegs 0.65 mm (NPTH) | the same, plus the test-point holes 1.0 mm and 4 × 2.2 mm NPTH mounting holes |
+| Other holes | J5 shell 0.6 × 1.4 / 0.6 × 1.7 mm slots (plated), J4 and coil pads 0.75 / 1.0 mm, J5 pegs 0.65 mm (NPTH), one M2 mounting hole H1 2.2 mm (NPTH) at (2.5, 60.5) | the same, plus the test-point holes 1.0 mm and 4 × 2.2 mm NPTH mounting holes |
 | Vias | all tented on both sides, so also the ones under the XIAO (its underside has bare pads). Checked in the mask Gerbers: 0 openings at vias | the same |
 | Assembly | **double-sided**: 29 parts on top, 86 on the bottom, among them the charger U2 (QFN, 0.4 mm pitch), L1 and Q1 | one side: 124 parts on top |
 | Through-hole parts | J4 (JST PH), the shell legs of J5 (USB-C) | J4, J5 legs, test points TP1–TP14 |
@@ -114,7 +114,7 @@ unchanged.
 - Each copper layer is drawn from its Gerber at 10 µm per pixel and compared with the same layer drawn from the
   board (pads, tracks, vias, filled zones). Where they differ, the difference is only pixels along the edges.
   No difference is wider than 40 µm on any layer of either board.
-- Drill: 215 holes in the files and 215 on the compact board, 261 and 261 on dev. Every hole of the board is in the
+- Drill: 216 holes in the files and 216 on the compact board, 261 and 261 on dev. Every hole of the board is in the
   files, at the same place and size.
 - DRC of both boards, all severities, with schematic parity: 0 violations, 0 unconnected, 0 parity issues
   (`out/drc_<v>.rpt`).
@@ -158,6 +158,8 @@ compact (also in `boards/compact/result.json`, `hand_edits`, and `docs/rx-node/l
   vias into the In3 BAT trunk; Kelvin lines 0.15 mm from the shunt pads to U8; TP4 is now BAT_PACK and TP5
   +5V_USB. Three vias in R45's pads and two in U8's exposed pad. SDA and SCL laid by `tools/grid_route.py`:
   SCL down the west edge on In2, SDA down the east edge on In2 (Freerouting did not finish SDA).
+- M2 mounting hole (`tools/mount_hole.py`, 2026-12-24, not yet reviewed): H1, 2.2 mm NPTH, at (2.5, 60.5) in the
+  bottom-left corner. Nothing moved. It is a board-only footprint (not in the schematic, the BOM or the placement file).
 
 dev (also in `boards/dev/result.json`, `hand_edits`, and `docs/rx-node/layout_dev.md`):
 
