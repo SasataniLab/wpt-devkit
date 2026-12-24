@@ -11,9 +11,10 @@ via on a surface-mount pad. GND zones are not obstacles: they are filled again r
 `soft` may be crossed at a high cost per mm (none of the routes on the board cross one).
 
 The search starts from every grid point on the net's existing copper (start must be one of them, it fixes the grid)
-and ends on the target pad, which must be on F. Cost: length, +3 cells for each bend, +40 cells (2 mm) for a via."""
+and ends on the target pad or track, on any layer the route may use. Cost: length, +3 cells for each bend, +40 cells (2 mm) for a via."""
 import heapq
 import math
+import os
 
 import numpy as np
 import pcbnew
@@ -39,7 +40,12 @@ def grown(ps, d):
     return o
 
 
-def route(b, NET, start, target, soft=(), apply=True):
+def route(b, NET, start, target, soft=(), apply=True, width=TW, via=(0.45, 0.2), layers=None, lock=False,
+          start_r=None):
+    """width: track width in mm; via: (diameter, drill); layers: names of the layers the route may use (default
+    all four signal layers); the target may be a pad or a track of the net on any allowed layer."""
+    VD = tuple(via)
+    HW, VR = width / 2, VD[0] / 2
     SX, SY = start
     TX, TY = target
     bb = b.GetBoardEdgesBoundingBox()
@@ -110,17 +116,31 @@ def route(b, NET, start, target, soft=(), apply=True):
     for l in ALL:
         V |= np.array(via[l], dtype=bool)
     S = np.array(sft, dtype=bool)
+    if os.environ.get('GR_DEBUG'):                 # the obstacle masks, one picture per layer and the vias
+        for k, l in enumerate(LAY):
+            Image.fromarray(~T[k]).save(os.environ['GR_DEBUG'] + '_' + b.GetLayerName(l).replace('.', '_') + '.png')
+        Image.fromarray(~V).save(os.environ['GR_DEBUG'] + '_via.png')
 
     cell = lambda x, y: (round((y - Y0) / RES), round((x - X0) / RES))
     XY = lambda i, j: (round(X0 + j * RES, 4), round(Y0 + i * RES, 4))
     ti, tj = cell(TX, TY)
-    tpad = next(p for fp in b.GetFootprints() for p in fp.Pads()
-                if p.GetNetCode() == net and p.HitTest(pcbnew.VECTOR2I(int(TX * MM), int(TY * MM))))
+    tp = pcbnew.VECTOR2I(int(TX * MM), int(TY * MM))
+    hits = [p for fp in b.GetFootprints() for p in fp.Pads() if p.GetNetCode() == net and p.HitTest(tp)]
+    tpad = min(hits, key=lambda p: (p.GetPosition() - tp).EuclideanNorm()) if hits else None   # the pad centred there
+    if tpad is None:
+        tpad = next(t for t in b.GetTracks() if t.GetNetCode() == net and t.HitTest(tp))
+    tks = [k for k, l in enumerate(LAY) if tpad.IsOnLayer(l) and (layers is None or b.GetLayerName(l) in layers)]
     hit = lambda i, j: tpad.HitTest(pcbnew.VECTOR2I(int(XY(i, j)[0] * MM), int(XY(i, j)[1] * MM)))
-    for i in range(ti - 30, ti + 31):          # the pad itself is free
-        for j in range(tj - 30, tj + 31):
-            if hit(i, j):
-                T[0, i, j] = False
+    R = int(2.5 / RES)
+    for i in range(ti - R, ti + R + 1):          # the target itself is free
+        for j in range(tj - R, tj + R + 1):
+            if 0 <= i < H and 0 <= j < W and hit(i, j):
+                for k in tks:
+                    T[k, i, j] = False
+    if layers is not None:
+        for k, l in enumerate(LAY):
+            if b.GetLayerName(l) not in layers:
+                T[k] = True
     # start: every grid point on the net's copper; remember the line it lies on, to join it exactly
     starts = {}
     for t in b.GetTracks():
@@ -133,8 +153,25 @@ def route(b, NET, start, target, soft=(), apply=True):
         for q in range(n + 1):
             i, j = cell((a.x + (c.x - a.x) * q / n) / MM, (a.y + (c.y - a.y) * q / n) / MM)
             for k in ks:
-                if not T[k, i, j]:
+                if not T[k, i, j] and (start_r is None or math.dist(XY(i, j), (SX, SY)) <= start_r):
                     starts.setdefault((k, i, j), (a.x / MM, a.y / MM, c.x / MM, c.y / MM, isvia))
+    for fp in b.GetFootprints():                     # and every grid point inside the net's pads
+        for p in fp.Pads():
+            if p.GetNetCode() != net:
+                continue
+            bb = p.GetBoundingBox()
+            i0, j0 = cell(bb.GetLeft() / MM, bb.GetTop() / MM)
+            i1, j1 = cell(bb.GetRight() / MM, bb.GetBottom() / MM)
+            for i in range(i0, i1 + 1):
+                for j in range(j0, j1 + 1):
+                    x, y = XY(i, j)
+                    if start_r is not None and math.dist((x, y), (SX, SY)) > start_r:
+                        continue
+                    if not p.HitTest(pcbnew.VECTOR2I(int(x * MM), int(y * MM))):
+                        continue
+                    for k, l in enumerate(LAY):
+                        if p.IsOnLayer(l) and not T[k, i, j]:
+                            starts.setdefault((k, i, j), (x, y, x, y, True))
     g, prev, done, pq, goal = {}, {}, set(), [], None
     h0 = lambda i, j: max(abs(i - ti), abs(j - tj)) + (math.sqrt(2) - 1) * min(abs(i - ti), abs(j - tj))
     for k, i, j in starts:
@@ -148,7 +185,7 @@ def route(b, NET, start, target, soft=(), apply=True):
         done.add(st)
         prev[st] = pr
         k, i, j, d = st
-        if k == 0 and i == ti and j == tj:
+        if k in tks and i == ti and j == tj:
             goal = st
             break
         for nd, (dj, di) in enumerate(DIRS):
@@ -218,11 +255,12 @@ def route(b, NET, start, target, soft=(), apply=True):
         for ly, poly in out:
             for a, c in zip(poly, poly[1:]):
                 t = pcbnew.PCB_TRACK(b)
-                t.SetStart(V2(a)); t.SetEnd(V2(c)); t.SetWidth(int(TW * MM))
+                t.SetStart(V2(a)); t.SetEnd(V2(c)); t.SetWidth(int(width * MM)); t.SetLocked(lock)
                 t.SetLayer(b.GetLayerID(ly)); t.SetNet(n)
                 b.Add(t)
         for x, y in vias:
             v = pcbnew.PCB_VIA(b)
-            v.SetPosition(V2((x, y))); v.SetWidth(int(0.45 * MM)); v.SetDrill(int(0.2 * MM)); v.SetNet(n)
+            v.SetPosition(V2((x, y))); v.SetWidth(int(VD[0] * MM)); v.SetDrill(int(VD[1] * MM)); v.SetNet(n)
+            v.SetLocked(lock)
             b.Add(v)
     return out, vias

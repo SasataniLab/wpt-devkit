@@ -3,7 +3,7 @@
 study (finish.py and lib.py in MiniscopeZero_mk2/pcb/feasibility; set MK2_FEASIBILITY if it is elsewhere).
 
 It routes each open net at the width and clearance of its net class, read from the .kicad_pro beside the board,
-on F, In2 and B (In1 is the GND plane), with through vias, and keeps to rule areas (the no-via areas on SMD pads).
+on F, In2 and B (In1 is the GND plane; on 6 layers also In3, with In1 and In4 the planes), with through vias, and keeps to rule areas (the no-via areas on SMD pads).
 It does not know the 0.5 mm that other nets keep from the HV class: make_board.py checks the result with DRC and
 drops it if it brings a clearance violation.
 
@@ -20,13 +20,13 @@ class Rules:
     def __init__(self, cfg):
         self.track = cfg['track']; self.clearance = cfg['clearance']; self.edge = cfg['edge']
         self.via = cfg['via']; self.uvia = cfg['via']; self.uvia_spans = []
-        self.desc = 'rx-node'
+        self.desc = 'rx-node'; self.six = cfg.get('layers', 4) == 6
 
-    def layer_names(self):
-        return ['F.Cu', 'In1.Cu', 'In2.Cu', 'B.Cu']
+    def layer_names(self):                         # 6 layers (compact): In1 and In4 are the GND planes
+        return ['F.Cu', 'In1.Cu', 'In2.Cu', 'In3.Cu', 'In4.Cu', 'B.Cu'] if self.six else ['F.Cu', 'In1.Cu', 'In2.Cu', 'B.Cu']
 
     def plane_layers(self):
-        return ['In1.Cu']
+        return ['In1.Cu', 'In4.Cu'] if self.six else ['In1.Cu']
 
 
 def run(path, cfg, tmax=60.0, ripup=3):
